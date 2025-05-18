@@ -1,0 +1,180 @@
+import { useColorModeValue } from "@/components/ui/color-mode";
+import GenericDialog from "@/components/ui/dialog";
+import GenericSelect from "@/components/ui/select";
+import ClientAxios from "@/config/axios";
+import { Colors } from "@/theme/Colors";
+import {
+  Box,
+  Button,
+  Field,
+  Fieldset,
+  Flex,
+  Heading,
+  Input,
+  InputGroup,
+  Stack,
+  Text,
+  createListCollection,
+  useDisclosure,
+} from "@chakra-ui/react";
+import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
+const Login = () => {
+  const formBackground = useColorModeValue("black", "gray.600");
+  const textColor = useColorModeValue("cyan.300", "cyan.600");
+
+  const navigate = useNavigate(); // ← hook de navegación
+
+  const [email, setEmail] = useState("");
+  const [contrasenia, setContrasenia] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [roles, setRoles] = useState<{ id: string; nombreRol: string }[]>([]);
+  const [selectedRole, setSelectedRole] = useState<string>("");
+  const { open: isOpen, onOpen, onClose } = useDisclosure();
+
+  // Collection for Select
+  const rolesCollection = useMemo(
+    () =>
+      createListCollection({
+        items: roles.map((r) => ({ label: r.nombreRol, value: r.id })),
+      }),
+    [roles]
+  );
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    try {
+      const response = await ClientAxios.post("/usuarios/login", {
+        correo: email,
+        contrasenia,
+      });
+      const data = response.data;
+      const fetchedRoles = data.roles;
+      console.log("🚀 ~ handleSubmit ~ fetchedRoles:", fetchedRoles);
+      if (fetchedRoles.length > 1) {
+        setRoles(fetchedRoles);
+        setSelectedRole(fetchedRoles[0].id);
+        localStorage.setItem("roleId", fetchedRoles[0].id);
+        onOpen();
+      } else {
+        proceedWithRole(data.id, fetchedRoles[0].id);
+      }
+    } catch (err: any) {
+      const message =
+        err.response?.data?.message ||
+        "Error al iniciar sesión. Intenta de nuevo más tarde.";
+      console.error("Error al iniciar sesión:", message);
+      setError(message);
+    }
+  };
+
+  const proceedWithRole = (userId: string, roleId: string) => {
+    console.log("Iniciar sesión con:", { userId, roleId });
+    localStorage.setItem("userId", userId);
+    localStorage.setItem("roleId", roleId);
+    navigate("/gestion-usuarios", {
+      state: { userId, roleId },
+    });
+    onClose();
+  };
+
+  return (
+    <>
+      <Flex minH="100vh" align="center" justify="center" bg="gray.50">
+        <Box
+          p={12}
+          borderRadius="md"
+          boxShadow="lg"
+          bg={formBackground}
+          w={{ base: "90%", md: "450px" }}
+        >
+          <Heading
+            as="h2"
+            size="xl"
+            mb={6}
+            textAlign="center"
+            color={Colors.primaryColor}
+          >
+            Acceso de Usuario
+          </Heading>
+
+          <Fieldset.Root>
+            <Stack>
+              <Field.Root>
+                <Field.Label color={textColor}>Usuario</Field.Label>
+                <Input
+                  type="email"
+                  placeholder="Tu correo"
+                  borderRadius="sm"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </Field.Root>
+
+              <Field.Root>
+                <Field.Label color={textColor}>Contraseña</Field.Label>
+                <InputGroup>
+                  <Input
+                    type="password"
+                    placeholder="••••••••"
+                    borderRadius="sm"
+                    value={contrasenia}
+                    onChange={(e) => setContrasenia(e.target.value)}
+                  />
+                </InputGroup>
+              </Field.Root>
+
+              {error && (
+                <Text color="red.500" textAlign="center">
+                  {error}
+                </Text>
+              )}
+
+              <Button
+                bg={Colors.primaryColor}
+                color="white"
+                _hover={{ bg: Colors.hoverColor }}
+                width="full"
+                onClick={handleSubmit}
+                size="lg"
+                mt={2}
+              >
+                Iniciar Sesión
+              </Button>
+            </Stack>
+          </Fieldset.Root>
+        </Box>
+      </Flex>
+
+      <GenericDialog
+        isOpen={isOpen}
+        onClose={onClose}
+        title="Selecciona un rol"
+        footer={
+          <Button
+            bg={Colors.primaryColor}
+            color="white"
+            _hover={{ bg: Colors.hoverColor }}
+            onClick={() => proceedWithRole("", selectedRole)}
+          >
+            Continuar
+          </Button>
+        }
+        size="md"
+      >
+        <GenericSelect
+          items={rolesCollection.items}
+          placeholder="Selecciona un rol"
+          size="md"
+          value={selectedRole}
+          onChange={(value) => setSelectedRole(value)}
+          label="Rol"
+        />
+      </GenericDialog>
+    </>
+  );
+};
+
+export default Login;
