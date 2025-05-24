@@ -127,6 +127,7 @@ const Login = () => {
                 backgroundColor="white"
                 border="1px solid"
                 borderColor={Colors.inputBorder}
+                color="black"
                 variant="outline"
                 _focus={{
                   borderColor: Colors.focusBorder,
@@ -147,6 +148,7 @@ const Login = () => {
                   backgroundColor="white"
                   border="1px solid"
                   borderColor={Colors.inputBorder}
+                  color="black"
                   variant="outline"
                   _focus={{
                     borderColor: Colors.focusBorder,
