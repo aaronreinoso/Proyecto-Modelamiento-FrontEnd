@@ -1,8 +1,9 @@
-import { useColorModeValue } from "@/components/ui/color-mode";
 import GenericDialog from "@/components/ui/dialog";
 import GenericSelect from "@/components/ui/select";
 import ClientAxios from "@/config/axios";
 import { Colors } from "@/theme/Colors";
+import { VStack } from "@chakra-ui/react";
+
 import {
   Box,
   Button,
@@ -12,16 +13,15 @@ import {
   Heading,
   Input,
   InputGroup,
-  Stack,
   Text,
   createListCollection,
   useDisclosure,
 } from "@chakra-ui/react";
+
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const Login = () => {
-  const formBackground = useColorModeValue("black", "gray.600");
 
   const navigate = useNavigate(); // ← hook de navegación
 
@@ -80,100 +80,119 @@ const Login = () => {
   };
 
   return (
-    <>
-      <Flex minH="100vh" align="center" justify="center" bg="gray.50">
-        <Box
-          p={12}
-          borderRadius="md"
-          boxShadow="lg"
-          bg={formBackground}
-          w={{ base: "90%", md: "450px" }}
-        >
-          <Heading
-            as="h2"
-            size="xl"
-            mb={6}
-            textAlign="center"
-            color={Colors.primaryColor}
-          >
-            Acceso de Usuario
-          </Heading>
-
-          <Fieldset.Root>
-            <Stack>
-              <Field.Root>
-                <Field.Label color={Colors.labelColor}>Usuario</Field.Label>
-                <Input
-                  type="email"
-                  placeholder="Tu correo"
-                  borderRadius="sm"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </Field.Root>
-
-              <Field.Root>
-                <Field.Label color={Colors.labelColor}>Contraseña</Field.Label>
-                <InputGroup>
-                  <Input
-                    type="password"
-                    placeholder="••••••••"
-                    borderRadius="sm"
-                    value={contrasenia}
-                    onChange={(e) => setContrasenia(e.target.value)}
-                  />
-                </InputGroup>
-              </Field.Root>
-
-              {error && (
-                <Text color="red.500" textAlign="center">
-                  {error}
-                </Text>
-              )}
-
-              <Button
-                bg={Colors.primaryColor}
-                color="white"
-                _hover={{ bg: Colors.hoverColor }}
-                width="full"
-                onClick={handleSubmit}
-                size="lg"
-                mt={2}
-              >
-                Iniciar Sesión
-              </Button>
-            </Stack>
-          </Fieldset.Root>
-        </Box>
-      </Flex>
-
-      <GenericDialog
-        isOpen={isOpen}
-        onClose={onClose}
-        title="Selecciona un rol"
-        footer={
-          <Button
-            bg={Colors.primaryColor}
-            color="white"
-            _hover={{ bg: Colors.hoverColor }}
-            onClick={() => proceedWithRole("", selectedRole)}
-          >
-            Continuar
-          </Button>
-        }
-        size="md"
+  <>
+    <Flex minH="100vh" align="center" justify="center" bg={Colors.pageBgColor}>
+      <Box
+        p={12}
+        borderRadius="2xl"
+        boxShadow="xl"
+        bg={Colors.cardBgColor}
+        w={{ base: "90%", md: "450px" }}
       >
-        <GenericSelect
-          items={rolesCollection.items}
-          placeholder="Selecciona un rol"
-          size="md"
-          value={selectedRole}
-          onChange={(value) => setSelectedRole(value)}
-          label="Rol"
-        />
-      </GenericDialog>
-    </>
-  );
+        <Heading
+          as="h2"
+          size="xl"
+          mb={6}
+          textAlign="center"
+          color={Colors.labelColor}
+        >
+          Acceso de Usuario
+        </Heading>
+
+        <Fieldset.Root>
+          <VStack gap={4} align="stretch">
+            <Field.Root>
+              <Field.Label color={Colors.labelColor}>Usuario</Field.Label>
+              <Input
+                type="email"
+                placeholder="Tu correo"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                borderRadius="md"
+                backgroundColor="white"
+                border="1px solid"
+                borderColor={Colors.inputBorder}
+                variant="outline"
+                _focus={{
+                  borderColor: Colors.focusBorder,
+                  boxShadow: `0 0 0 1px ${Colors.focusBorder}`,
+                }}
+              />
+            </Field.Root>
+
+            <Field.Root>
+              <Field.Label color={Colors.labelColor}>Contraseña</Field.Label>
+              <InputGroup>
+                <Input
+                  type="password"
+                  placeholder="••••••••"
+                  value={contrasenia}
+                  onChange={(e) => setContrasenia(e.target.value)}
+                  borderRadius="md"
+                  backgroundColor="white"
+                  border="1px solid"
+                  borderColor={Colors.inputBorder}
+                  variant="outline"
+                  _focus={{
+                    borderColor: Colors.focusBorder,
+                    boxShadow: `0 0 0 1px ${Colors.focusBorder}`,
+                  }}
+                />
+              </InputGroup>
+            </Field.Root>
+
+            {error && (
+              <Text color="red.500" textAlign="center">
+                {error}
+              </Text>
+            )}
+
+            <Button
+              bg={Colors.primaryColor}
+              color="white"
+              _hover={{ bg: Colors.hoverColor }}
+              width="full"
+              onClick={handleSubmit}
+              size="lg"
+              mt={2}
+              borderRadius="md"
+            >
+              Iniciar Sesión
+            </Button>
+          </VStack>
+        </Fieldset.Root>
+      </Box>
+    </Flex>
+
+    <GenericDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Selecciona un rol"
+      footer={
+        <Button
+          bg={Colors.primaryColor}
+          color="white"
+          _hover={{ bg: Colors.hoverColor }}
+          onClick={() => proceedWithRole("", selectedRole)}
+        >
+          Continuar
+        </Button>
+      }
+      size="md"
+    >
+      <GenericSelect
+        items={rolesCollection.items}
+        placeholder="Selecciona un rol"
+        size="md"
+        value={selectedRole}
+        onChange={(value) => setSelectedRole(value)}
+        label="Rol"
+      />
+    </GenericDialog>
+  </>
+);
+
+
 };
 
 export default Login;
