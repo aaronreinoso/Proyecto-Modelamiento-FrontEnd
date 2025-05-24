@@ -22,7 +22,6 @@ import { useNavigate } from "react-router-dom";
 
 const Login = () => {
   const formBackground = useColorModeValue("black", "gray.600");
-  const textColor = useColorModeValue("cyan.300", "cyan.600");
 
   const navigate = useNavigate(); // ← hook de navegación
 
@@ -103,7 +102,7 @@ const Login = () => {
           <Fieldset.Root>
             <Stack>
               <Field.Root>
-                <Field.Label color={textColor}>Usuario</Field.Label>
+                <Field.Label color={Colors.labelColor}>Usuario</Field.Label>
                 <Input
                   type="email"
                   placeholder="Tu correo"
@@ -114,7 +113,7 @@ const Login = () => {
               </Field.Root>
 
               <Field.Root>
-                <Field.Label color={textColor}>Contraseña</Field.Label>
+                <Field.Label color={Colors.labelColor}>Contraseña</Field.Label>
                 <InputGroup>
                   <Input
                     type="password"

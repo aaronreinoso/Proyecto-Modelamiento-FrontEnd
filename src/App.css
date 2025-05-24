@@ -12,10 +12,10 @@
   transition: filter 300ms;
 }
 .logo:hover {
-  filter: drop-shadow(0 0 2em #ef64ffaa);
+  filter: drop-shadow(0 0 2em #64a7ffaa);
 }
 .logo.react:hover {
-  filter: drop-shadow(0 0 2em #fb61d4aa);
+  filter: drop-shadow(0 0 2em #61fbe1aa);
 }
 
 @keyframes logo-spin {
