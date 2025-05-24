@@ -3,6 +3,8 @@ import GenericSelect from "@/components/ui/select";
 import ClientAxios from "@/config/axios";
 import { Colors } from "@/theme/Colors";
 import { VStack } from "@chakra-ui/react";
+import kittyImg from "@/assets/kitty.png";
+
 
 import {
   Box,
@@ -16,14 +18,17 @@ import {
   Text,
   createListCollection,
   useDisclosure,
+  Image,
 } from "@chakra-ui/react";
+
+
 
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const Login = () => {
 
-  const navigate = useNavigate(); // ← hook de navegación
+  const navigate = useNavigate(); 
 
   const [email, setEmail] = useState("");
   const [contrasenia, setContrasenia] = useState("");
@@ -81,7 +86,8 @@ const Login = () => {
 
   return (
   <>
-    <Flex minH="100vh" align="center" justify="center" bg={Colors.pageBgColor}>
+    <Flex w="100%" minH="100vh" align="center" justify="center" bg={Colors.pageBgColor} px={4}>
+
       <Box
         p={12}
         borderRadius="2xl"
@@ -98,6 +104,15 @@ const Login = () => {
         >
           Acceso de Usuario
         </Heading>
+        <Image
+          src={kittyImg}
+          alt="Hello Kitty"
+          borderRadius="full"
+          boxSize="100px"
+          objectFit="cover"
+          mx="auto"
+          mb={4}
+        />
 
         <Fieldset.Root>
           <VStack gap={4} align="stretch">
@@ -191,8 +206,7 @@ const Login = () => {
     </GenericDialog>
   </>
 );
-
-
+  
 };
 
 export default Login;
