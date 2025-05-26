@@ -16,14 +16,14 @@ function App() {
           path="/gestion-usuarios"
           element={
             <>
-              <ProtectedRoute allowedRole="e67c9b1a-999d-4f5f-a972-4cc67624f17c">
+              {/* <ProtectedRoute allowedRole="8e2f6af5-8c43-4fc9-8665-daef4f93a260"> */}
                 <GestionUsuarios />
-                <GestionSeguros />
-                <GestionClientes />
-              </ProtectedRoute>
+                {/* <GestionSeguros />
+                <GestionClientes /> */}
+           {/* </ProtectedRoute>
               <ProtectedRoute allowedRole="13b8c1fd-4f6b-4dfd-a673-d446994a9c81">
                 <GestionClientes />
-              </ProtectedRoute>
+              </ProtectedRoute> */}
             </>
           }
         />
