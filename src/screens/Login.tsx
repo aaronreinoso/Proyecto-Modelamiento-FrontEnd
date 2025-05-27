@@ -113,7 +113,7 @@ const Login = () => {
           mx="auto"
           mb={4}
         />
-
+     <form onSubmit={handleSubmit}>
         <Fieldset.Root>
           <VStack gap={4} align="stretch">
             <Field.Root>
@@ -165,11 +165,11 @@ const Login = () => {
             )}
 
             <Button
+             type="submit"
               bg={Colors.primaryColor}
               color="white"
               _hover={{ bg: Colors.hoverColor }}
               width="full"
-              onClick={handleSubmit}
               size="lg"
               mt={2}
               borderRadius="md"
@@ -178,6 +178,7 @@ const Login = () => {
             </Button>
           </VStack>
         </Fieldset.Root>
+      </form>
       </Box>
     </Flex>
 

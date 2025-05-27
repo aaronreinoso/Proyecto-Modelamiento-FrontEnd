@@ -1,5 +1,21 @@
 import { Colors } from "@/theme/Colors";
-import { Button, Table, Box, Flex, Heading, Image } from "@chakra-ui/react";
+import {
+  Button,
+  Table,
+  Box,
+  Flex,
+  Heading,
+  Image,
+  Dialog,
+  Portal,
+  CloseButton,
+  Field,
+  Fieldset,
+  Stack,
+  NativeSelect,
+  Input,
+  For,
+} from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
 import React, { useState } from "react";
 
@@ -14,19 +30,18 @@ const ListUsuarios = ({ items }: any) => {
     if (tab === "seguros") navigate("/gestion-seguros");
   };
 
-  const handleCrearUsuario = () => {
-    navigate("/crear-usuario");
-  };
-
   const handleCerrarSesion = () => {
-    console.log("Cerrar sesión");
+    localStorage.clear(); // Opcional
+     navigate("/Login");
   };
 
   return (
     <Box bg={Colors.pageBgColor} minH="100vh" p={8} position="relative">
       <Flex justifyContent="space-between" alignItems="center" mb={6}>
         <Flex alignItems="center" gap={4}>
-          <Heading size="xl" color="black">Gestion Usuarios</Heading>
+          <Heading size="xl" color="black">
+            Gestion Usuarios
+          </Heading>
           <Image
             src={logo}
             alt="Hello Kitty Icon"
@@ -34,11 +49,15 @@ const ListUsuarios = ({ items }: any) => {
             borderRadius="full"
           />
         </Flex>
-        <Button onClick={handleCerrarSesion} bg="black" color="white" _hover={{ bg: "gray.700" }}>
+        <Button
+          onClick={handleCerrarSesion}
+          bg="black"
+          color="white"
+          _hover={{ bg: "gray.700" }}
+        >
           Cerrar sesión
         </Button>
       </Flex>
-
       <Flex alignItems="center" gap={4} mb={6}>
         <Button
           onClick={() => handleTabClick("usuarios")}
@@ -59,13 +78,10 @@ const ListUsuarios = ({ items }: any) => {
           Seguros
         </Button>
       </Flex>
-
       <Box height="1px" bg={Colors.inputBorder} mb={6} />
-
       <Heading size="lg" mb={4} color={Colors.labelColor} textAlign="center">
         Lista de Usuarios
       </Heading>
-
       <Box
         borderRadius="xl"
         boxShadow="lg"
@@ -84,39 +100,146 @@ const ListUsuarios = ({ items }: any) => {
 
           <Table.Header>
             <Table.Row>
-              <Table.ColumnHeader textAlign="center" border="1px solid #fbb6ce" bg="#ffe0ec">Correo</Table.ColumnHeader>
-              <Table.ColumnHeader textAlign="center" border="1px solid #fbb6ce" bg="#ffe0ec">Contraseña</Table.ColumnHeader>
-              <Table.ColumnHeader textAlign="center" border="1px solid #fbb6ce" bg="#ffe0ec">Rol</Table.ColumnHeader>
-              <Table.ColumnHeader textAlign="center" border="1px solid #fbb6ce" bg="#ffe0ec">Acciones</Table.ColumnHeader>
+              <Table.ColumnHeader
+                textAlign="center"
+                border="1px solid #fbb6ce"
+                bg="#ffe0ec"
+              >
+                Correo
+              </Table.ColumnHeader>
+              <Table.ColumnHeader
+                textAlign="center"
+                border="1px solid #fbb6ce"
+                bg="#ffe0ec"
+              >
+                Contraseña
+              </Table.ColumnHeader>
+              <Table.ColumnHeader
+                textAlign="center"
+                border="1px solid #fbb6ce"
+                bg="#ffe0ec"
+              >
+                Rol
+              </Table.ColumnHeader>
+              <Table.ColumnHeader
+                textAlign="center"
+                border="1px solid #fbb6ce"
+                bg="#ffe0ec"
+              >
+                Acciones
+              </Table.ColumnHeader>
             </Table.Row>
           </Table.Header>
 
           <Table.Body>
             {items.map((item: any) => (
               <Table.Row key={item.id} bg="white" _hover={{ bg: "pink.50" }}>
-                <Table.Cell textAlign="center" py={3} border="1px solid #fbb6ce">{item.correo}</Table.Cell>
-                <Table.Cell textAlign="center" py={3} border="1px solid #fbb6ce">{item.contrasenia}</Table.Cell>
-                <Table.Cell textAlign="center" py={3} border="1px solid #fbb6ce">{item.rol}</Table.Cell>
-                <Table.Cell textAlign="center" py={3} border="1px solid #fbb6ce">
-                  <Button
-                    size="sm"
-                    bg={Colors.primaryColor}
-                    color="white"
-                    _hover={{ bg: Colors.hoverColor }}
-                    borderRadius="md"
-                    mr={2}
-                  >
-                    Eliminar
-                  </Button>
-                  <Button
-                    size="sm"
-                    bg="pink.200"
-                    color="black"
-                    _hover={{ bg: "pink.300" }}
-                    borderRadius="md"
-                  >
-                    Editar
-                  </Button>
+                <Table.Cell
+                  textAlign="center"
+                  py={3}
+                  border="1px solid #fbb6ce"
+                >
+                  {item.correo}
+                </Table.Cell>
+                <Table.Cell
+                  textAlign="center"
+                  py={3}
+                  border="1px solid #fbb6ce"
+                >
+                  {item.contrasenia}
+                </Table.Cell>
+                <Table.Cell
+                  textAlign="center"
+                  py={3}
+                  border="1px solid #fbb6ce"
+                >
+                  {item.rol}
+                </Table.Cell>
+                <Table.Cell
+                  textAlign="center"
+                  py={3}
+                  border="1px solid #fbb6ce"
+                >
+                  <Flex justifyContent="center" gap={2}>
+                    <Button
+                      size="sm"
+                      bg={Colors.primaryColor}
+                      color="white"
+                      _hover={{ bg: Colors.hoverColor }}
+                      borderRadius="md"
+                    >
+                      Eliminar
+                    </Button>
+                    <Dialog.Root>
+                      <Dialog.Trigger asChild>
+                        <Button
+                          size="sm"
+                          bg="pink.200"
+                          color="black"
+                          _hover={{ bg: "pink.300" }}
+                          borderRadius="md"
+                        >
+                          Editar
+                        </Button>
+                      </Dialog.Trigger>
+                      <Portal>
+                        <Dialog.Backdrop />
+                        <Dialog.Positioner>
+                          <Dialog.Content>
+                            <Dialog.Header>
+                              <Dialog.Title>Editar Usuario</Dialog.Title>
+                            </Dialog.Header>
+                            <Dialog.Body>
+                              <Fieldset.Root size="lg" maxW="md">
+                                <Stack>
+                                  <Fieldset.Legend>
+                                    Ingreso de datos
+                                  </Fieldset.Legend>
+                                  <Fieldset.HelperText>
+                                    Por favor, edita los datos del usuario.
+                                  </Fieldset.HelperText>
+                                </Stack>
+                                <Fieldset.Content>
+                                  <Field.Root>
+                                    <Field.Label>Correo</Field.Label>
+                                    <Input
+                                      name="email"
+                                      defaultValue={item.correo}
+                                    />
+                                  </Field.Root>
+                                  <Field.Root>
+                                    <Field.Label>Contraseña</Field.Label>
+                                    <Input name="password" type="password" />
+                                  </Field.Root>
+                                  <Field.Root>
+                                    <Field.Label>Seleccionar Rol</Field.Label>
+                                    <NativeSelect.Root>
+                                      <NativeSelect.Field name="role">
+                                        <option value="Agente">Agente</option>
+                                        <option value="Administrador">
+                                          Administrador
+                                        </option>
+                                      </NativeSelect.Field>
+                                      <NativeSelect.Indicator />
+                                    </NativeSelect.Root>
+                                  </Field.Root>
+                                </Fieldset.Content>
+                              </Fieldset.Root>
+                            </Dialog.Body>
+                            <Dialog.Footer>
+                              <Dialog.ActionTrigger asChild>
+                                <Button variant="outline">Cancelar</Button>
+                              </Dialog.ActionTrigger>
+                              <Button>Guardar</Button>
+                            </Dialog.Footer>
+                            <Dialog.CloseTrigger asChild>
+                              <CloseButton size="sm" />
+                            </Dialog.CloseTrigger>
+                          </Dialog.Content>
+                        </Dialog.Positioner>
+                      </Portal>
+                    </Dialog.Root>
+                  </Flex>
                 </Table.Cell>
               </Table.Row>
             ))}
@@ -124,24 +247,80 @@ const ListUsuarios = ({ items }: any) => {
         </Table.Root>
       </Box>
 
-      <Flex justifyContent="flex-end" mt={4} alignItems="center">
-        <Button
-          bg={Colors.primaryColor}
-          color="white"
-          _hover={{ bg: Colors.hoverColor }}
-          onClick={handleCrearUsuario}
-          borderRadius="md"
-        >
-          Agregar Nuevo
-        </Button>
-      </Flex>
+      <Dialog.Root>
+        <Dialog.Trigger asChild>
+          <Flex justifyContent="flex-end" mt={4} alignItems="center">
+            <Button
+              bg={Colors.primaryColor}
+              color="white"
+              _hover={{ bg: Colors.hoverColor }}
+              borderRadius="md"
+            >
+              Agregar Nuevo
+            </Button>
+          </Flex>
+        </Dialog.Trigger>
+        <Portal>
+          <Dialog.Backdrop />
+          <Dialog.Positioner>
+            <Dialog.Content>
+              <Dialog.Header>
+                <Dialog.Title>Crear Agente/Admin</Dialog.Title>
+              </Dialog.Header>
+              <Dialog.Body>
+                <Fieldset.Root size="lg" maxW="md">
+                  <Stack>
+                    <Fieldset.Legend>Ingreso de datos</Fieldset.Legend>
+                    <Fieldset.HelperText>
+                      Por favor, proporcione sus detalles de contacto a
+                      continuación.
+                    </Fieldset.HelperText>
+                  </Stack>
 
+                  <Fieldset.Content>
+                    <Field.Root>
+                      <Field.Label>Correo</Field.Label>
+                      <Input name="email" />
+                    </Field.Root>
+
+                    <Field.Root>
+                      <Field.Label>Contraseña</Field.Label>
+                      <Input name="password" type="password" />
+                    </Field.Root>
+
+                    <Field.Root>
+                      <Field.Label>Seleccionar Rol</Field.Label>
+                      <NativeSelect.Root>
+                        <NativeSelect.Field name="role">
+                          <For each={["Agente", "Administrador"]}>
+                            {(item) => (
+                              <option key={item} value={item}>
+                                {item}
+                              </option>
+                            )}
+                          </For>
+                        </NativeSelect.Field>
+                        <NativeSelect.Indicator />
+                      </NativeSelect.Root>
+                    </Field.Root>
+                  </Fieldset.Content>
+                </Fieldset.Root>
+              </Dialog.Body>
+              <Dialog.Footer>
+                <Dialog.ActionTrigger asChild>
+                  <Button variant="outline">Cancelar</Button>
+                </Dialog.ActionTrigger>
+                <Button>Guardar</Button>
+              </Dialog.Footer>
+              <Dialog.CloseTrigger asChild>
+                <CloseButton size="sm" />
+              </Dialog.CloseTrigger>
+            </Dialog.Content>
+          </Dialog.Positioner>
+        </Portal>
+      </Dialog.Root>
     </Box>
   );
 };
 
 export default ListUsuarios;
-
-
-
-
