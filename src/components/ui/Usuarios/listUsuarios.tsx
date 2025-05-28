@@ -1,6 +1,7 @@
 import { Colors } from "@/theme/Colors";
 import {
   Alert,
+  AlertRoot,
   Box,
   Button,
   Field,
@@ -22,6 +23,7 @@ interface Usuario {
   correo: string;
   contrasenia?: string;
   rol: string;
+  idRol: string;
   isActive: boolean;
 }
 
@@ -41,9 +43,12 @@ interface ListUsuariosProps {
 const ListUsuarios = ({ items }: ListUsuariosProps) => {
   const [usuarios, setUsuarios] = useState<Usuario[]>(items);
   const [openModalForm, setOpenModalForm] = useState(false);
+  const [editingUserId, setEditingUserId] = useState<string | null>(null);
   const [roles, setRoles] = useState<Role[]>([]);
+  const [error, setError] = useState<string | null>(null);
 
   const [usuarioDataForm, setUsuarioDataForm] = useState({
+    id: "",
     correo: "",
     contrasenia: "",
     idRol: "",
@@ -85,32 +90,93 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
     }
   };
 
+  const handleOpenEditModal = (usuario: Usuario) => {
+    setEditingUserId(usuario.id);
+    setUsuarioDataForm({
+      id: usuario.id,
+      correo: usuario.correo,
+      contrasenia: "",
+      idRol: usuario.idRol,
+    });
+    setOpenModalForm(true);
+  };
+
   const handleCrearUsuario = async () => {
     try {
-      console.log("Datos del formulario:", usuarioDataForm);
-      const { status, data } = await ClientAxios.post(
-        "/usuarios",
-        usuarioDataForm
-      );
-      console.log("🚀 ~ handleCrearUsuario ~ status:", status);
-      if (status === 201) {
-        // Agregar el nuevo usuario a la lista
-        const nombreRol =
-          roles.find((role) => role.id === usuarioDataForm.idRol)?.nombreRol ||
-          "Desconocido";
-        setUsuarios((prev) => [...prev, { ...data, rol: nombreRol }]);
-        setOpenModalForm(false); // Cerrar el modal después de crear el usuario
-        setUsuarioDataForm({
-          correo: "",
-          contrasenia: "",
-          idRol: roles[0]?.id || "", // Resetear al primer rol por defecto
-        });
-      } else {
-        alert("Error al crear el usuario. Por favor, inténtalo de nuevo.");
+      if (!usuarioDataForm.correo || !usuarioDataForm.idRol) {
+        setError("Correo y Rol son campos obligatorios");
+        return;
       }
+
+      setError(null);
+
+      if (editingUserId) {
+        // Lógica para editar usuario
+        const { status, data } = await ClientAxios.put(
+          `/usuarios/${editingUserId}`,
+          {
+            correo: usuarioDataForm.correo,
+            contrasenia: usuarioDataForm.contrasenia || undefined,
+            idRol: usuarioDataForm.idRol,
+          }
+        );
+
+        if (status === 200) {
+          const nombreRol =
+            roles.find((r) => r.id === data.idRol)?.nombreRol || data.rol;
+          setUsuarios(
+            usuarios.map((user) =>
+              user.id === editingUserId
+                ? {
+                    ...user,
+                    correo: data.correo,
+                    rol: nombreRol,
+                    idRol: data.idRol,
+                  }
+                : user
+            )
+          );
+        }
+      } else {
+        // Lógica para crear usuario
+        const { status, data } = await ClientAxios.post("/usuarios", {
+          correo: usuarioDataForm.correo,
+          contrasenia: usuarioDataForm.contrasenia,
+          idRol: usuarioDataForm.idRol,
+        });
+
+        if (status === 201) {
+          const nombreRol =
+            roles.find((r) => r.id == usuarioDataForm.idRol)?.nombreRol ||
+            "Desconocido";
+          setUsuarios((prev) => [...prev, { ...data, rol: nombreRol }]);
+        }
+      }
+
+      // Resetear el formulario y cerrar el modal
+      setOpenModalForm(false);
+      setUsuarioDataForm({
+        id: "",
+        correo: "",
+        contrasenia: "",
+        idRol: roles[0]?.id || "",
+      });
+      setEditingUserId(null);
     } catch (error: any) {
-      console.error("Error al crear el usuario:", error);
-      alert(`Error al crear el usuario. ${error?.response?.data?.message}`);
+      console.error("Error al guardar usuario:", error);
+      setError(error?.response?.data?.message || "Error al guardar el usuario");
+    }
+  };
+
+  const handleEliminarUsuario = async (id: string) => {
+    try {
+      const { status } = await ClientAxios.delete(`/usuarios/${id}`);
+      if (status === 200) {
+        setUsuarios(usuarios.filter((user) => user.id !== id));
+      }
+    } catch (error) {
+      console.error("Error al eliminar usuario:", error);
+      setError("Error al eliminar el usuario");
     }
   };
 
@@ -132,11 +198,27 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
           color="white"
           _hover={{ bg: Colors.hoverColor }}
           borderRadius="md"
-          onClick={() => setOpenModalForm(true)} // Abrir el modal de creación
+          onClick={() => {
+            setEditingUserId(null);
+            setUsuarioDataForm({
+              id: "",
+              correo: "",
+              contrasenia: "",
+              idRol: roles[0]?.id || "",
+            });
+            setOpenModalForm(true);
+          }}
         >
           Agregar Nuevo Usuario
         </Button>
       </Flex>
+
+      {error && (
+        <AlertRoot status="error" mb={4}>
+          {error}
+        </AlertRoot>
+      )}
+
       <Box
         borderRadius="xl"
         boxShadow="lg"
@@ -256,7 +338,7 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
                       color="white"
                       _hover={{ bg: Colors.hoverColor }}
                       borderRadius="md"
-                      onClick={() => setOpenModalForm(true)} // Abrir el modal de edición
+                      onClick={() => handleOpenEditModal(item)}
                     >
                       Editar
                     </Button>
@@ -383,6 +465,7 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
                       color="white"
                       _hover={{ bg: Colors.hoverColor }}
                       borderRadius="md"
+                      onClick={() => handleEliminarUsuario(item.id)}
                     >
                       Eliminar
                     </Button>
@@ -395,18 +478,35 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
       </Box>
       <GenericDialog
         isOpen={openModalForm}
-        onClose={() => setOpenModalForm(false)}
-        title="Crear/Editar Usuario"
+        onClose={() => {
+          setOpenModalForm(false);
+          setEditingUserId(null);
+          setError(null);
+        }}
+        title={editingUserId ? "Editar Usuario" : "Crear Usuario"}
         footer={
           <>
-            <Button variant="outline" onClick={() => setOpenModalForm(false)}>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setOpenModalForm(false);
+                setEditingUserId(null);
+              }}
+            >
               Cancelar
             </Button>
-            <Button onClick={handleCrearUsuario}>Guardar</Button>
+            <Button onClick={handleCrearUsuario}>
+              {editingUserId ? "Actualizar" : "Guardar"}
+            </Button>
           </>
         }
         size="md"
       >
+        {error && (
+          <AlertRoot status="error" mb={4}>
+            {error}
+          </AlertRoot>
+        )}
         <Fieldset.Root size="lg" maxW="md">
           <Stack>
             <Fieldset.Legend>Ingreso de datos</Fieldset.Legend>
@@ -435,6 +535,7 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
               <Input
                 name="password"
                 type="password"
+                placeholder={editingUserId ? "Dejar vacío para no cambiar" : ""}
                 value={usuarioDataForm.contrasenia}
                 onChange={(e) =>
                   setUsuarioDataForm({
