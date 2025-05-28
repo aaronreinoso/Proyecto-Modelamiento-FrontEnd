@@ -74,7 +74,7 @@ const Login = () => {
     console.log("Iniciar sesión con:", { userId, roleId });
     localStorage.setItem("userId", userId);
     localStorage.setItem("roleId", roleId);
-    navigate("/gestion-admin", {
+    navigate("/Home", {
       state: { userId, roleId },
     });
     onClose();
@@ -104,7 +104,8 @@ const Login = () => {
             textAlign="center"
             color={Colors.labelColor}
           >
-            Acceso de Usuario
+         
+         KITTY SEGUROS
           </Heading>
           <Image
             src={kittyImg}
@@ -115,6 +116,15 @@ const Login = () => {
             mx="auto"
             mb={4}
           />
+          <Heading
+            as="h2"
+            size="xl"
+            mb={6}
+            textAlign="center"
+            color={Colors.labelColor}
+          >
+            Acceso de Usuario
+          </Heading>
           <form onSubmit={handleSubmit}>
             <Fieldset.Root>
               <VStack gap={4} align="stretch">

@@ -3,7 +3,7 @@ import ListUsuarios from "@/components/ui/Usuarios/listUsuarios";
 import ClientAxios from "@/config/axios";
 import { Colors } from "@/theme/Colors";
 import { Box, Button, Flex, Heading, Image, Text } from "@chakra-ui/react";
-import { act, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const GestionAdmin = () => {
