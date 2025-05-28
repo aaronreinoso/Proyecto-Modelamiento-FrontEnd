@@ -1,42 +1,96 @@
+import logo from "@/assets/logo.png";
 import ListUsuarios from "@/components/ui/Usuarios/listUsuarios";
 import ClientAxios from "@/config/axios";
 import { Colors } from "@/theme/Colors";
-import { Button } from "@chakra-ui/react";
-import { useEffect, useState } from "react";
+import { Box, Button, Flex, Heading, Image, Text } from "@chakra-ui/react";
+import { act, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-const GestionUsuarios = () => {
-const [usuarios, setUsuarios] = useState([])
+const GestionAdmin = () => {
+  const [usuarios, setUsuarios] = useState([]);
 
-  const navigate = useNavigate(); // ← hook de navegación
-  const navigateSeguros = () => {
-    navigate("/gestion-seguros");
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState("usuarios");
+
+  const handleCerrarSesion = () => {
+    localStorage.clear(); // Opcional
+    navigate("/");
   };
 
-  const navigateClientes = () => {
-    navigate("/gestion-clientes");
+  const handleTabClick = (tab: string) => {
+    setActiveTab(tab);
+    if (tab === "seguros") {
+      setActiveTab("seguros");
+    }
   };
 
-useEffect(() => {
-  const fetchUsuarios = async () => {
-    ClientAxios.get("/usuarios",{
-      
-    })//Conecta a backend
-      .then((response) => {
-        const data = response.data;
-        console.log("🚀 ~ fetchUsuarios ~ data:", data);
-        setUsuarios(data);
-      });
-  };
+  useEffect(() => {
+    const fetchUsuarios = async () => {
+      ClientAxios.get("/usuarios") //Conecta a backend
+        .then((response) => {
+          const data = response.data;
+          setUsuarios(data);
+        });
+    };
 
-  fetchUsuarios();
-}, []);
+    fetchUsuarios();
+  }, []);
 
   return (
-    <div>      
-      <ListUsuarios items={usuarios} />
-    </div>
+    <Box bg={Colors.pageBgColor} minH="100vh" p={8} position="relative">
+      <Flex justifyContent="space-between" alignItems="center" mb={6}>
+        <Flex alignItems="center" gap={4}>
+          <Heading size="xl" color="black">
+            {activeTab === "seguros"
+              ? "Gestión de Seguros"
+              : "Gestión de Usuarios"}
+          </Heading>
+          <Image
+            src={logo}
+            alt="Hello Kitty Icon"
+            boxSize="50px"
+            borderRadius="full"
+          />
+        </Flex>
+        <Button
+          onClick={handleCerrarSesion}
+          bg="black"
+          color="white"
+          _hover={{ bg: "gray.700" }}
+        >
+          Cerrar sesión
+        </Button>
+      </Flex>
+      <Flex alignItems="center" gap={4} mb={6}>
+        <Button
+          onClick={() => handleTabClick("usuarios")}
+          bg={activeTab === "usuarios" ? Colors.primaryColor : "white"}
+          color={activeTab === "usuarios" ? "white" : "black"}
+          borderRadius="md"
+          _hover={{ bg: Colors.hoverColor }}
+        >
+          Usuarios
+        </Button>
+        <Button
+          onClick={() => handleTabClick("seguros")}
+          bg={activeTab === "seguros" ? Colors.primaryColor : "white"}
+          color={activeTab === "seguros" ? "white" : "black"}
+          borderRadius="md"
+          _hover={{ bg: Colors.hoverColor }}
+        >
+          Seguros
+        </Button>
+      </Flex>
+      {activeTab === "seguros" ? (
+        // <ListaSeguros items={seguros} />
+        <Text color="gray.600" fontSize="sm" mb={6}>
+          Contenido de Seguros
+        </Text>
+      ) : (
+        <ListUsuarios items={usuarios} />
+      )}
+    </Box>
   );
 };
 
-export default GestionUsuarios;
+export default GestionAdmin;

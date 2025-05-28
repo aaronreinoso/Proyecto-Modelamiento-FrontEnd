@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  Dialog,
-  Portal,
-  CloseButton,
-  Box,
-  Flex,
-} from "@chakra-ui/react";
+import { Dialog, Portal, CloseButton, Box, Flex } from "@chakra-ui/react";
 import type { ReactNode } from "react";
 
 /**
@@ -40,11 +34,13 @@ const GenericDialog: React.FC<GenericDialogProps> = ({
       <Portal>
         <Dialog.Backdrop />
         <Dialog.Positioner>
-          <Dialog.Content width={size === "sm" ? "300px" : size === "lg" ? "600px" : "400px"}>
+          <Dialog.Content
+            width={size === "sm" ? "300px" : size === "lg" ? "600px" : "400px"}
+          >
             <Dialog.Header>
               <Dialog.Title>{title}</Dialog.Title>
               <Dialog.CloseTrigger asChild>
-                <CloseButton size="sm" />
+                <CloseButton size="sm" onClick={onClose} />
               </Dialog.CloseTrigger>
             </Dialog.Header>
             <Dialog.Body>
