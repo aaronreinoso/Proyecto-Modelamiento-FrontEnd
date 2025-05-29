@@ -108,18 +108,13 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
     try {
       console.log("Datos del formulario:", usuarioDataForm);
 
-      if (
-        !usuarioDataForm.correo ||
-        !usuarioDataForm.idRol ||
-        !usuarioDataForm.contrasenia
-      ) {
-        setError("Correo, Rol y Contraseña son campos obligatorios");
-        return;
-      }
-
       setError(null);
 
       if (editingUserId) {
+        if (!usuarioDataForm.correo || !usuarioDataForm.idRol) {
+          setError("Correo y Rol son campos obligatorios");
+          return;
+        }
         // Lógica para editar usuario
         const { status, data } = await ClientAxios.patch(
           `/usuarios/${editingUserId}`,
@@ -147,6 +142,14 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
         }
       } else {
         // Lógica para crear usuario
+        if (
+          !usuarioDataForm.correo ||
+          !usuarioDataForm.contrasenia ||
+          !usuarioDataForm.idRol
+        ) {
+          setError("Correo, Contraseña y Rol son campos obligatorios");
+          return;
+        }
         const { status, data } = await ClientAxios.post("/usuarios", {
           correo: usuarioDataForm.correo,
           contrasenia: usuarioDataForm.contrasenia,
