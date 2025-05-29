@@ -22,7 +22,9 @@ interface Usuario {
   id: string;
   correo: string;
   contrasenia?: string;
-  rol: string;
+  rol: {
+    id: string;
+    nombreRol: string;};
   idRol: string;
   isActive: boolean;
 }
@@ -57,7 +59,10 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
   const handleObtenerRoles = async () => {
     try {
       const { status, data } = await ClientAxios.get("/roles");
+      
+      console.log("🚀 ~ handleObtenerRoles ~ data:", data[0]?.id);
       if (status === 200) {
+        
         // Aquí podrías manejar los roles obtenidos, por ejemplo, guardarlos en un estado
         setRoles(data);
         setUsuarioDataForm((prev) => ({
@@ -91,18 +96,21 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
   };
 
   const handleOpenEditModal = (usuario: Usuario) => {
+    console.log("Editando usuario:", usuario);
     setEditingUserId(usuario.id);
     setUsuarioDataForm({
       id: usuario.id,
       correo: usuario.correo,
       contrasenia: "",
-      idRol: usuario.idRol,
+      idRol: usuario.rol.id,
     });
     setOpenModalForm(true);
   };
 
   const handleCrearUsuario = async () => {
     try {
+      console.log("Datos del formulario:", usuarioDataForm);
+
       if (!usuarioDataForm.correo || !usuarioDataForm.idRol) {
         setError("Correo y Rol son campos obligatorios");
         return;
@@ -115,12 +123,13 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
         const { status, data } = await ClientAxios.patch(
           `/usuarios/${editingUserId}`,
           {
-            correo: usuarioDataForm.correo ||undefined,
+            correo: usuarioDataForm.correo || undefined,
             contrasenia: usuarioDataForm.contrasenia || undefined,
             idRol: usuarioDataForm.idRol,
           }
         );
 
+        console.log("🚀 ~ handleCrearUsuario ~ data:", data);
         if (status === 200) {
           const nombreRol =
             roles.find((r) => r.id === data.idRol)?.nombreRol || data.rol;
@@ -147,8 +156,9 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
 
         if (status === 201) {
           const nombreRol =
-            roles.find((r) => r.id == usuarioDataForm.idRol)?.nombreRol ||
+            roles?.find((r) => r.id == usuarioDataForm.idRol)?.nombreRol ||
             "Desconocido";
+            console.log(nombreRol);
           setUsuarios((prev) => [...prev, { ...data, rol: nombreRol }]);
         }
       }
@@ -182,6 +192,7 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
 
   useEffect(() => {
     setUsuarios(items);
+    console.log("🚀 ~ ListUsuarios ~ items:", items);
     handleObtenerRoles(); // Obtener roles al cargar el componente
   }, [items]);
 
@@ -305,7 +316,7 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
                   border="1px solid #fbb6ce"
                   color="black"
                 >
-                  {item.rol}
+                  {item.rol.nombreRol || "Desconocido"}
                 </Table.Cell>
                 <Table.Cell
                   textAlign="center"
