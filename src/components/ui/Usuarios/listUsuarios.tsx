@@ -108,8 +108,12 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
     try {
       console.log("Datos del formulario:", usuarioDataForm);
 
-      if (!usuarioDataForm.correo || !usuarioDataForm.idRol) {
-        setError("Correo y Rol son campos obligatorios");
+      if (
+        !usuarioDataForm.correo ||
+        !usuarioDataForm.idRol ||
+        !usuarioDataForm.contrasenia
+      ) {
+        setError("Correo, Rol y Contraseña son campos obligatorios");
         return;
       }
 
@@ -134,7 +138,7 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
                 ? {
                     ...user,
                     correo: data.correo,
-                    rol: data.rol.nombreRol,
+                    rol: data.rol,
                     idRol: data.rol.id,
                   }
                 : user
@@ -311,7 +315,7 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
                   border="1px solid #fbb6ce"
                   color="black"
                 >
-                  {item.rol.nombreRol || "Desconocido"}
+                  {item.rol.nombreRol}
                 </Table.Cell>
                 <Table.Cell
                   textAlign="center"
@@ -348,123 +352,7 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
                     >
                       Editar
                     </Button>
-                    {/* <Dialog.Root>
-                      <Dialog.Trigger asChild>
-                        <Button
-                          size="sm"
-                          bg="pink.200"
-                          color="black"
-                          _hover={{ bg: "pink.300" }}
-                          borderRadius="md"
-                        >
-                          Editar
-                        </Button>
-                      </Dialog.Trigger>
-                      <Portal>
-                        <Dialog.Backdrop />
-                        <Dialog.Positioner>
-                          <Dialog.Content>
-                            <Dialog.Header>
-                              <Dialog.Title>Editar Usuario</Dialog.Title>
-                            </Dialog.Header>
-                            <Dialog.Body>
-                              <Fieldset.Root size="lg" maxW="md">
-                                <Stack>
-                                  <Fieldset.Legend>
-                                    Ingreso de datos
-                                  </Fieldset.Legend>
-                                  <Fieldset.HelperText>
-                                    Por favor, edita los datos del usuario.
-                                  </Fieldset.HelperText>
-                                </Stack>
-                                <Fieldset.Content>
-                                  <Field.Root>
-                                    <Field.Label>Correo</Field.Label>
-                                    <Input
-                                      name="email"
-                                      defaultValue={item.correo}
-                                    />
-                                  </Field.Root>
-                                  <Field.Root>
-                                    <Field.Label>Contraseña</Field.Label>
-                                    <Input name="password" type="password" />
-                                  </Field.Root>
-                                  <Field.Root>
-                                    <Field.Label>Seleccionar Rol</Field.Label>
-                                    <NativeSelect.Root>
-                                      <NativeSelect.Field name="role">
-                                        <option value="Agente">Agente</option>
-                                        <option value="Administrador">
-                                          Administrador
-                                        </option>
-                                      </NativeSelect.Field>
-                                      <NativeSelect.Indicator />
-                                    </NativeSelect.Root>
-                                  </Field.Root>
-                                </Fieldset.Content>
-                              </Fieldset.Root>
-                            </Dialog.Body>
-                            <Dialog.Footer>
-                              <Dialog.ActionTrigger asChild>
-                                <Button variant="outline">Cancelar</Button>
-                              </Dialog.ActionTrigger>
-                              <Button>Guardar</Button>
-                            </Dialog.Footer>
-                            <Dialog.CloseTrigger asChild>
-                              <CloseButton size="sm" />
-                            </Dialog.CloseTrigger>
-                          </Dialog.Content>
-                        </Dialog.Positioner>
-                      </Portal>
-                    </Dialog.Root> */}
-                    {/* <GenericDialog
-                      isOpen={openModalForm} // Controlar estado de apertura
-                      onClose={() => setOpenModalForm(false)} // Función para cerrar el diálogo
-                      title="Editar Usuario"
-                      footer={
-                        <>
-                          <Button
-                            variant="outline"
-                            onClick={() => setOpenModalForm(false)}
-                          >
-                            Cancelar
-                          </Button>
-                          <Button>Guardar</Button>
-                        </>
-                      }
-                      size="md"
-                    >
-                      <Fieldset.Root size="lg" maxW="md">
-                        <Stack>
-                          <Fieldset.Legend>Ingreso de datos</Fieldset.Legend>
-                          <Fieldset.HelperText>
-                            Por favor, edita los datos del usuario.
-                          </Fieldset.HelperText>
-                        </Stack>
-                        <Fieldset.Content>
-                          <Field.Root>
-                            <Field.Label>Correo</Field.Label>
-                            <Input name="email" defaultValue={item.correo} />
-                          </Field.Root>
-                          <Field.Root>
-                            <Field.Label>Contraseña</Field.Label>
-                            <Input name="password" type="password" />
-                          </Field.Root>
-                          <Field.Root>
-                            <Field.Label>Seleccionar Rol</Field.Label>
-                            <NativeSelect.Root>
-                              <NativeSelect.Field name="role">
-                                <option value="Agente">Agente</option>
-                                <option value="Administrador">
-                                  Administrador
-                                </option>
-                              </NativeSelect.Field>
-                              <NativeSelect.Indicator />
-                            </NativeSelect.Root>
-                          </Field.Root>
-                        </Fieldset.Content>
-                      </Fieldset.Root>
-                    </GenericDialog> */}
+
                     <Button
                       size="sm"
                       bg={Colors.primaryColor}
@@ -577,79 +465,6 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
           </Fieldset.Content>
         </Fieldset.Root>
       </GenericDialog>
-
-      {/* <Dialog.Root>
-        <Dialog.Trigger asChild>
-          <Flex justifyContent="flex-end" mt={4} alignItems="center">
-            <Button
-              bg={Colors.primaryColor}
-              color="white"
-              _hover={{ bg: Colors.hoverColor }}
-              borderRadius="md"
-            >
-              Agregar Nuevo
-            </Button>
-          </Flex>
-        </Dialog.Trigger>
-        <Portal>
-          <Dialog.Backdrop />
-          <Dialog.Positioner>
-            <Dialog.Content>
-              <Dialog.Header>
-                <Dialog.Title>Crear Agente/Admin</Dialog.Title>
-              </Dialog.Header>
-              <Dialog.Body>
-                <Fieldset.Root size="lg" maxW="md">
-                  <Stack>
-                    <Fieldset.Legend>Ingreso de datos</Fieldset.Legend>
-                    <Fieldset.HelperText>
-                      Por favor, proporcione sus detalles de contacto a
-                      continuación.
-                    </Fieldset.HelperText>
-                  </Stack>
-
-                  <Fieldset.Content>
-                    <Field.Root>
-                      <Field.Label>Correo</Field.Label>
-                      <Input name="email" />
-                    </Field.Root>
-
-                    <Field.Root>
-                      <Field.Label>Contraseña</Field.Label>
-                      <Input name="password" type="password" />
-                    </Field.Root>
-
-                    <Field.Root>
-                      <Field.Label>Seleccionar Rol</Field.Label>
-                      <NativeSelect.Root>
-                        <NativeSelect.Field name="role">
-                          <For each={["Agente", "Administrador"]}>
-                            {(item) => (
-                              <option key={item} value={item}>
-                                {item}
-                              </option>
-                            )}
-                          </For>
-                        </NativeSelect.Field>
-                        <NativeSelect.Indicator />
-                      </NativeSelect.Root>
-                    </Field.Root>
-                  </Fieldset.Content>
-                </Fieldset.Root>
-              </Dialog.Body>
-              <Dialog.Footer>
-                <Dialog.ActionTrigger asChild>
-                  <Button variant="outline">Cancelar</Button>
-                </Dialog.ActionTrigger>
-                <Button>Guardar</Button>
-              </Dialog.Footer>
-              <Dialog.CloseTrigger asChild>
-                <CloseButton size="sm" />
-              </Dialog.CloseTrigger>
-            </Dialog.Content>
-          </Dialog.Positioner>
-        </Portal>
-      </Dialog.Root> */}
     </Box>
   );
 };
