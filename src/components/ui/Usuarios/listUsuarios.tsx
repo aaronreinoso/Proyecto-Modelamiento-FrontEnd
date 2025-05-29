@@ -112,10 +112,10 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
 
       if (editingUserId) {
         // Lógica para editar usuario
-        const { status, data } = await ClientAxios.put(
+        const { status, data } = await ClientAxios.patch(
           `/usuarios/${editingUserId}`,
           {
-            correo: usuarioDataForm.correo,
+            correo: usuarioDataForm.correo ||undefined,
             contrasenia: usuarioDataForm.contrasenia || undefined,
             idRol: usuarioDataForm.idRol,
           }
