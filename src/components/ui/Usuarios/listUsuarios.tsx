@@ -1,6 +1,5 @@
 import { Colors } from "@/theme/Colors";
 import {
-  Alert,
   AlertRoot,
   Box,
   Button,
@@ -24,7 +23,8 @@ interface Usuario {
   contrasenia?: string;
   rol: {
     id: string;
-    nombreRol: string;};
+    nombreRol: string;
+  };
   idRol: string;
   isActive: boolean;
 }
@@ -59,15 +59,13 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
   const handleObtenerRoles = async () => {
     try {
       const { status, data } = await ClientAxios.get("/roles");
-      
-      console.log("🚀 ~ handleObtenerRoles ~ data:", data[0]?.id);
+
       if (status === 200) {
-        
         // Aquí podrías manejar los roles obtenidos, por ejemplo, guardarlos en un estado
         setRoles(data);
         setUsuarioDataForm((prev) => ({
           ...prev,
-          idRol: data[0]?.id || "", // Asignar el primer rol por defecto
+          idRol: data[0]?.id || "",
         }));
       }
     } catch (error) {
@@ -81,7 +79,6 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
         `/usuarios/switch-estado/${id}`
       );
 
-      console.log("🚀 ~ switchEstadoActivo ~ data:", data);
       if (status === 200) {
         // Actualizar el estado local del usuario
         setUsuarios(
@@ -131,16 +128,14 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
 
         console.log("🚀 ~ handleCrearUsuario ~ data:", data);
         if (status === 200) {
-          const nombreRol =
-            roles.find((r) => r.id === data.idRol)?.nombreRol || data.rol;
           setUsuarios(
             usuarios.map((user) =>
               user.id === editingUserId
                 ? {
                     ...user,
                     correo: data.correo,
-                    rol: nombreRol,
-                    idRol: data.idRol,
+                    rol: data.rol.nombreRol,
+                    idRol: data.rol.id,
                   }
                 : user
             )
@@ -158,7 +153,8 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
           const nombreRol =
             roles?.find((r) => r.id == usuarioDataForm.idRol)?.nombreRol ||
             "Desconocido";
-            console.log(nombreRol);
+          console.log("🚀 ~ handleCrearUsuario ~ nombreRol:", nombreRol);
+
           setUsuarios((prev) => [...prev, { ...data, rol: nombreRol }]);
         }
       }
@@ -192,7 +188,6 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
 
   useEffect(() => {
     setUsuarios(items);
-    console.log("🚀 ~ ListUsuarios ~ items:", items);
     handleObtenerRoles(); // Obtener roles al cargar el componente
   }, [items]);
 
