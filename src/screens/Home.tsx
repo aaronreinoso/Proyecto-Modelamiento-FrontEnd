@@ -20,13 +20,14 @@ const Home = () => {
           Página Principal
         </Text>
         <Flex align="center" gap={4}>
-          <TopActionButton ariaLabel="Notificaciones" count={4} fontSize="xl">
+          {/*<TopActionButton ariaLabel="Notificaciones" count={4} fontSize="xl">
             <BellIcon />
           </TopActionButton>
 
           <TopActionButton ariaLabel="Mensajes" count={1} fontSize="lg">
             <EnvelopeIcon />
           </TopActionButton>
+          */}
 
           <TopActionButton
             ariaLabel="Perfil"
