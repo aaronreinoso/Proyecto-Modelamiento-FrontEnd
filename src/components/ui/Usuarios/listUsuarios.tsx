@@ -43,6 +43,7 @@ interface ListUsuariosProps {
 
 const ListUsuarios = ({ items }: ListUsuariosProps) => {
   const [usuarios, setUsuarios] = useState<Usuario[]>(items);
+  const [idUsuarioLogeado, setIdUsuarioLogeado] = useState<string | null>(null);
   const [openModalForm, setOpenModalForm] = useState(false);
   const [editingUserId, setEditingUserId] = useState<string | null>(null);
   const [roles, setRoles] = useState<Role[]>([]);
@@ -131,7 +132,7 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
             idRol: usuarioDataForm.idRol,
           }
         );
-        console.log("🚀 ~ handleCrearUsuario ~ data editar:", data)
+        console.log("🚀 ~ handleCrearUsuario ~ data editar:", data);
 
         setUsuarios(
           usuarios.map((user) =>
@@ -214,6 +215,10 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
   useEffect(() => {
     setUsuarios(items);
     handleObtenerRoles(); // Obtener roles al cargar el componente
+    const storedUserId = localStorage.getItem("userId");
+    if (storedUserId) {
+      setIdUsuarioLogeado(storedUserId);
+    }
   }, [items]);
 
   return (
@@ -358,6 +363,7 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
                 >
                   <Flex justifyContent="center" gap={2}>
                     <Button
+                      disabled={item.id === idUsuarioLogeado}
                       size="sm"
                       bg={Colors.primaryColor}
                       color="white"
@@ -368,6 +374,7 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
                       {item.isActive ? "Desactivar" : "Activar"}
                     </Button>
                     <Button
+                      disabled={item.id === idUsuarioLogeado}
                       size="sm"
                       bg={Colors.primaryColor}
                       color="white"
@@ -379,6 +386,7 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
                     </Button>
 
                     <Button
+                      disabled={item.id === idUsuarioLogeado}
                       size="sm"
                       bg={Colors.primaryColor}
                       color="white"

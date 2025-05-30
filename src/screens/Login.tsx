@@ -62,6 +62,7 @@ const Login = () => {
         setRoles(fetchedRoles);
         setSelectedRole(fetchedRoles[0].id);
         localStorage.setItem("roleId", fetchedRoles[0].id);
+        localStorage.setItem("userId", data.id);
         onOpen();
       } else {
         proceedWithRole(data.id, fetchedRoles[0].id);
