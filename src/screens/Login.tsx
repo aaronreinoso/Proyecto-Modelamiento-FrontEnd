@@ -103,6 +103,11 @@ const Login = () => {
           state: { userId, roleId },
         });
         break;
+      case "Agente":
+        navigate("/Home", {
+          state: { userId, roleId },
+        });
+        break;
       case "Cliente":
         navigate("/dashboard-cliente", {
           state: { userId, roleId },
