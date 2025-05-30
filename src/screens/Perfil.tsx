@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Colors } from "@/theme/Colors";
 
 const Perfil = () => {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
 
   return (
     <Box>
@@ -12,17 +12,16 @@ const Perfil = () => {
       </Heading>
       <Text mb={4}>Aquí puedes ver y editar tu información de perfil.</Text>
       <Button colorScheme="teal">Editar Perfil</Button>
-          <Flex justify="flex-start" mb={3} mt={8}>
-          <Button
-            bg={Colors.primaryColor}
-            color="white"
-            _hover={{ bg: Colors.hoverColor }}
-            onClick={() => navigate(-1)}
-          >
-            Volver
-          </Button>
-        </Flex>
-   
+      <Flex justify="flex-start" mb={3} mt={8}>
+        <Button
+          bg={Colors.primaryColor}
+          color="white"
+          _hover={{ bg: Colors.hoverColor }}
+          onClick={() => navigate(-1)}
+        >
+          Volver
+        </Button>
+      </Flex>
     </Box>
   );
 };

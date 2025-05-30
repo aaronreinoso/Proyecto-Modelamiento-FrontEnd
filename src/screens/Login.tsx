@@ -1,9 +1,9 @@
+import kittyImg from "@/assets/kitty.png";
 import GenericDialog from "@/components/ui/dialog";
 import GenericSelect from "@/components/ui/select";
 import ClientAxios from "@/config/axios";
 import { Colors } from "@/theme/Colors";
 import { VStack } from "@chakra-ui/react";
-import kittyImg from "@/assets/kitty.png";
 
 import {
   Box,
@@ -12,15 +12,14 @@ import {
   Fieldset,
   Flex,
   Heading,
+  Image,
   Input,
   InputGroup,
   Text,
-  createListCollection,
   useDisclosure,
-  Image,
 } from "@chakra-ui/react";
 
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const Login = () => {
@@ -30,17 +29,14 @@ const Login = () => {
   const [contrasenia, setContrasenia] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [roles, setRoles] = useState<{ id: string; nombreRol: string }[]>([]);
+  const [twoRolesInfo, setTwoRolesInfo] = useState<any>();
   const [selectedRole, setSelectedRole] = useState<string>("");
+
   const { open: isOpen, onOpen, onClose } = useDisclosure();
 
-  // Collection for Select
-  const rolesCollection = useMemo(
-    () =>
-      createListCollection({
-        items: roles.map((r) => ({ label: r.nombreRol, value: r.id })),
-      }),
-    [roles]
-  );
+  useEffect(() => {
+    console.log("rol seleccionado: ", twoRolesInfo);
+  }, [twoRolesInfo]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,10 +54,15 @@ const Login = () => {
       }
 
       const fetchedRoles = data.roles;
-      console.log("🚀 ~ handleSubmit ~ fetchedRoles:", fetchedRoles);
+      console.log("🚀 ~ handleSubmit ~ fetchedRoles:", data);
       if (fetchedRoles.length > 1) {
         setRoles(fetchedRoles);
-        setSelectedRole(fetchedRoles[0].id);
+        setTwoRolesInfo({
+          id: data.id,
+          idRol: fetchedRoles[0].id,
+          nombreRol: fetchedRoles[0].nombreRol,
+        });
+
         onOpen();
       } else {
         proceedWithRole(data.id, fetchedRoles[0].id, fetchedRoles[0].nombreRol);
@@ -80,13 +81,34 @@ const Login = () => {
     roleId: string,
     roleName: string
   ) => {
-    console.log("Iniciar sesión con:", { userId, roleId });
+    console.log("Iniciar sesión con:", { userId, roleId, roleName });
+
     localStorage.setItem("userId", userId);
     localStorage.setItem("roleId", roleId);
     localStorage.setItem("roleName", roleName);
-    navigate("/Home", {
-      state: { userId, roleId },
-    });
+
+    // if (roleName === "Administrador"){}
+    //   navigate("/Admin", {
+    //     state: { userId, roleId },
+    //   });
+
+    // if (roleName === "Cliente")
+    //   navigate("/Home", {
+    //     state: { userId, roleId },
+    //   });
+
+    switch (roleName) {
+      case "Administrador":
+        navigate("/Home", {
+          state: { userId, roleId },
+        });
+        break;
+      case "Cliente":
+        navigate("/dashboard-cliente", {
+          state: { userId, roleId },
+        });
+        break;
+    }
     onClose();
   };
 
@@ -214,7 +236,13 @@ const Login = () => {
             bg={Colors.primaryColor}
             color="white"
             _hover={{ bg: Colors.hoverColor }}
-            onClick={() => proceedWithRole("", selectedRole, "")}
+            onClick={() =>
+              proceedWithRole(
+                twoRolesInfo.id,
+                twoRolesInfo.idRol,
+                twoRolesInfo.nombreRol
+              )
+            }
           >
             Continuar
           </Button>
@@ -222,11 +250,21 @@ const Login = () => {
         size="md"
       >
         <GenericSelect
-          items={rolesCollection.items}
+          items={roles.map((role) => ({
+            label: role.nombreRol,
+            value: role.id,
+          }))}
           placeholder="Selecciona un rol"
           size="md"
-          value={selectedRole}
-          onChange={(value) => setSelectedRole(value)}
+          value={twoRolesInfo?.idRol}
+          onChange={(value) =>
+            setTwoRolesInfo({
+              ...twoRolesInfo,
+              idRol: value,
+              nombreRol:
+                roles.find((role) => role.id === value)?.nombreRol ?? "",
+            })
+          }
           label="Rol"
         />
       </GenericDialog>
