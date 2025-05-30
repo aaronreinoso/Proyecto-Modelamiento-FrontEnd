@@ -1,12 +1,12 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import "./App.css";
-import Login from "./screens/Login";
-import GestionAdmin from "./screens/GestionUsuarios";
-import { AccesoDenegado } from "./screens/AccesoDenegado";
 import ProtectedRoute from "./components/ProtectedRoute";
-import { GestionSeguros } from "./screens/GestionSeguros";
+import { AccesoDenegado } from "./screens/AccesoDenegado";
 import { GestionClientes } from "./screens/GestionClientes";
+import { GestionSeguros } from "./screens/GestionSeguros";
+import GestionAdmin from "./screens/GestionUsuarios";
 import Home from "./screens/Home";
+import Login from "./screens/Login";
 import Perfil from "./screens/Perfil";
 
 function App() {
@@ -14,10 +14,62 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Login />} />
-        <Route path="/gestion-admin" element={<GestionAdmin />} />
-        <Route path="/home" element={<Home />} />
         <Route path="/acceso-denegado" element={<AccesoDenegado />} />
-        <Route path="/perfil" element={<Perfil/>} />
+        {/* Rutas protegidas */}
+        <Route
+          path="/home"
+          element={
+            <ProtectedRoute
+              allowedRoles={["Administrador", "Agente", "cliente"]}
+            >
+              {/* Todos los roles */}
+              <Home />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/gestion-admin"
+          element={
+            <ProtectedRoute allowedRoles={["Administrador"]}>
+              {/* Solo admin */}
+              <GestionAdmin />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/gestion-seguros"
+          element={
+            <ProtectedRoute allowedRoles={["Administrador", "Agente"]}>
+              {/* Admin y gestor */}
+              <GestionSeguros />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/gestion-clientes"
+          element={
+            <ProtectedRoute allowedRoles={["Administrador", "Cliente"]}>
+              {/* Admin y cliente */}
+              <GestionClientes />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/perfil"
+          element={
+            <ProtectedRoute allowedRoles={[]}>
+              {/* Solo requiere autenticación, cualquier rol */}
+              <Perfil />
+            </ProtectedRoute>
+          }
+        />
+        {/* <Route path="/gestion-admin" element={<GestionAdmin />} />
+        <Route path="/home" element={<Home />} />
+        <Route path="/perfil" element={<Perfil/>} /> */}
       </Routes>
     </BrowserRouter>
   );

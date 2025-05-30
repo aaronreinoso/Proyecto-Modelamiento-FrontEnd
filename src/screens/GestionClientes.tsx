@@ -1,5 +1,5 @@
 export const GestionClientes = () => {
   return (
-    <div>GestionSeguros</div>
+    <div>Gestion Clientes</div>
   )
 }

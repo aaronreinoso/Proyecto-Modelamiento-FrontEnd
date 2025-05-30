@@ -50,6 +50,7 @@ const Login = () => {
         correo: email,
         contrasenia,
       });
+      console.log("🚀 ~ handleSubmit ~ response:", response);
       const data = response.data;
       if (data.isActive === false) {
         setError("Tu cuenta está inactiva. Contacta al administrador.");
@@ -61,11 +62,9 @@ const Login = () => {
       if (fetchedRoles.length > 1) {
         setRoles(fetchedRoles);
         setSelectedRole(fetchedRoles[0].id);
-        localStorage.setItem("roleId", fetchedRoles[0].id);
-        localStorage.setItem("userId", data.id);
         onOpen();
       } else {
-        proceedWithRole(data.id, fetchedRoles[0].id);
+        proceedWithRole(data.id, fetchedRoles[0].id, fetchedRoles[0].nombreRol);
       }
     } catch (err: any) {
       const message =
@@ -76,10 +75,15 @@ const Login = () => {
     }
   };
 
-  const proceedWithRole = (userId: string, roleId: string) => {
+  const proceedWithRole = (
+    userId: string,
+    roleId: string,
+    roleName: string
+  ) => {
     console.log("Iniciar sesión con:", { userId, roleId });
     localStorage.setItem("userId", userId);
     localStorage.setItem("roleId", roleId);
+    localStorage.setItem("roleName", roleName);
     navigate("/Home", {
       state: { userId, roleId },
     });
@@ -210,7 +214,7 @@ const Login = () => {
             bg={Colors.primaryColor}
             color="white"
             _hover={{ bg: Colors.hoverColor }}
-            onClick={() => proceedWithRole("", selectedRole)}
+            onClick={() => proceedWithRole("", selectedRole, "")}
           >
             Continuar
           </Button>
