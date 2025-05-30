@@ -138,14 +138,14 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
           usuarios.map((user) =>
             user.id === editingUserId
               ? {
-                  ...user,
-                  correo: data.correo,
-                  contrasenia: data.contrasenia,
-                  rol: {
-                    id: data.rol.id,
-                    nombreRol: data.rol.nombreRol,
-                  },
-                }
+                ...user,
+                correo: data.correo,
+                contrasenia: data.contrasenia,
+                rol: {
+                  id: data.rol.id,
+                  nombreRol: data.rol.nombreRol,
+                },
+              }
               : user
           )
         );
@@ -486,7 +486,7 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
                     })
                   }
                 >
-                  {roles.map((role) => (
+                  {roles.filter(role => role.nombreRol !== 'Cliente').map((role) => (
                     <option key={role.id} value={role.id}>
                       {role.nombreRol}
                     </option>
