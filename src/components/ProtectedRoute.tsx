@@ -14,7 +14,7 @@ const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
 
   // 1. Verificar si el usuario no está autenticado
   if (!userId) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/" replace />;
   }
 
   // 2. Verificar si el rol del usuario está entre los permitidos

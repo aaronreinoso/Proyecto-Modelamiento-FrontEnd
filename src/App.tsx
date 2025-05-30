@@ -8,6 +8,7 @@ import GestionAdmin from "./screens/GestionUsuarios";
 import Home from "./screens/Home";
 import Login from "./screens/Login";
 import Perfil from "./screens/Perfil";
+import DashboardCliente from "./screens/DashboardCliente";
 
 function App() {
   return (
@@ -57,6 +58,15 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/dashboard-cliente"
+          element={
+            <ProtectedRoute allowedRoles={["Cliente"]}>
+              {/* Admin y cliente */}
+              <DashboardCliente />
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path="/perfil"
@@ -67,9 +77,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-        {/* <Route path="/gestion-admin" element={<GestionAdmin />} />
-        <Route path="/home" element={<Home />} />
-        <Route path="/perfil" element={<Perfil/>} /> */}
       </Routes>
     </BrowserRouter>
   );

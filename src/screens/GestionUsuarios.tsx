@@ -13,7 +13,7 @@ const GestionAdmin = () => {
   const [activeTab, setActiveTab] = useState("usuarios");
 
   const handleCerrarSesion = () => {
-    localStorage.clear(); // Opcional
+    localStorage.clear();
     navigate("/");
   };
 

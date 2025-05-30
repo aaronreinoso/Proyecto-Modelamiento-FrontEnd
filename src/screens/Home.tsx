@@ -7,8 +7,8 @@ import TopActionButton from "../components/ui/TopActionButton";
 const Home = () => {
   const navigate = useNavigate();
 
-   const handleCerrarSesion = () => {
-    localStorage.clear(); // Opcional
+  const handleCerrarSesion = () => {
+    localStorage.clear();
     navigate("/");
   };
 
@@ -36,13 +36,13 @@ const Home = () => {
             <ProfileIcon />
           </TopActionButton>
           <Button
-          onClick={handleCerrarSesion}
-          bg="black"
-          color="white"
-          _hover={{ bg: "gray.700" }}
-        >
-          Cerrar sesión
-        </Button>
+            onClick={handleCerrarSesion}
+            bg="black"
+            color="white"
+            _hover={{ bg: "gray.700" }}
+          >
+            Cerrar sesión
+          </Button>
         </Flex>
       </Flex>
 

@@ -1,7 +1,7 @@
 "use client";
 
+import { Portal, Select, createListCollection } from "@chakra-ui/react";
 import React, { useMemo } from "react";
-import { Select, Portal, createListCollection } from "@chakra-ui/react";
 
 /**
  * GenericSelect props:
@@ -30,10 +30,8 @@ const GenericSelect: React.FC<GenericSelectProps> = ({
   value,
   contentZIndex = "popover",
 }) => {
-  console.log("🚀 ~ items:", items);
   // build list collection
   const collection = useMemo(() => createListCollection({ items }), [items]);
-  console.log("🚀 ~ collection:", collection);
 
   return (
     <Select.Root
