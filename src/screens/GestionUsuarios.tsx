@@ -1,4 +1,6 @@
 import logo from "@/assets/logo.png";
+import { ProfileIcon } from "@/components/ui/icons";
+import TopActionButton from "@/components/ui/TopActionButton";
 import ListUsuarios from "@/components/ui/Usuarios/listUsuarios";
 import ClientAxios from "@/config/axios";
 import { Colors } from "@/theme/Colors";
@@ -52,6 +54,13 @@ const GestionAdmin = () => {
             borderRadius="full"
           />
         </Flex>
+         <TopActionButton
+            ariaLabel="Perfil"
+            fontSize="2xl"
+            onClick={() => navigate("/perfil")}
+          >
+            <ProfileIcon />
+          </TopActionButton>
         <Button
           onClick={handleCerrarSesion}
           bg="black"

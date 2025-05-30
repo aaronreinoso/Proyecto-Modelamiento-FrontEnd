@@ -27,7 +27,7 @@ const Home = () => {
           <TopActionButton ariaLabel="Mensajes" count={1} fontSize="lg">
             <EnvelopeIcon />
           </TopActionButton>
-          */}
+          }
 
           <TopActionButton
             ariaLabel="Perfil"
@@ -36,6 +36,7 @@ const Home = () => {
           >
             <ProfileIcon />
           </TopActionButton>
+          */}
           <Button
             onClick={handleCerrarSesion}
             bg="black"
