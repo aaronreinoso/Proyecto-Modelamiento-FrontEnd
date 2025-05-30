@@ -25,7 +25,6 @@ interface Usuario {
     id: string;
     nombreRol: string;
   };
-  idRol: string;
   isActive: boolean;
 }
 
@@ -54,6 +53,10 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
     correo: "",
     contrasenia: "",
     idRol: "",
+    rol: {
+      id: "",
+      nombreRol: "",
+    },
   });
 
   const handleObtenerRoles = async () => {
@@ -99,6 +102,7 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
       id: usuario.id,
       correo: usuario.correo,
       contrasenia: "",
+      rol: usuario.rol,
       idRol: usuario.rol.id,
     });
     setOpenModalForm(true);
@@ -107,6 +111,9 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
   const handleCrearUsuario = async () => {
     try {
       console.log("Datos del formulario:", usuarioDataForm);
+      console.log("ID del usuario en edición:", editingUserId);
+      console.log("Roles disponibles:", roles);
+      console.log("Usuarios actuales:", usuarios);
 
       setError(null);
 
@@ -124,22 +131,23 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
             idRol: usuarioDataForm.idRol,
           }
         );
+        console.log("🚀 ~ handleCrearUsuario ~ data editar:", data)
 
-        console.log("🚀 ~ handleCrearUsuario ~ data:", data);
-        if (status === 200) {
-          setUsuarios(
-            usuarios.map((user) =>
-              user.id === editingUserId
-                ? {
-                    ...user,
-                    correo: data.correo,
-                    rol: data.rol,
-                    idRol: data.rol.id,
-                  }
-                : user
-            )
-          );
-        }
+        setUsuarios(
+          usuarios.map((user) =>
+            user.id === editingUserId
+              ? {
+                  ...user,
+                  correo: data.correo,
+                  contrasenia: data.contrasenia,
+                  rol: {
+                    id: data.rol.id,
+                    nombreRol: data.rol.nombreRol,
+                  },
+                }
+              : user
+          )
+        );
       } else {
         // Lógica para crear usuario
         if (
@@ -155,15 +163,21 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
           contrasenia: usuarioDataForm.contrasenia,
           idRol: usuarioDataForm.idRol,
         });
+        console.log("🚀 ~ handleCrearUsuario ~ data:", data);
 
-        if (status === 201) {
-          const nombreRol =
-            roles?.find((r) => r.id == usuarioDataForm.idRol)?.nombreRol ||
-            "Desconocido";
-          console.log("🚀 ~ handleCrearUsuario ~ nombreRol:", nombreRol);
-
-          setUsuarios((prev) => [...prev, { ...data, rol: nombreRol }]);
-        }
+        setUsuarios((prevUsuarios) => [
+          ...prevUsuarios,
+          {
+            id: data.id,
+            correo: data.correo,
+            contrasenia: data.contrasenia,
+            rol: {
+              id: data.rol.id,
+              nombreRol: data.rol.nombreRol,
+            },
+            isActive: true,
+          },
+        ]);
       }
 
       // Resetear el formulario y cerrar el modal
@@ -173,6 +187,10 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
         correo: "",
         contrasenia: "",
         idRol: roles[0]?.id || "",
+        rol: {
+          id: roles[0]?.id || "",
+          nombreRol: roles[0]?.nombreRol || "",
+        },
       });
       setEditingUserId(null);
     } catch (error: any) {
@@ -218,6 +236,10 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
               correo: "",
               contrasenia: "",
               idRol: roles[0]?.id || "",
+              rol: {
+                id: roles[0]?.id || "",
+                nombreRol: roles[0]?.nombreRol || "",
+              },
             });
             setOpenModalForm(true);
           }}
