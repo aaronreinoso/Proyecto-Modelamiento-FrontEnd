@@ -51,6 +51,11 @@ const Login = () => {
         contrasenia,
       });
       const data = response.data;
+      if (data.isActive === false) {
+        setError("Tu cuenta está inactiva. Contacta al administrador.");
+        return;
+      }
+
       const fetchedRoles = data.roles;
       console.log("🚀 ~ handleSubmit ~ fetchedRoles:", fetchedRoles);
       if (fetchedRoles.length > 1) {
@@ -104,8 +109,7 @@ const Login = () => {
             textAlign="center"
             color={Colors.labelColor}
           >
-         
-         KITTY SEGUROS
+            KITTY SEGUROS
           </Heading>
           <Image
             src={kittyImg}
