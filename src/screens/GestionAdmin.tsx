@@ -1,5 +1,6 @@
 import logo from "@/assets/logo.png";
 import { ProfileIcon } from "@/components/ui/icons";
+import ListSeguros from "@/components/ui/Seguros/listSeguros";
 import TopActionButton from "@/components/ui/TopActionButton";
 import ListUsuarios from "@/components/ui/Usuarios/listUsuarios";
 import ClientAxios from "@/config/axios";
@@ -10,6 +11,7 @@ import { useNavigate } from "react-router-dom";
 
 const GestionAdmin = () => {
   const [usuarios, setUsuarios] = useState([]);
+  const [seguros, setSeguros] = useState([]);
 
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("usuarios");
@@ -35,7 +37,16 @@ const GestionAdmin = () => {
         });
     };
 
+    const fetchSeguros = async () => {
+      ClientAxios.get("/seguros") //Conecta a backend
+        .then((response) => {
+          const data = response.data;
+          setSeguros(data);
+        });
+    };
+
     fetchUsuarios();
+    fetchSeguros();
   }, []);
 
   return (
@@ -54,13 +65,13 @@ const GestionAdmin = () => {
             borderRadius="full"
           />
         </Flex>
-         <TopActionButton
-            ariaLabel="Perfil"
-            fontSize="2xl"
-            onClick={() => navigate("/perfil")}
-          >
-            <ProfileIcon />
-          </TopActionButton>
+        <TopActionButton
+          ariaLabel="Perfil"
+          fontSize="2xl"
+          onClick={() => navigate("/perfil")}
+        >
+          <ProfileIcon />
+        </TopActionButton>
         <Button
           onClick={handleCerrarSesion}
           bg="black"
@@ -92,9 +103,7 @@ const GestionAdmin = () => {
       </Flex>
       {activeTab === "seguros" ? (
         // <ListaSeguros items={seguros} />
-        <Text color="gray.600" fontSize="sm" mb={6}>
-          Contenido de Seguros
-        </Text>
+        <ListSeguros items={seguros} />
       ) : (
         <ListUsuarios items={usuarios} />
       )}

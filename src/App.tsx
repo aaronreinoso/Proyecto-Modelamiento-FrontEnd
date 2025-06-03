@@ -4,11 +4,13 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import { AccesoDenegado } from "./screens/AccesoDenegado";
 import { GestionClientes } from "./screens/GestionClientes";
 import { GestionSeguros } from "./screens/GestionSeguros";
-import GestionAdmin from "./screens/GestionUsuarios";
+
+import DashboardCliente from "./screens/DashboardCliente";
+import GestionAdmin from "./screens/GestionAdmin";
 import Home from "./screens/Home";
 import Login from "./screens/Login";
 import Perfil from "./screens/Perfil";
-import DashboardCliente from "./screens/DashboardCliente";
+import CrearSeguroFormScreen from "./screens/CrearSeguroFormScreen";
 
 function App() {
   return (
@@ -35,6 +37,16 @@ function App() {
             <ProtectedRoute allowedRoles={["Administrador"]}>
               {/* Solo admin */}
               <GestionAdmin />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/crear-seguro"
+          element={
+            <ProtectedRoute allowedRoles={["Administrador"]}>
+              {/* Admin y gestor */}
+              <CrearSeguroFormScreen />
             </ProtectedRoute>
           }
         />
