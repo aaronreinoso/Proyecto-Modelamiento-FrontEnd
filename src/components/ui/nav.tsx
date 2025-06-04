@@ -6,8 +6,10 @@ import { Box, Button, Flex, Heading, Image } from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
 
 const Nav = () => {
-
   const navigate = useNavigate();
+  // get actual path
+  console.log("Current path:", window.location.pathname);
+
   const handleCerrarSesion = () => {
     localStorage.clear();
     navigate("/");
@@ -54,8 +56,14 @@ const Nav = () => {
       <Flex alignItems="center" gap={4} mb={6}>
         <Button
           onClick={() => navigate("/gestion-usuarios")}
-        //   bg={activeTab === "usuarios" ? Colors.primaryColor : "white"}
-        //   color={activeTab === "usuarios" ? "white" : "black"}
+          bg={
+            window.location.pathname === "/gestion-usuarios"
+              ? Colors.primaryColor
+              : "white"
+          }
+          color={
+            window.location.pathname === "/gestion-usuarios" ? "white" : "black"
+          }
           borderRadius="md"
           _hover={{ bg: Colors.hoverColor }}
         >
@@ -63,8 +71,14 @@ const Nav = () => {
         </Button>
         <Button
           onClick={() => navigate("/gestion-seguros")}
-        //   bg={activeTab === "seguros" ? Colors.primaryColor : "white"}
-        //   color={activeTab === "seguros" ? "white" : "black"}
+          bg={
+            window.location.pathname === "/gestion-seguros"
+              ? Colors.primaryColor
+              : "white"
+          }
+          color={
+            window.location.pathname === "/gestion-seguros" ? "white" : "black"
+          }
           borderRadius="md"
           _hover={{ bg: Colors.hoverColor }}
         >
