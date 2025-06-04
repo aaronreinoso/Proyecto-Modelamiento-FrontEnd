@@ -51,10 +51,10 @@ const GenericSelect: React.FC<GenericSelectProps> = ({
       value={value !== undefined ? [value] : undefined}
     >
       <Select.HiddenSelect />
-      {label && <Select.Label>{label}</Select.Label>}
+      {label && <Select.Label color={"black"}>{label}</Select.Label>}
       <Select.Control>
         <Select.Trigger>
-          <Select.ValueText placeholder={placeholder} />
+          <Select.ValueText placeholder={placeholder} color={"black"} />
         </Select.Trigger>
         <Select.IndicatorGroup>
           <Select.Indicator />

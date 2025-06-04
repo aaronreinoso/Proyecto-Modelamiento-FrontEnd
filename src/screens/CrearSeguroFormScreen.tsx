@@ -9,7 +9,6 @@ import {
   Heading,
   Input,
   Stack,
-  Text,
   useBreakpointValue,
 } from "@chakra-ui/react";
 import React, { useEffect, useState } from "react";
@@ -27,6 +26,8 @@ interface SeguroFormData {
 interface TipoSeguro {
   id: string;
   nombre: string;
+  coberturas: Cobertura[];
+  beneficios: Beneficio[];
 }
 
 interface Cobertura {
@@ -67,22 +68,37 @@ const CrearSeguroFormScreen = () => {
         setLoading(true);
 
         // Obtener tipos de seguro
-        const tiposSeguroRes = await ClientAxios.get("/tipos-seguro");
-        setTiposSeguro(tiposSeguroRes.data);
-        if (tiposSeguroRes.data.length > 0) {
+        const { data } = await ClientAxios.get("/tipo-seguro");
+        console.log("🚀 ~ fetchData ~ tiposSeguroRes:", { data });
+
+        setTiposSeguro({ data }.data);
+
+        if ({ data }.data.length > 0) {
           setFormData((prev) => ({
             ...prev,
-            tipoSeguro: tiposSeguroRes.data[0].id,
+            tipoSeguro: { data }.data[0].id,
           }));
         }
 
         // Obtener coberturas
-        const coberturasRes = await ClientAxios.get("/coberturas");
-        setCoberturas(coberturasRes.data);
-
+        const coberturasAsociadas = data
+          .flatMap((tipo: TipoSeguro) => tipo.coberturas)
+          .filter((cobertura: Cobertura) => cobertura.id);
+        setCoberturas(coberturasAsociadas);
+        console.log(
+          "🚀 ~ fetchData ~ coberturasAsociadas:",
+          coberturasAsociadas
+        );
         // Obtener beneficios
-        const beneficiosRes = await ClientAxios.get("/beneficios");
-        setBeneficios(beneficiosRes.data);
+        const beneficiosAsociados = data
+          .flatMap((tipo: TipoSeguro) => tipo.beneficios)
+          .filter((beneficio: Beneficio) => beneficio.id);
+        console.log(
+          "🚀 ~ fetchData ~ beneficiosAsociados:",
+          beneficiosAsociados
+        );
+
+        setBeneficios(beneficiosAsociados);
       } catch (err) {
         setError("Error al cargar los datos iniciales");
         console.error(err);
@@ -123,8 +139,7 @@ const CrearSeguroFormScreen = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     navigate("/gestion-admin");
-    return;
-    //TODO: Revisar la logica que funcione la llamada al servicio con los datos del formulario
+
     setError(null);
     setLoading(true);
 
@@ -146,6 +161,7 @@ const CrearSeguroFormScreen = () => {
       }
 
       const response = await ClientAxios.post("/seguros", formData);
+      console.log("🚀 ~ handleSubmit ~ response:", response);
 
       if (response.status === 201) {
         // Resetear formulario después de éxito
@@ -170,7 +186,7 @@ const CrearSeguroFormScreen = () => {
   //TODO: Revisar que los textos se lean pasando el diseño a negro en el color de los fields.
   return (
     <Box p={4} maxW="1200px" mx="auto">
-      <Heading as="h1" size="xl" mb={6} textAlign="center">
+      <Heading as="h1" size="xl" mb={6} textAlign="center" color={"black"}>
         Crear Nuevo Seguro
       </Heading>
 
@@ -190,8 +206,9 @@ const CrearSeguroFormScreen = () => {
           <Box flex={1} w="100%">
             <Stack margin={4}>
               <Field.Root>
-                <Field.Label>Nombre del Seguro</Field.Label>
+                <Field.Label color={"black"}>Nombre del Seguro</Field.Label>
                 <Input
+                  color={"black"}
                   name="nombre"
                   value={formData.nombre}
                   onChange={handleInputChange}
@@ -200,7 +217,7 @@ const CrearSeguroFormScreen = () => {
               </Field.Root>
 
               <Field.Root>
-                <Field.Label>Tipo de Pago</Field.Label>
+                <Field.Label color={"black"}>Tipo de Pago</Field.Label>
                 <GenericSelect
                   items={[
                     { value: "Anual", label: "Anual" },
@@ -215,8 +232,9 @@ const CrearSeguroFormScreen = () => {
               </Field.Root>
 
               <Field.Root>
-                <Field.Label>Valor a Pagar</Field.Label>
+                <Field.Label color={"black"}>Valor a Pagar</Field.Label>
                 <Input
+                  color={"black"}
                   type="number"
                   name="valoraPagar"
                   value={formData.valoraPagar}

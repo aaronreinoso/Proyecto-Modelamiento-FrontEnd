@@ -17,26 +17,17 @@ import { useEffect, useState } from "react";
 import ClientAxios from "@/config/axios";
 import GenericDialog from "../dialog";
 
-interface Usuario {
-  id: string;
-  correo: string;
-  contrasenia?: string;
-  rol: {
-    id: string;
-    nombreRol: string;
-  };
-  isActive: boolean;
-}
-
 interface Role {
   id: string;
   nombreRol: string;
 }
-
-interface ListRolesProps {
-  items: Role[];
+interface Usuario {
+  id: string;
+  correo: string;
+  contrasenia?: string;
+  roles: Role[];
+  isActive: boolean;
 }
-
 interface ListUsuariosProps {
   items: Usuario[];
 }
@@ -54,10 +45,7 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
     correo: "",
     contrasenia: "",
     idRol: "",
-    rol: {
-      id: "",
-      nombreRol: "",
-    },
+    roles: [] as Role[],
   });
 
   const handleObtenerRoles = async () => {
@@ -103,8 +91,8 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
       id: usuario.id,
       correo: usuario.correo,
       contrasenia: "",
-      rol: usuario.rol,
-      idRol: usuario.rol.id,
+      roles: [],
+      idRol: usuario.roles[0]?.id || "",
     });
     setOpenModalForm(true);
   };
@@ -132,20 +120,17 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
             idRol: usuarioDataForm.idRol,
           }
         );
-        console.log("🚀 ~ handleCrearUsuario ~ data editar:", data);
+        console.log("🚀 ~ handleCrearUsuario ~ data:", data.contrasenia);
 
         setUsuarios(
           usuarios.map((user) =>
             user.id === editingUserId
               ? {
-                ...user,
-                correo: data.correo,
-                contrasenia: data.contrasenia,
-                rol: {
-                  id: data.rol.id,
-                  nombreRol: data.rol.nombreRol,
-                },
-              }
+                  ...user,
+                  correo: data.correo,
+                  contrasenia: data.contrasenia,
+                  roles: data.roles,
+                }
               : user
           )
         );
@@ -164,7 +149,7 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
           contrasenia: usuarioDataForm.contrasenia,
           idRol: usuarioDataForm.idRol,
         });
-        console.log("🚀 ~ handleCrearUsuario ~ data:", data);
+        console.log("🚀 ~ handleCrearUsuario ~ data:", data.contrasenia);
 
         setUsuarios((prevUsuarios) => [
           ...prevUsuarios,
@@ -172,10 +157,7 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
             id: data.id,
             correo: data.correo,
             contrasenia: data.contrasenia,
-            rol: {
-              id: data.rol.id,
-              nombreRol: data.rol.nombreRol,
-            },
+            roles: data.roles,
             isActive: true,
           },
         ]);
@@ -188,10 +170,12 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
         correo: "",
         contrasenia: "",
         idRol: roles[0]?.id || "",
-        rol: {
-          id: roles[0]?.id || "",
-          nombreRol: roles[0]?.nombreRol || "",
-        },
+        roles: [
+          {
+            id: roles[0]?.id || "",
+            nombreRol: roles[0]?.nombreRol || "",
+          },
+        ],
       });
       setEditingUserId(null);
     } catch (error: any) {
@@ -241,10 +225,12 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
               correo: "",
               contrasenia: "",
               idRol: roles[0]?.id || "",
-              rol: {
-                id: roles[0]?.id || "",
-                nombreRol: roles[0]?.nombreRol || "",
-              },
+              roles: [
+                {
+                  id: roles[0]?.id || "",
+                  nombreRol: roles[0]?.nombreRol || "",
+                },
+              ],
             });
             setOpenModalForm(true);
           }}
@@ -345,7 +331,7 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
                   border="1px solid #fbb6ce"
                   color="black"
                 >
-                  {item.rol.nombreRol}
+                  {item.roles[0]?.nombreRol}
                 </Table.Cell>
                 <Table.Cell
                   textAlign="center"
@@ -486,11 +472,13 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
                     })
                   }
                 >
-                  {roles.filter(role => role.nombreRol !== 'Cliente').map((role) => (
-                    <option key={role.id} value={role.id}>
-                      {role.nombreRol}
-                    </option>
-                  ))}
+                  {roles
+                    .filter((role) => role.nombreRol !== "Cliente")
+                    .map((role) => (
+                      <option key={role.id} value={role.id}>
+                        {role.nombreRol}
+                      </option>
+                    ))}
                 </NativeSelect.Field>
                 <NativeSelect.Indicator />
               </NativeSelect.Root>
