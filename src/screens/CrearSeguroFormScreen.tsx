@@ -59,6 +59,10 @@ const CrearSeguroFormScreen = () => {
   const [beneficios, setBeneficios] = useState<Beneficio[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Nuevo estado para almacenar tipos de seguro completos
+  const [tiposSeguroCompletos, setTiposSeguroCompletos] = useState<
+    TipoSeguro[]
+  >([]);
 
   const isMobile = useBreakpointValue({ base: true, md: false });
 
@@ -67,19 +71,36 @@ const CrearSeguroFormScreen = () => {
       try {
         setLoading(true);
         const { data } = await ClientAxios.get("/tipo-seguro");
-        setTiposSeguro(data);
-        if (data.length > 0) {
-          setFormData((prev) => ({ ...prev, tipoSeguro: data[0].id }));
+
+        // Mapear los datos para que los nombres sean consistentes
+        const tiposMapeados = data.map((tipo: any) => ({
+          id: tipo.id,
+          nombre: tipo.nombreTipoSeguro || tipo.nombre, // Asegura compatibilidad
+          coberturas: (tipo.coberturas || []).map((c: any) => ({
+            id: c.id,
+            nombre: c.nombreCobertura || c.nombre,
+            descripcion: c.descripcion || "",
+          })),
+          beneficios: (tipo.beneficios || []).map((b: any) => ({
+            id: b.id,
+            nombre: b.nombreBeneficio || b.nombre,
+            descripcion: b.descripcion || "",
+          })),
+        }));
+
+        setTiposSeguroCompletos(tiposMapeados);
+
+        if (tiposMapeados.length > 0) {
+          const primerId = tiposMapeados[0].id;
+          setFormData((prev) => ({
+            ...prev,
+            tipoSeguro: primerId,
+          }));
+          setCoberturas(tiposMapeados[0].coberturas || []);
+          setBeneficios(tiposMapeados[0].beneficios || []);
         }
-        const coberturasAsociadas = data
-          .flatMap((tipo: TipoSeguro) => tipo.coberturas)
-          .filter((cobertura: Cobertura) => cobertura.id);
-        setCoberturas(coberturasAsociadas);
-        const beneficiosAsociados = data
-          .flatMap((tipo: TipoSeguro) => tipo.beneficios)
-          .filter((beneficio: Beneficio) => beneficio.id);
-        setBeneficios(beneficiosAsociados);
-      } catch (err) {
+      } catch (err: any) {
+        console.error("Error detallado:", err);
         setError("Error al cargar los datos iniciales");
         console.error(err);
       } finally {
@@ -88,6 +109,32 @@ const CrearSeguroFormScreen = () => {
     };
     fetchData();
   }, []);
+
+  // Actualizar coberturas/beneficios al cambiar tipo de seguro
+  useEffect(() => {
+    if (formData.tipoSeguro && tiposSeguroCompletos.length > 0) {
+      const tipoSeleccionado = tiposSeguroCompletos.find(
+        (t) => t.id === formData.tipoSeguro
+      );
+
+      if (tipoSeleccionado) {
+        setCoberturas(tipoSeleccionado.coberturas);
+        setBeneficios(tipoSeleccionado.beneficios);
+
+        // Resetear selecciones al cambiar tipo
+        setFormData((prev) => ({
+          ...prev,
+          coberturas: [],
+          beneficios: [],
+        }));
+      }
+    }
+  }, [formData.tipoSeguro, tiposSeguroCompletos]);
+
+  // Cambiar handler para actualizar tipoSeguro
+  const handleTipoSeguroChange = (value: string) => {
+    setFormData((prev) => ({ ...prev, tipoSeguro: value }));
+  };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -161,7 +208,11 @@ const CrearSeguroFormScreen = () => {
         </Box>
       )}
       <form onSubmit={handleSubmit}>
-        <Flex direction={isMobile ? "column" : "row"} gap={6} align="flex-start">
+        <Flex
+          direction={isMobile ? "column" : "row"}
+          gap={6}
+          align="flex-start"
+        >
           <Box flex={1} w="100%">
             <Stack margin={4}>
               <Field.Root>
@@ -183,7 +234,9 @@ const CrearSeguroFormScreen = () => {
                     { value: "Mensual", label: "Mensual" },
                   ]}
                   value={formData.tipoPago}
-                  onChange={(value) => setFormData({ ...formData, tipoPago: value })}
+                  onChange={(value) =>
+                    setFormData({ ...formData, tipoPago: value })
+                  }
                   placeholder="Seleccione tipo de pago"
                 />
               </Field.Root>
@@ -203,9 +256,12 @@ const CrearSeguroFormScreen = () => {
               <Field.Root>
                 <Field.Label>Tipo de Seguro</Field.Label>
                 <GenericSelect
-                  items={tiposSeguro.map((tipo) => ({ value: tipo.id, label: tipo.nombre }))}
+                  items={tiposSeguroCompletos.map((tipo) => ({
+                    value: tipo.id,
+                    label: tipo.nombre,
+                  }))}
                   value={formData.tipoSeguro}
-                  onChange={(value) => setFormData({ ...formData, tipoSeguro: value })}
+                  onChange={handleTipoSeguroChange} // Usar nuevo handler
                   placeholder="Seleccione tipo de seguro"
                 />
               </Field.Root>
@@ -214,8 +270,15 @@ const CrearSeguroFormScreen = () => {
 
           <Box flex={1} w="100%">
             <Stack margin={6}>
-              <Box border="1px solid #fbb6ce" borderRadius="xl" p={4} bg="pink.100">
-                <Heading size="md" mb={4}>Coberturas</Heading>
+              <Box
+                border="1px solid #fbb6ce"
+                borderRadius="xl"
+                p={4}
+                bg="pink.100"
+              >
+                <Heading size="md" mb={4}>
+                  Coberturas
+                </Heading>
                 <Box maxH="300px" overflowY="auto" p={2}>
                   <Stack margin={3}>
                     {coberturas.map((cobertura) => (
@@ -227,7 +290,11 @@ const CrearSeguroFormScreen = () => {
                         label={cobertura.nombre}
                         isChecked={formData.coberturas.includes(cobertura.id)}
                         onChange={(checked: any) =>
-                          handleCheckboxChange("coberturas", cobertura.id, checked)
+                          handleCheckboxChange(
+                            "coberturas",
+                            cobertura.id,
+                            checked
+                          )
                         }
                         description={cobertura.descripcion}
                       />
@@ -235,8 +302,15 @@ const CrearSeguroFormScreen = () => {
                   </Stack>
                 </Box>
               </Box>
-              <Box border="1px solid #fbb6ce" borderRadius="xl" p={4} bg="pink.100">
-                <Heading size="md" mb={4}>Beneficios</Heading>
+              <Box
+                border="1px solid #fbb6ce"
+                borderRadius="xl"
+                p={4}
+                bg="pink.100"
+              >
+                <Heading size="md" mb={4}>
+                  Beneficios
+                </Heading>
                 <Box maxH="300px" overflowY="auto" p={2}>
                   <Stack margin={3}>
                     {beneficios.map((beneficio) => (
@@ -248,7 +322,11 @@ const CrearSeguroFormScreen = () => {
                         label={beneficio.nombre}
                         isChecked={formData.beneficios.includes(beneficio.id)}
                         onChange={(checked: any) =>
-                          handleCheckboxChange("beneficios", beneficio.id, checked)
+                          handleCheckboxChange(
+                            "beneficios",
+                            beneficio.id,
+                            checked
+                          )
                         }
                         description={beneficio.descripcion}
                       />
