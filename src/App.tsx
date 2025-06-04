@@ -3,15 +3,16 @@ import "./App.css";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { AccesoDenegado } from "./screens/AccesoDenegado";
 import GestionClientes from "./screens/GestionClientes";
-import { GestionSeguros } from "./screens/GestionSeguros";
 
 import DashboardCliente from "./screens/DashboardCliente";
-import GestionAdmin from "./screens/GestionAdmin";
+import GestionUsuarios from "./screens/GestionUsuarios";
 import Home from "./screens/Home";
 import Login from "./screens/Login";
 import Perfil from "./screens/Perfil";
 import CrearSeguroFormScreen from "./screens/CrearSeguroFormScreen";
 import CrearClienteFormScreen from "./screens/CrearClienteFormScreen";
+import GestionSeguros from "./screens/GestionSeguros";
+import Nav from "./components/ui/nav";
 
 function App() {
   return (
@@ -33,11 +34,23 @@ function App() {
         />
 
         <Route
-          path="/gestion-admin"
+          path="/gestion-usuarios"
           element={
             <ProtectedRoute allowedRoles={["Administrador"]}>
               {/* Solo admin */}
-              <GestionAdmin />
+              <Nav/>
+              <GestionUsuarios />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/gestion-seguros"
+          element={
+            <ProtectedRoute allowedRoles={["Administrador"]}>
+              {/* Solo admin */}
+              <Nav/>
+              <GestionSeguros />
             </ProtectedRoute>
           }
         />

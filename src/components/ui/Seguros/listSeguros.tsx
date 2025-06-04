@@ -5,39 +5,6 @@ import { useState } from "react";
 import ClientAxios from "@/config/axios";
 import { useNavigate } from "react-router-dom";
 
-// [
-//     {
-//         "id": "c66dbeb9-5cd5-4fc7-90e0-f2aa490cc34c",
-//         "nombre": "Seguro de Vida Familiar",
-//         "tipoPago": "Anual",
-//         "valoraPagar": 350.75,
-//         "tipoSeguro": {
-//             "id": "6a344a60-a38a-4902-ac40-d6324623e361",
-//             "nombreTipoSeguro": "Vida"
-//         },
-//         "coberturas": [
-//             {
-//                 "id": "fff416ea-7218-4b28-9fb0-37b485d70474",
-//                 "nombreCobertura": "Por fallecimiento"
-//             },
-//             {
-//                 "id": "ebf4adb9-af7c-4f79-8f8a-304caec1f1f3",
-//                 "nombreCobertura": "Enfermedades graves"
-//             }
-//         ],
-//         "beneficios": [
-//             {
-//                 "id": "2b890f0e-3a81-4ea1-8150-e7c36ead72c2",
-//                 "nombreBeneficio": "Protección económica para la familia"
-//             },
-//             {
-//                 "id": "467c6e32-36b0-4f7c-9949-cb42506af285",
-//                 "nombreBeneficio": "Pago de deudas"
-//             }
-//         ]
-//     }
-// ]
-
 interface TipoSeguro {
   id: string;
   nombreTipoSeguro: string;
@@ -68,6 +35,7 @@ interface ListSegurosProps {
 }
 
 const ListSeguros = ({ items }: ListSegurosProps) => {
+  console.log(items);
   const navigate = useNavigate();
   const [seguros, setSeguros] = useState<Seguro[]>(items);
 
@@ -89,7 +57,7 @@ const ListSeguros = ({ items }: ListSegurosProps) => {
     <Box bg={Colors.pageBgColor} minH="100vh" p={8} position="relative">
       <Box height="1px" bg={Colors.inputBorder} mb={6} />
       <Heading size="lg" mb={4} color={Colors.labelColor} textAlign="center">
-        Lista de Usuarios
+        Lista de Seguros
       </Heading>
 
       <Flex justifyContent="flex-end" mb={4}>

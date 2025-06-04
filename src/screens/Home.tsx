@@ -61,7 +61,7 @@ const Home = () => {
             title="Gestión de Usuarios"
             color="pink.100"
             textColor="pink.700"
-            route="/gestion-admin"
+            route="/gestion-usuarios"
           />
         </Grid>
       </Grid>
