@@ -30,10 +30,6 @@ interface Seguro {
   beneficios: Beneficio[];
 }
 
-interface ListSegurosProps {
-  items: Seguro[];
-}
-
 const ListSeguros = () => {
   const navigate = useNavigate();
 

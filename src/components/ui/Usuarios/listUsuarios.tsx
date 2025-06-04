@@ -28,9 +28,6 @@ interface Usuario {
   roles: Role[];
   isActive: boolean;
 }
-interface ListUsuariosProps {
-  items: Usuario[];
-}
 
 const ListUsuarios = () => {
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
