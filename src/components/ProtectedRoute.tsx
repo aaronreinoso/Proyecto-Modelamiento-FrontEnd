@@ -9,7 +9,6 @@ const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
   // Obtener datos simples del localStorage
   const roleId = localStorage.getItem("roleId");
   const roleName = localStorage.getItem("roleName");
-  console.log("🚀 ~ ProtectedRoute ~ roleName:", roleName)
   const userId = localStorage.getItem("userId");
 
   // 1. Verificar si el usuario no está autenticado

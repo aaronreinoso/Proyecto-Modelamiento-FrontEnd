@@ -32,8 +32,8 @@ interface ListUsuariosProps {
   items: Usuario[];
 }
 
-const ListUsuarios = ({ items }: ListUsuariosProps) => {
-  const [usuarios, setUsuarios] = useState<Usuario[]>(items);
+const ListUsuarios = () => {
+  const [usuarios, setUsuarios] = useState<Usuario[]>([]);
   const [idUsuarioLogeado, setIdUsuarioLogeado] = useState<string | null>(null);
   const [openModalForm, setOpenModalForm] = useState(false);
   const [editingUserId, setEditingUserId] = useState<string | null>(null);
@@ -197,13 +197,20 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
   };
 
   useEffect(() => {
-    setUsuarios(items);
-    handleObtenerRoles(); // Obtener roles al cargar el componente
+    const fetchUsuarios = async () => {
+      await ClientAxios.get("/usuarios") //Conecta a backend
+        .then((response) => {
+          const data = response.data;
+          setUsuarios(data);
+        });
+    };
     const storedUserId = localStorage.getItem("userId");
     if (storedUserId) {
       setIdUsuarioLogeado(storedUserId);
     }
-  }, [items]);
+    handleObtenerRoles();
+    fetchUsuarios();
+  }, []);
 
   return (
     <Box bg={Colors.pageBgColor} minH="100vh" p={8} position="relative">

@@ -1,6 +1,6 @@
 import { Colors } from "@/theme/Colors";
 import { AlertRoot, Box, Button, Flex, Heading, Table } from "@chakra-ui/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import ClientAxios from "@/config/axios";
 import { useNavigate } from "react-router-dom";
@@ -34,10 +34,10 @@ interface ListSegurosProps {
   items: Seguro[];
 }
 
-const ListSeguros = ({ items }: ListSegurosProps) => {
-  console.log(items);
+const ListSeguros = () => {
   const navigate = useNavigate();
-  const [seguros, setSeguros] = useState<Seguro[]>(items);
+
+  const [seguros, setSeguros] = useState<Seguro[]>([]);
 
   const [error, setError] = useState<string | null>(null);
 
@@ -52,6 +52,14 @@ const ListSeguros = ({ items }: ListSegurosProps) => {
       setError("Error al eliminar el seguro");
     }
   };
+
+  useEffect(() => {
+    const fetchSeguros = async () => {
+      const { data } = await ClientAxios.get("/seguros");
+      setSeguros(data);
+    };
+    fetchSeguros();
+  }, []);
 
   return (
     <Box bg={Colors.pageBgColor} minH="100vh" p={8} position="relative">
@@ -140,7 +148,7 @@ const ListSeguros = ({ items }: ListSegurosProps) => {
           </Table.Header>
 
           <Table.Body>
-            {seguros?.map((item: any) => (
+            {seguros?.map((item: Seguro) => (
               <Table.Row key={item.id} bg="white" _hover={{ bg: "pink.50" }}>
                 <Table.Cell
                   textAlign="center"

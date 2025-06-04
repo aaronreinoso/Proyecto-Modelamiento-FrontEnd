@@ -160,7 +160,7 @@ const CrearSeguroFormScreen = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    navigate("/gestion-admin");
+    navigate("/gestion-seguros");
     setError(null);
     setLoading(true);
 
