@@ -177,7 +177,7 @@ const CrearSeguroFormScreen = () => {
         setError("Debe seleccionar un tipo de seguro");
         return;
       }
-      const response = await ClientAxios.post("/seguros", formData);
+      const response = await ClientAxios.post("/seguros/crear", formData);
       if (response.status === 201) {
         setFormData({
           nombre: "",
