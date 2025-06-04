@@ -7,8 +7,6 @@ import { useNavigate } from "react-router-dom";
 
 const Nav = () => {
   const navigate = useNavigate();
-  // get actual path
-  console.log("Current path:", window.location.pathname);
 
   const handleCerrarSesion = () => {
     localStorage.clear();
