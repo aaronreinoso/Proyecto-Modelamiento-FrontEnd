@@ -248,12 +248,12 @@ const ListUsuarios = ({ items }: ListUsuariosProps) => {
       <Box
         borderRadius="xl"
         boxShadow="lg"
-        overflow="hidden"
+        overflow="auto"
         border="1px solid #fbb6ce"
         bg="white"
         position="relative"
       >
-        <Table.Root size="sm" width="100%" margin="0 auto">
+        <Table.Root size="sm" width="100%" margin="700">
           <Table.ColumnGroup>
             <Table.Column textAlign="center" />
             <Table.Column textAlign="center" />

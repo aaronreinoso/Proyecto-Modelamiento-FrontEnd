@@ -52,9 +52,15 @@ const GestionAdmin = () => {
 
   return (
     <Box bg={Colors.pageBgColor} minH="100vh" p={8} position="relative">
-      <Flex justifyContent="space-between" alignItems="center" mb={6}>
-        <Flex alignItems="center" gap={4}>
-          <Heading size="xl" color="black">
+      <Flex
+        direction={{ base: "column", md: "row" }}
+        justifyContent="space-between"
+        alignItems="center"
+        mb={6}
+        gap={4}
+      >
+        <Flex alignItems="center" gap={2} wrap="wrap">
+          <Heading size={{ base: "md", md: "xl" }} color="black">
             {activeTab === "seguros"
               ? "Gestión de Seguros"
               : "Gestión de Usuarios"}
@@ -66,21 +72,23 @@ const GestionAdmin = () => {
             borderRadius="full"
           />
         </Flex>
-        <TopActionButton
-          ariaLabel="Perfil"
-          fontSize="2xl"
-          onClick={() => navigate("/perfil")}
-        >
-          <ProfileIcon />
-        </TopActionButton>
-        <Button
-          onClick={handleCerrarSesion}
-          bg="black"
-          color="white"
-          _hover={{ bg: "gray.700" }}
-        >
-          Cerrar sesión
-        </Button>
+        <Flex alignItems="center" gap={2} wrap="wrap">
+          <TopActionButton
+            ariaLabel="Perfil"
+            fontSize="2xl"
+            onClick={() => navigate("/perfil")}
+          >
+            <ProfileIcon />
+          </TopActionButton>
+          <Button
+            onClick={handleCerrarSesion}
+            bg="black"
+            color="white"
+            _hover={{ bg: "gray.700" }}
+          >
+            Cerrar sesión
+          </Button>
+        </Flex>
       </Flex>
       <Flex alignItems="center" gap={4} mb={6}>
         <Button

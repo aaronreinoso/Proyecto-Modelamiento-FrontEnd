@@ -1,0 +1,169 @@
+import { Colors } from "@/theme/Colors";
+import { AlertRoot, Box, Button, Flex, Heading, Table } from "@chakra-ui/react";
+import { useState } from "react";
+
+import ClientAxios from "@/config/axios";
+import { useNavigate } from "react-router-dom";
+
+interface Cliente {
+  id: string;
+  nombre: string;
+  correo: string;
+  telefono: string;
+}
+
+interface ListClientesProps {
+  items: Cliente[];
+}
+
+const ListClientes = ({ items }: ListClientesProps) => {
+  const navigate = useNavigate();
+  const [clientes, setClientes] = useState<Cliente[]>(items);
+
+  const [error, setError] = useState<string | null>(null);
+
+  const handleEliminarCliente = async (id: string) => {
+    try {
+      const { status } = await ClientAxios.delete(`/cliente/${id}`);
+      if (status === 200) {
+        setClientes(clientes.filter((cliente) => cliente.id !== id));
+      }
+    } catch (error) {
+      console.error("Error al eliminar cliente:", error);
+      setError("Error al eliminar el cliente");
+    }
+  };
+
+  return (
+    <Box bg={Colors.pageBgColor} minH="100vh" p={8} position="relative">
+      <Box height="1px" bg={Colors.inputBorder} mb={6} />
+      <Heading size="lg" mb={4} color={Colors.labelColor} textAlign="center">
+        Lista de Clientes
+      </Heading>
+
+      {error && (
+        <AlertRoot status="error" mb={4}>
+          {error}
+        </AlertRoot>
+      )}
+
+      <Box
+        borderRadius="xl"
+        boxShadow="lg"
+        overflow="auto"
+        border="1px solid #fbb6ce"
+        bg="white"
+        position="relative"
+      >
+        <Table.Root size="sm" width="100%">
+          <Table.ColumnGroup>
+            <Table.Column textAlign="center" />
+            <Table.Column textAlign="center" />
+            <Table.Column textAlign="center" />
+            <Table.Column textAlign="center" />
+          </Table.ColumnGroup>
+
+          <Table.Header>
+            <Table.Row>
+              <Table.ColumnHeader
+                textAlign="center"
+                border="1px solid #fbb6ce"
+                bg="#ffe0ec"
+                color="black"
+              >
+                Nombre
+              </Table.ColumnHeader>
+              <Table.ColumnHeader
+                textAlign="center"
+                border="1px solid #fbb6ce"
+                bg="#ffe0ec"
+                color="black"
+              >
+                Correo
+              </Table.ColumnHeader>
+              <Table.ColumnHeader
+                textAlign="center"
+                border="1px solid #fbb6ce"
+                bg="#ffe0ec"
+                color="black"
+              >
+                Teléfono
+              </Table.ColumnHeader>
+              <Table.ColumnHeader
+                textAlign="center"
+                border="1px solid #fbb6ce"
+                bg="#ffe0ec"
+                color="black"
+              >
+                Acciones
+              </Table.ColumnHeader>
+            </Table.Row>
+          </Table.Header>
+
+          <Table.Body>
+            {clientes?.map((item: Cliente) => (
+              <Table.Row key={item.id} bg="white" _hover={{ bg: "pink.50" }}>
+                <Table.Cell
+                  textAlign="center"
+                  py={3}
+                  border="1px solid #fbb6ce"
+                  color="black"
+                >
+                  {item.nombre}
+                </Table.Cell>
+                <Table.Cell
+                  textAlign="center"
+                  py={3}
+                  border="1px solid #fbb6ce"
+                  color="black"
+                >
+                  {item.correo}
+                </Table.Cell>
+                <Table.Cell
+                  textAlign="center"
+                  py={3}
+                  border="1px solid #fbb6ce"
+                  color="black"
+                >
+                  {item.telefono}
+                </Table.Cell>
+                <Table.Cell
+                  textAlign="right"
+                  py={3}
+                  border="1px solid #fbb6ce"
+                  color="black"
+                >
+                  <Flex justifyContent="center" gap={2}>
+                    <Button
+                      size="sm"
+                      bg={Colors.primaryColor}
+                      color="white"
+                      _hover={{ bg: Colors.hoverColor }}
+                      borderRadius="md"
+                      onClick={() => {}}
+                    >
+                      Editar
+                    </Button>
+
+                    <Button
+                      size="sm"
+                      bg={Colors.primaryColor}
+                      color="white"
+                      _hover={{ bg: Colors.hoverColor }}
+                      borderRadius="md"
+                      onClick={() => handleEliminarCliente(item.id)}
+                    >
+                      Eliminar
+                    </Button>
+                  </Flex>
+                </Table.Cell>
+              </Table.Row>
+            ))}
+          </Table.Body>
+        </Table.Root>
+      </Box>
+    </Box>
+  );
+};
+
+export default ListClientes;

@@ -2,7 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import "./App.css";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { AccesoDenegado } from "./screens/AccesoDenegado";
-import { GestionClientes } from "./screens/GestionClientes";
+import GestionClientes from "./screens/GestionClientes";
 import { GestionSeguros } from "./screens/GestionSeguros";
 
 import DashboardCliente from "./screens/DashboardCliente";
@@ -11,6 +11,7 @@ import Home from "./screens/Home";
 import Login from "./screens/Login";
 import Perfil from "./screens/Perfil";
 import CrearSeguroFormScreen from "./screens/CrearSeguroFormScreen";
+import CrearClienteFormScreen from "./screens/CrearClienteFormScreen";
 
 function App() {
   return (
@@ -47,6 +48,16 @@ function App() {
             <ProtectedRoute allowedRoles={["Administrador"]}>
               {/* Admin y gestor */}
               <CrearSeguroFormScreen />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/crear-cliente"
+          element={
+            <ProtectedRoute allowedRoles={["Agente", "Administrador"]}>
+              {/* Admin y gestor */}
+              <CrearClienteFormScreen />
             </ProtectedRoute>
           }
         />

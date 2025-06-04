@@ -66,38 +66,18 @@ const CrearSeguroFormScreen = () => {
     const fetchData = async () => {
       try {
         setLoading(true);
-
-        // Obtener tipos de seguro
         const { data } = await ClientAxios.get("/tipo-seguro");
-        console.log("🚀 ~ fetchData ~ tiposSeguroRes:", { data });
-
-        setTiposSeguro({ data }.data);
-
-        if ({ data }.data.length > 0) {
-          setFormData((prev) => ({
-            ...prev,
-            tipoSeguro: { data }.data[0].id,
-          }));
+        setTiposSeguro(data);
+        if (data.length > 0) {
+          setFormData((prev) => ({ ...prev, tipoSeguro: data[0].id }));
         }
-
-        // Obtener coberturas
         const coberturasAsociadas = data
           .flatMap((tipo: TipoSeguro) => tipo.coberturas)
           .filter((cobertura: Cobertura) => cobertura.id);
         setCoberturas(coberturasAsociadas);
-        console.log(
-          "🚀 ~ fetchData ~ coberturasAsociadas:",
-          coberturasAsociadas
-        );
-        // Obtener beneficios
         const beneficiosAsociados = data
           .flatMap((tipo: TipoSeguro) => tipo.beneficios)
           .filter((beneficio: Beneficio) => beneficio.id);
-        console.log(
-          "🚀 ~ fetchData ~ beneficiosAsociados:",
-          beneficiosAsociados
-        );
-
         setBeneficios(beneficiosAsociados);
       } catch (err) {
         setError("Error al cargar los datos iniciales");
@@ -106,7 +86,6 @@ const CrearSeguroFormScreen = () => {
         setLoading(false);
       }
     };
-
     fetchData();
   }, []);
 
@@ -128,43 +107,31 @@ const CrearSeguroFormScreen = () => {
       const newItems = isChecked
         ? [...currentItems, id]
         : currentItems.filter((item) => item !== id);
-
-      return {
-        ...prev,
-        [type]: newItems,
-      };
+      return { ...prev, [type]: newItems };
     });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     navigate("/gestion-admin");
-
     setError(null);
     setLoading(true);
 
     try {
-      // Validaciones básicas
       if (!formData.nombre.trim()) {
         setError("El nombre del seguro es requerido");
         return;
       }
-
       if (formData.valoraPagar <= 0) {
         setError("El valor a pagar debe ser mayor a cero");
         return;
       }
-
       if (!formData.tipoSeguro) {
         setError("Debe seleccionar un tipo de seguro");
         return;
       }
-
       const response = await ClientAxios.post("/seguros", formData);
-      console.log("🚀 ~ handleSubmit ~ response:", response);
-
       if (response.status === 201) {
-        // Resetear formulario después de éxito
         setFormData({
           nombre: "",
           tipoPago: "Anual",
@@ -183,58 +150,48 @@ const CrearSeguroFormScreen = () => {
     }
   };
 
-  //TODO: Revisar que los textos se lean pasando el diseño a negro en el color de los fields.
   return (
-    <Box p={4} maxW="1200px" mx="auto">
-      <Heading as="h1" size="xl" mb={6} textAlign="center" color={"black"}>
+    <Box p={4} maxW="1200px" mx="auto" bg="white" color="black">
+      <Heading as="h1" size="xl" mb={6} textAlign="center">
         Crear Nuevo Seguro
       </Heading>
-
       {error && (
         <Box color="red.500" mb={4} textAlign="center">
           {error}
         </Box>
       )}
-
       <form onSubmit={handleSubmit}>
-        <Flex
-          direction={isMobile ? "column" : "row"}
-          gap={6}
-          align="flex-start"
-        >
-          {/* Columna izquierda - Campos básicos */}
+        <Flex direction={isMobile ? "column" : "row"} gap={6} align="flex-start">
           <Box flex={1} w="100%">
             <Stack margin={4}>
               <Field.Root>
-                <Field.Label color={"black"}>Nombre del Seguro</Field.Label>
+                <Field.Label>Nombre del Seguro</Field.Label>
                 <Input
-                  color={"black"}
+                  bg="pink.100"
+                  borderColor="#fbb6ce"
                   name="nombre"
                   value={formData.nombre}
                   onChange={handleInputChange}
                   placeholder="Ej: Seguro de Vida Familiar"
                 />
               </Field.Root>
-
               <Field.Root>
-                <Field.Label color={"black"}>Tipo de Pago</Field.Label>
+                <Field.Label>Tipo de Pago</Field.Label>
                 <GenericSelect
                   items={[
                     { value: "Anual", label: "Anual" },
                     { value: "Mensual", label: "Mensual" },
                   ]}
                   value={formData.tipoPago}
-                  onChange={(value) =>
-                    setFormData({ ...formData, tipoPago: value })
-                  }
+                  onChange={(value) => setFormData({ ...formData, tipoPago: value })}
                   placeholder="Seleccione tipo de pago"
                 />
               </Field.Root>
-
               <Field.Root>
-                <Field.Label color={"black"}>Valor a Pagar</Field.Label>
+                <Field.Label>Valor a Pagar</Field.Label>
                 <Input
-                  color={"black"}
+                  bg="pink.100"
+                  borderColor="#fbb6ce"
                   type="number"
                   name="valoraPagar"
                   value={formData.valoraPagar}
@@ -243,46 +200,22 @@ const CrearSeguroFormScreen = () => {
                   step="0.01"
                 />
               </Field.Root>
-
-              {/* <FormControl isRequired>
-                <FormLabel>Tipo de Seguro</FormLabel>
-                <GenericSelect
-                  items={tiposSeguro.map((tipo) => ({
-                    value: tipo.id,
-                    label: tipo.nombre,
-                  }))}
-                  value={formData.tipoSeguro}
-                  onChange={(value) =>
-                    setFormData({ ...formData, tipoSeguro: value })
-                  }
-                  placeholder="Seleccione tipo de seguro"
-                />
-              </FormControl> */}
               <Field.Root>
                 <Field.Label>Tipo de Seguro</Field.Label>
                 <GenericSelect
-                  items={tiposSeguro.map((tipo) => ({
-                    value: tipo.id,
-                    label: tipo.nombre,
-                  }))}
+                  items={tiposSeguro.map((tipo) => ({ value: tipo.id, label: tipo.nombre }))}
                   value={formData.tipoSeguro}
-                  onChange={(value) =>
-                    setFormData({ ...formData, tipoSeguro: value })
-                  }
+                  onChange={(value) => setFormData({ ...formData, tipoSeguro: value })}
                   placeholder="Seleccione tipo de seguro"
                 />
               </Field.Root>
             </Stack>
           </Box>
 
-          {/* Columna derecha - Checkboxes */}
           <Box flex={1} w="100%">
             <Stack margin={6}>
-              {/* Sección de Coberturas */}
-              <Box borderWidth="1px" borderRadius="lg" p={4}>
-                <Heading size="md" mb={4}>
-                  Coberturas
-                </Heading>
+              <Box border="1px solid #fbb6ce" borderRadius="xl" p={4} bg="pink.100">
+                <Heading size="md" mb={4}>Coberturas</Heading>
                 <Box maxH="300px" overflowY="auto" p={2}>
                   <Stack margin={3}>
                     {coberturas.map((cobertura) => (
@@ -294,11 +227,7 @@ const CrearSeguroFormScreen = () => {
                         label={cobertura.nombre}
                         isChecked={formData.coberturas.includes(cobertura.id)}
                         onChange={(checked: any) =>
-                          handleCheckboxChange(
-                            "coberturas",
-                            cobertura.id,
-                            checked
-                          )
+                          handleCheckboxChange("coberturas", cobertura.id, checked)
                         }
                         description={cobertura.descripcion}
                       />
@@ -306,12 +235,8 @@ const CrearSeguroFormScreen = () => {
                   </Stack>
                 </Box>
               </Box>
-
-              {/* Sección de Beneficios */}
-              <Box borderWidth="1px" borderRadius="lg" p={4}>
-                <Heading size="md" mb={4}>
-                  Beneficios
-                </Heading>
+              <Box border="1px solid #fbb6ce" borderRadius="xl" p={4} bg="pink.100">
+                <Heading size="md" mb={4}>Beneficios</Heading>
                 <Box maxH="300px" overflowY="auto" p={2}>
                   <Stack margin={3}>
                     {beneficios.map((beneficio) => (
@@ -323,11 +248,7 @@ const CrearSeguroFormScreen = () => {
                         label={beneficio.nombre}
                         isChecked={formData.beneficios.includes(beneficio.id)}
                         onChange={(checked: any) =>
-                          handleCheckboxChange(
-                            "beneficios",
-                            beneficio.id,
-                            checked
-                          )
+                          handleCheckboxChange("beneficios", beneficio.id, checked)
                         }
                         description={beneficio.descripcion}
                       />
@@ -338,11 +259,12 @@ const CrearSeguroFormScreen = () => {
             </Stack>
           </Box>
         </Flex>
-
         <Box mt={8} textAlign="center">
           <Button
             type="submit"
-            colorScheme="blue"
+            bg="pink.400"
+            color="white"
+            _hover={{ bg: "pink.500" }}
             size="lg"
             loading={loading}
             loadingText="Guardando..."

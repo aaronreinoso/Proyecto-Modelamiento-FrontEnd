@@ -65,6 +65,16 @@ const Home = () => {
           />
         </Grid>
       </Grid>
+      <Grid templateColumns="repeat(auto-fit, minmax(280px, 1fr))" gap={6}>
+        <Grid templateColumns="repeat(auto-fit, minmax(280px, 1fr))" gap={6}>
+          <FeatureCard
+            title="Gestión Clientes"
+            color="pink.100"
+            textColor="pink.700"
+            route="/gestion-clientes"
+          />
+        </Grid>
+      </Grid>
     </Box>
   );
 };
