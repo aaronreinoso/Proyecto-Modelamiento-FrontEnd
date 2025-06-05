@@ -1,3 +1,4 @@
+import ClientAxios from "@/config/axios";
 import {
   Box,
   Button,
@@ -34,9 +35,67 @@ const CrearClienteForm = () => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log("Datos enviados:", formData);
-    // Aquí iría la llamada a la API para guardar el cliente
-    navigate("/clientes");
+
+    // ✅ Validaciones simples
+    const camposObligatorios = [
+      "cedula",
+      "celular",
+      "fechaNacimiento",
+      "genero",
+      "estadoCivil",
+      "nombre",
+      "correo",
+      "contrasenia",
+      "direccion",
+    ];
+
+    const camposVacios = camposObligatorios.filter(
+      (campo) => !formData[campo as keyof typeof formData].trim()
+    );
+
+    if (camposVacios.length > 0) {
+      alert("Por favor completa todos los campos obligatorios.");
+      return;
+    }
+
+    // ✅ Validaciones adicionales (correo y celular)
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const celularRegex = /^[0-9]{10}$/;
+
+    if (!emailRegex.test(formData.correo)) {
+      alert("El correo electrónico no es válido.");
+      return;
+    }
+
+    if (!celularRegex.test(formData.celular)) {
+      alert("El número de celular debe tener 10 dígitos.");
+      return;
+    }
+
+    try {
+      const payloadNuevoCliente = {
+        cedula: formData.cedula,
+        nombreCompleto: formData.nombre,
+        celular: formData.celular,
+        fechaNacimiento: formData.fechaNacimiento,
+        direccion: formData.direccion,
+        genero: formData.genero,
+        estadoCivil: formData.estadoCivil,
+        correo: formData.correo,
+        contrasenia: formData.contrasenia,
+      };
+      console.log("Payload del nuevo cliente:", payloadNuevoCliente);
+
+      // ✅ Llamada al backend
+      const {data} = await ClientAxios.post("/clientes", payloadNuevoCliente);
+      console.log(data);
+
+      // ✅ Redireccionar
+      navigate("/gestion-clientes");
+    } catch (error) {
+      console.error("Error:", error);
+      alert("Hubo un problema al guardar el cliente.");
+    }
   };
 
   return (

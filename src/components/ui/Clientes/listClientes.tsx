@@ -8,8 +8,10 @@ import { useNavigate } from "react-router-dom";
 interface Cliente {
   id: string;
   nombreCompleto: string;
-  correo: string;
   celular: string;
+  usuario: {
+    correo: string;
+  };
 }
 
 const ListClientes = () => {
@@ -135,7 +137,7 @@ const ListClientes = () => {
                   border="1px solid #fbb6ce"
                   color="black"
                 >
-                  {item.correo}
+                  {item.usuario.correo}
                 </Table.Cell>
                 <Table.Cell
                   textAlign="center"
