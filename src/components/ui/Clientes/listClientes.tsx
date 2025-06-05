@@ -1,24 +1,20 @@
 import { Colors } from "@/theme/Colors";
 import { AlertRoot, Box, Button, Flex, Heading, Table } from "@chakra-ui/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import ClientAxios from "@/config/axios";
 import { useNavigate } from "react-router-dom";
 
 interface Cliente {
   id: string;
-  nombre: string;
+  nombreCompleto: string;
   correo: string;
-  telefono: string;
+  celular: string;
 }
 
-interface ListClientesProps {
-  items: Cliente[];
-}
-
-const ListClientes = ({ items }: ListClientesProps) => {
+const ListClientes = () => {
   const navigate = useNavigate();
-  const [clientes, setClientes] = useState<Cliente[]>(items);
+  const [clientes, setClientes] = useState<Cliente[]>([]);
 
   const [error, setError] = useState<string | null>(null);
 
@@ -34,12 +30,34 @@ const ListClientes = ({ items }: ListClientesProps) => {
     }
   };
 
+  useEffect(() => {
+    const fetchClientes = async () => {
+      ClientAxios.get("/Clientes").then((response) => {
+        const data = response.data;
+        console.log("🚀 ~ ClientAxios.get ~ data:", data);
+        setClientes(data);
+      });
+    };
+    fetchClientes();
+  }, []);
+
   return (
     <Box bg={Colors.pageBgColor} minH="100vh" p={8} position="relative">
       <Box height="1px" bg={Colors.inputBorder} mb={6} />
       <Heading size="lg" mb={4} color={Colors.labelColor} textAlign="center">
         Lista de Clientes
       </Heading>
+
+      <Flex justifyContent="flex-end" mb={4}>
+        <Button
+          bg={Colors.primaryColor}
+          color="white"
+          onClick={() => navigate("/crear-cliente")}
+          _hover={{ bg: Colors.hoverColor }}
+        >
+          Crear Cliente
+        </Button>
+      </Flex>
 
       {error && (
         <AlertRoot status="error" mb={4}>
@@ -109,7 +127,7 @@ const ListClientes = ({ items }: ListClientesProps) => {
                   border="1px solid #fbb6ce"
                   color="black"
                 >
-                  {item.nombre}
+                  {item.nombreCompleto}
                 </Table.Cell>
                 <Table.Cell
                   textAlign="center"
@@ -125,7 +143,7 @@ const ListClientes = ({ items }: ListClientesProps) => {
                   border="1px solid #fbb6ce"
                   color="black"
                 >
-                  {item.telefono}
+                  {item.celular}
                 </Table.Cell>
                 <Table.Cell
                   textAlign="right"

@@ -6,6 +6,8 @@ import { Box, Button, Flex, Heading, Image } from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
 
 const Nav = () => {
+  const roleName = localStorage.getItem("roleName");
+
   const navigate = useNavigate();
 
   const handleCerrarSesion = () => {
@@ -52,36 +54,78 @@ const Nav = () => {
         </Flex>
       </Flex>
       <Flex alignItems="center" gap={4} mb={6}>
-        <Button
-          onClick={() => navigate("/gestion-usuarios")}
-          bg={
-            window.location.pathname === "/gestion-usuarios"
-              ? Colors.primaryColor
-              : "white"
-          }
-          color={
-            window.location.pathname === "/gestion-usuarios" ? "white" : "black"
-          }
-          borderRadius="md"
-          _hover={{ bg: Colors.hoverColor }}
-        >
-          Usuarios
+        {roleName === "Administrador" && (
+          <Button
+            onClick={() => navigate("/gestion-usuarios")}
+            bg={
+              window.location.pathname === "/gestion-usuarios"
+                ? Colors.primaryColor
+                : "white"
+            }
+            color={
+              window.location.pathname === "/gestion-usuarios"
+                ? "white"
+                : "black"
+            }
+            borderRadius="md"
+            _hover={{ bg: Colors.hoverColor }}
+          >
+            Usuarios
+          </Button>
+        )}
+        {roleName === "Administrador" && (
+          <Button
+            onClick={() => navigate("/gestion-seguros")}
+            bg={
+              window.location.pathname === "/gestion-seguros"
+                ? Colors.primaryColor
+                : "white"
+            }
+            color={
+              window.location.pathname === "/gestion-seguros"
+                ? "white"
+                : "black"
+            }
+            borderRadius="md"
+            _hover={{ bg: Colors.hoverColor }}
+          >
+            Seguros
+          </Button>
+        )}
+        {roleName === "Administrador" || roleName === "Agente" ? (
+          <Button
+            onClick={() => navigate("/gestion-clientes")}
+            bg={
+              window.location.pathname === "/gestion-clientes"
+                ? Colors.primaryColor
+                : "white"
+            }
+            color={
+              window.location.pathname === "/gestion-clientes"
+                ? "white"
+                : "black"
+            }
+            borderRadius="md"
+            _hover={{ bg: Colors.hoverColor }}
+          >
+            Clientes
+          </Button>
+        ) : null}
+
+        {/* <Flex alignItems="center" gap={4} mb={6} wrap="wrap">
+        <Button bg="white" color="black" borderRadius="md">
+          Clientes
         </Button>
-        <Button
-          onClick={() => navigate("/gestion-seguros")}
-          bg={
-            window.location.pathname === "/gestion-seguros"
-              ? Colors.primaryColor
-              : "white"
-          }
-          color={
-            window.location.pathname === "/gestion-seguros" ? "white" : "black"
-          }
-          borderRadius="md"
-          _hover={{ bg: Colors.hoverColor }}
-        >
-          Seguros
+        <Button bg="white" color="black" borderRadius="md">
+          Contratador Seguro
         </Button>
+        <Button bg="white" color="black" borderRadius="md">
+          Aceptar Reembolso
+        </Button>
+        <Button bg="white" color="black" borderRadius="md">
+          Reportar
+        </Button>
+      </Flex> */}
       </Flex>
     </Box>
   );

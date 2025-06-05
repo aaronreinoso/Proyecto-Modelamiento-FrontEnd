@@ -38,7 +38,7 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={["Administrador"]}>
               {/* Solo admin */}
-              <Nav/>
+              <Nav />
               <GestionUsuarios />
             </ProtectedRoute>
           }
@@ -49,7 +49,7 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={["Administrador"]}>
               {/* Solo admin */}
-              <Nav/>
+              <Nav />
               <GestionSeguros />
             </ProtectedRoute>
           }
@@ -66,31 +66,11 @@ function App() {
         />
 
         <Route
-          path="/crear-cliente"
-          element={
-            <ProtectedRoute allowedRoles={["Agente", "Administrador"]}>
-              {/* Admin y gestor */}
-              <CrearClienteFormScreen />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
           path="/gestion-seguros"
           element={
             <ProtectedRoute allowedRoles={["Administrador", "Agente"]}>
               {/* Admin y gestor */}
               <GestionSeguros />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/gestion-clientes"
-          element={
-            <ProtectedRoute allowedRoles={["Administrador", "Cliente"]}>
-              {/* Admin y cliente */}
-              <GestionClientes />
             </ProtectedRoute>
           }
         />
@@ -100,6 +80,25 @@ function App() {
             <ProtectedRoute allowedRoles={["Cliente"]}>
               {/* Admin y cliente */}
               <DashboardCliente />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/gestion-clientes"
+          element={
+            <ProtectedRoute allowedRoles={["Administrador", "Agente"]}>
+              {/* Admin y agente */}
+              <Nav />
+              <GestionClientes />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/crear-cliente"
+          element={
+            <ProtectedRoute allowedRoles={["Administrador", "Agente"]}>
+              {/* Admin y gestor */}
+              <CrearClienteFormScreen />
             </ProtectedRoute>
           }
         />
