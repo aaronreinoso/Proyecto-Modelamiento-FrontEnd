@@ -12,6 +12,14 @@ interface Cliente {
   usuario: {
     correo: string;
   };
+  segurosCliente: {
+    id: string;
+    seguro: {
+      id: string;
+      nombre: string;
+      tipo: string;
+    } | null;
+  }[];
 }
 
 const ListClientes = () => {
@@ -81,6 +89,7 @@ const ListClientes = () => {
             <Table.Column textAlign="center" />
             <Table.Column textAlign="center" />
             <Table.Column textAlign="center" />
+            <Table.Column textAlign="center" />
           </Table.ColumnGroup>
 
           <Table.Header>
@@ -108,6 +117,14 @@ const ListClientes = () => {
                 color="black"
               >
                 Teléfono
+              </Table.ColumnHeader>
+              <Table.ColumnHeader
+                textAlign="center"
+                border="1px solid #fbb6ce"
+                bg="#ffe0ec"
+                color="black"
+              >
+                Seguros
               </Table.ColumnHeader>
               <Table.ColumnHeader
                 textAlign="center"
@@ -148,6 +165,17 @@ const ListClientes = () => {
                   {item.celular}
                 </Table.Cell>
                 <Table.Cell
+                  textAlign="center"
+                  py={3}
+                  border="1px solid #fbb6ce"
+                  color="black"
+                >
+                  {item.segurosCliente.length > 0
+                    ? item.segurosCliente.map((sc) => sc.seguro?.nombre).join(", ")
+                    : "No asignado"}
+
+                </Table.Cell>
+                <Table.Cell
                   textAlign="right"
                   py={3}
                   border="1px solid #fbb6ce"
@@ -182,7 +210,11 @@ const ListClientes = () => {
                       _hover={{ bg: Colors.hoverColor }}
                       borderRadius="md"
                       onClick={() => {
-                        navigate("/contratar-seguro", {state: {cliente: item}})}}                  >
+                        navigate("/contratar-seguro", {
+                          state: { cliente: item },
+                        });
+                      }}
+                    >
                       Asignar Seguro
                     </Button>
                   </Flex>
@@ -195,5 +227,6 @@ const ListClientes = () => {
     </Box>
   );
 };
+
 
 export default ListClientes;

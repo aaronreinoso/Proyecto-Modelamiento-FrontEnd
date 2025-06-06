@@ -402,19 +402,48 @@ const CrearSeguroFormScreen = () => {
             </Stack>
           </Box>
         </Flex>
-        <Box mt={8} textAlign="center">
+        <Flex mt={8} justify="center" gap={4}>
+
           <Button
+
             type="submit"
+
             bg="pink.400"
+
             color="white"
+
             _hover={{ bg: "pink.500" }}
+
             size="lg"
+
             loading={loading}
+
             loadingText={isEdit ? "Actualizando..." : "Creando..."}
+
           >
+
             {isEdit ? "Actualizar Seguro" : "Guardar Seguro"}
+
           </Button>
-        </Box>
+
+          <Button
+
+            type="button"
+
+            bg="gray.400"
+
+            color="white"
+
+            _hover={{ bg: "gray.500" }}
+
+            size="lg"
+
+            onClick={() => navigate("/gestion-seguros")}
+
+          >
+            Cancelar
+          </Button>
+        </Flex>
       </form>
     </Box>
   );

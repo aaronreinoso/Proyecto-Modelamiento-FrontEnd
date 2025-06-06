@@ -7,8 +7,18 @@ import {
   Text,
 } from "@chakra-ui/react";
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import ClientAxios from "@/config/axios";
+import { Icon } from '@chakra-ui/react';
+import { MdErrorOutline } from "react-icons/md";
+import {
+  Alert,           // This 'Alert' import itself might be redundant or just the namespace
+  AlertContent,
+  AlertDescription,
+  AlertIndicator,
+  AlertRoot,       // Use AlertRoot as the main wrapper
+  AlertTitle
+} from '@chakra-ui/react';
 
 interface TipoSeguro {
   id: string;
@@ -75,39 +85,41 @@ const ContratarSeguro = () => {
     }
   };
 
+  const navigate = useNavigate();
+  const [error, setError] = useState<string>("");
   const handleEnviar = async () => {
-    if (!seguroSeleccionado || beneficiarios.length === 0 || preexistencias.length === 0) {
-      alert("Por favor selecciona un seguro, agrega beneficiarios y preexistencias médicas.");
+    if (!seguroSeleccionado || beneficiarios.length === 0) {
+      alert("Por favor selecciona un seguro y al menos agrega beneficiarios.");
       return;
     }
 
-      // Validaciones más estrictas y seguras
-  if (!cliente) {
-    console.error('ERROR: cliente es null/undefined');
-    alert("Error: No se encontró información del cliente.");
-    return;
-  }
-  
-  if (!cliente.id) {
-    console.error('ERROR: cliente.id es null/undefined');
-    console.error('cliente object:', cliente);
-    alert("Error: El cliente no tiene un ID válido.");
-    return;
-  }
+    // Validaciones más estrictas y seguras
+    if (!cliente) {
+      console.error('ERROR: cliente es null/undefined');
+      alert("Error: No se encontró información del cliente.");
+      return;
+    }
 
-   if (!seguroSeleccionado.id) {
-    console.error('ERROR: seguroSeleccionado.id es null/undefined');
-    console.error('seguroSeleccionado object:', seguroSeleccionado);
-    alert("Error: El seguro seleccionado no tiene un ID válido.");
-    return;
-  }
+    if (!cliente.id) {
+      console.error('ERROR: cliente.id es null/undefined');
+      console.error('cliente object:', cliente);
+      alert("Error: El cliente no tiene un ID válido.");
+      return;
+    }
+
+    if (!seguroSeleccionado.id) {
+      console.error('ERROR: seguroSeleccionado.id es null/undefined');
+      console.error('seguroSeleccionado object:', seguroSeleccionado);
+      alert("Error: El seguro seleccionado no tiene un ID válido.");
+      return;
+    }
 
     // Preparar los datos según lo que espera el backend
     const formData = {
-     idCliente: cliente?.id,
-    idSeguro: seguroSeleccionado.id,
-    beneficiarios: Array.isArray(beneficiarios) ? beneficiarios : [],
-    preexistenciaMedica: Array.isArray(preexistencias) ? preexistencias : [],
+      idCliente: cliente?.id,
+      idSeguro: seguroSeleccionado.id,
+      beneficiarios: Array.isArray(beneficiarios) ? beneficiarios : [],
+      preexistenciaMedica: Array.isArray(preexistencias) ? preexistencias : [],
     };
     // const formData = new FormData();
     // formData.append("clienteId", cliente?.id || "");
@@ -128,9 +140,11 @@ const ContratarSeguro = () => {
         setPreexistencias([]);
         setSeguroSeleccionado(null);
       }
+      navigate("/gestion-clientes")
     } catch (err) {
       console.error("Error al enviar:", err);
-      alert("Ocurrió un error al contratar el seguro.");
+      const mensaje = error || "ya tiene  el seguro contratado";
+      setError(mensaje);
     }
   };
 
@@ -226,11 +240,61 @@ const ContratarSeguro = () => {
         </Box>
       </Flex>
 
-      <Box mt={6} textAlign="center">
-        <Button colorScheme="pink" onClick={handleEnviar} color="black">
+      <Flex mt={8} justify="center" gap={4}>
+          {error && (
+        // Use AlertRoot as the main Alert component
+        <AlertRoot status="error" mb={4}>
+          <AlertIndicator /> {/* This replaces the old AlertIcon */}
+          <AlertContent>
+            {/* Optional: Add a title for the alert */}
+            {/* <AlertTitle>Error de envío</AlertTitle> */}
+            <AlertDescription>{error}</AlertDescription>
+          </AlertContent>
+        </AlertRoot>
+        )}
+        <Button
+
+          bg="#fbb6ce" // rosado pastel
+
+          color="black" // texto negro
+
+          _hover={{ bg: "#f687b3" }} // rosado más fuerte al pasar el mouse
+
+          size="lg"
+
+          width="200px"
+
+          onClick={handleEnviar}
+
+        >
+
           Enviar
+
         </Button>
-      </Box>
+
+        <Button
+
+          type="button"
+
+          bg="gray.400"
+
+          color="white"
+
+          _hover={{ bg: "gray.500" }}
+
+          size="lg"
+
+          width="200px"
+
+          onClick={() => navigate("/gestion-seguros")}
+
+        >
+
+          Cancelar
+
+        </Button>
+
+      </Flex>
     </Box>
   );
 };

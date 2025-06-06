@@ -75,11 +75,11 @@ const CrearClienteForm = () => {
     );
 
     if (clienteId) {
-      if(validarCamposVaciosSinContrasenia.length > 0) {
+      if (validarCamposVaciosSinContrasenia.length > 0) {
         alert("Por favor completa todos los campos obligatorios.");
         return;
       }
-    }else {
+    } else {
       if (camposVacios.length > 0) {
         alert("Por favor completa todos los campos obligatorios.");
         return;
@@ -114,7 +114,7 @@ const CrearClienteForm = () => {
       };
 
       if (clienteId) {
-        const clienteEditado : Cliente = {
+        const clienteEditado: Cliente = {
           ...payloadNuevoCliente,
           cedula: undefined,
           contrasenia: undefined, // No enviar la contraseña al editar
@@ -295,16 +295,51 @@ const CrearClienteForm = () => {
           </Box>
         </Flex>
 
-        <Box mt={8} textAlign="center">
+        <Flex mt={8} justify="center" gap={4}>
+
           <Button
+
             type="submit"
+
             bg="#fbb6ce"
+
             color="white"
+
             _hover={{ bg: "#f687b3" }}
+
+            size="lg"
+
+            width="200px"
+
           >
+
             Guardar
+
           </Button>
-        </Box>
+
+          <Button
+
+            type="button"
+
+            bg="gray.400"
+
+            color="white"
+
+            _hover={{ bg: "gray.500" }}
+
+            size="lg"
+
+            width="200px"
+
+            onClick={() => navigate("/gestion-clientes")}
+
+          >
+
+            Cancelar
+
+          </Button>
+
+        </Flex>
       </form>
     </Box>
   );
