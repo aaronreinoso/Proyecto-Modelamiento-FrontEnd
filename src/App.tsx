@@ -115,6 +115,16 @@ function App() {
         />
 
         <Route
+          path="/crear-cliente/:clienteId"
+          element={
+            <ProtectedRoute allowedRoles={["Administrador", "Agente"]}>
+              {/* Admin y gestor */}
+              <CrearClienteFormScreen />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
           path="/perfil"
           element={
             <ProtectedRoute allowedRoles={[]}>
