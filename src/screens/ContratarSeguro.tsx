@@ -36,8 +36,8 @@ interface Seguro {
 }
 
 const ContratarSeguro = () => {
-  const { state } = useLocation();
-  const cliente = state?.cliente;
+  const location = useLocation();
+  const cliente = location.state?.cliente;
 
   const [seguros, setSeguros] = useState<Seguro[]>([]);
   const [seguroSeleccionado, setSeguroSeleccionado] = useState<Seguro | null>(null);
@@ -47,6 +47,7 @@ const ContratarSeguro = () => {
   const [nuevaPreexistencia, setNuevaPreexistencia] = useState("");
 
   useEffect(() => {
+    console.log("Cliente recibido:", cliente); // 👈 Esto
     const fetchSeguros = async () => {
       try {
         const { data } = await ClientAxios.get("/seguros");
@@ -80,14 +81,47 @@ const ContratarSeguro = () => {
       return;
     }
 
-    const formData = new FormData();
-    formData.append("clienteId", cliente?.id || "");
-    formData.append("seguroId", seguroSeleccionado.id);
-    formData.append("beneficiarios", JSON.stringify(beneficiarios));
-    formData.append("preexistencias", JSON.stringify(preexistencias));
+      // Validaciones más estrictas y seguras
+  if (!cliente) {
+    console.error('ERROR: cliente es null/undefined');
+    alert("Error: No se encontró información del cliente.");
+    return;
+  }
+  
+  if (!cliente.id) {
+    console.error('ERROR: cliente.id es null/undefined');
+    console.error('cliente object:', cliente);
+    alert("Error: El cliente no tiene un ID válido.");
+    return;
+  }
+
+   if (!seguroSeleccionado.id) {
+    console.error('ERROR: seguroSeleccionado.id es null/undefined');
+    console.error('seguroSeleccionado object:', seguroSeleccionado);
+    alert("Error: El seguro seleccionado no tiene un ID válido.");
+    return;
+  }
+
+    // Preparar los datos según lo que espera el backend
+    const formData = {
+     idCliente: cliente?.id,
+    idSeguro: seguroSeleccionado.id,
+    beneficiarios: Array.isArray(beneficiarios) ? beneficiarios : [],
+    preexistenciaMedica: Array.isArray(preexistencias) ? preexistencias : [],
+    };
+    // const formData = new FormData();
+    // formData.append("clienteId", cliente?.id || "");
+    // formData.append("seguroId", seguroSeleccionado.id);
+    // formData.append("beneficiarios", JSON.stringify(beneficiarios));
+    // formData.append("preexistencias", JSON.stringify(preexistencias));
 
     try {
-      const res = await ClientAxios.post("/cliente-seguros/asignar", formData);
+      const res = await ClientAxios.post("/clientes/contratarSeguro", formData, {
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        }
+      });
       if (res.status === 200 || res.status === 201) {
         alert("¡Seguro contratado exitosamente!");
         setBeneficiarios([]);

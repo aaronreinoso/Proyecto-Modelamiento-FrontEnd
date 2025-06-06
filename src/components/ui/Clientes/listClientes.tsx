@@ -181,7 +181,8 @@ const ListClientes = () => {
                       color="white"
                       _hover={{ bg: Colors.hoverColor }}
                       borderRadius="md"
-                      onClick={() => navigate("/contratar-seguro")}                    >
+                      onClick={() => {
+                        navigate("/contratar-seguro", {state: {cliente: item}})}}                  >
                       Asignar Seguro
                     </Button>
                   </Flex>
