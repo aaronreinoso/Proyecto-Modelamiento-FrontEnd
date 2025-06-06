@@ -13,7 +13,6 @@ import CrearSeguroFormScreen from "./screens/CrearSeguroFormScreen";
 import CrearClienteFormScreen from "./screens/CrearClienteFormScreen";
 import GestionSeguros from "./screens/GestionSeguros";
 import Nav from "./components/ui/nav";
-import GestionContratos from "./screens/GestionContratos";
 import ContratarSeguro from "./screens/ContratarSeguro";
 
 function App() {
@@ -46,17 +45,7 @@ function App() {
           }
         />
 
-         <Route
-          path="/gestion-contratos"
-          element={
-            <ProtectedRoute allowedRoles={["Administrador"]}>
-              {/* Solo admin */}
-              <Nav />
-              <GestionContratos />
-            </ProtectedRoute>
-          }
-        />
-
+  
         <Route
           path="/gestion-seguros"
           element={

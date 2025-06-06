@@ -111,7 +111,7 @@ const Nav = () => {
             Clientes
           </Button>
         ) : null}
-        <Button
+        {/*<Button
           onClick={() => navigate("/gestion-contratos")}
           bg={
             window.location.pathname === "/gestion-contratos"
