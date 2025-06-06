@@ -111,6 +111,23 @@ const Nav = () => {
             Clientes
           </Button>
         ) : null}
+        <Button
+          onClick={() => navigate("/gestion-contratos")}
+          bg={
+            window.location.pathname === "/gestion-contratos"
+              ? Colors.primaryColor
+              : "white"
+          }
+          color={
+            window.location.pathname === "/gestion-contratos"
+              ? "white"
+              : "black"
+          }
+          borderRadius="md"
+          _hover={{ bg: Colors.hoverColor }}
+        >
+          Contratar Seguro
+        </Button>
 
         {/* <Flex alignItems="center" gap={4} mb={6} wrap="wrap">
         <Button bg="white" color="black" borderRadius="md">

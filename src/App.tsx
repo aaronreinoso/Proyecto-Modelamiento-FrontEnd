@@ -13,6 +13,8 @@ import CrearSeguroFormScreen from "./screens/CrearSeguroFormScreen";
 import CrearClienteFormScreen from "./screens/CrearClienteFormScreen";
 import GestionSeguros from "./screens/GestionSeguros";
 import Nav from "./components/ui/nav";
+import GestionContratos from "./screens/GestionContratos";
+import ContratarSeguro from "./screens/ContratarSeguro";
 
 function App() {
   return (
@@ -44,6 +46,17 @@ function App() {
           }
         />
 
+         <Route
+          path="/gestion-contratos"
+          element={
+            <ProtectedRoute allowedRoles={["Administrador"]}>
+              {/* Solo admin */}
+              <Nav />
+              <GestionContratos />
+            </ProtectedRoute>
+          }
+        />
+
         <Route
           path="/gestion-seguros"
           element={
@@ -61,6 +74,15 @@ function App() {
             <ProtectedRoute allowedRoles={["Administrador"]}>
               {/* Admin y gestor */}
               <CrearSeguroFormScreen />
+            </ProtectedRoute>
+          }
+        />
+                <Route
+          path="/contratar-seguro"
+          element={
+            <ProtectedRoute allowedRoles={["Administrador"]}>
+              {/* Admin y gestor */}
+              <ContratarSeguro />
             </ProtectedRoute>
           }
         />
