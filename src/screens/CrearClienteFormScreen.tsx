@@ -198,14 +198,14 @@ const CrearClienteForm = () => {
                 <Field.Label>Fecha de Nacimiento</Field.Label>
                 <Input
                   name="fechaNacimiento"
-                  placeholder="dd/mm/aaaa"
+                  placeholder="aaaa-mm-dd"
                   value={formData.fechaNacimiento}
                   onChange={(e) => {
                     let value = e.target.value.replace(/\D/g, ""); // solo dígitos
-                    if (value.length > 2)
-                      value = value.slice(0, 2) + "/" + value.slice(2);
-                    if (value.length > 5)
-                      value = value.slice(0, 5) + "/" + value.slice(5, 9);
+                    if (value.length > 4)
+                      value = value.slice(0, 4) + "-" + value.slice(4);
+                    if (value.length > 7)
+                      value = value.slice(0, 7) + "-" + value.slice(7, 9);
                     setFormData({ ...formData, fechaNacimiento: value });
                   }}
                   maxLength={10}
