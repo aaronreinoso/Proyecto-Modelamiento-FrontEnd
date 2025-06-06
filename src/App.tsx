@@ -79,7 +79,7 @@ function App() {
         <Route
           path="/contratar-seguro"
           element={
-            <ProtectedRoute allowedRoles={["Administrador"]}>
+            <ProtectedRoute allowedRoles={["Administrador", "Agente"]}>
               {/* Admin y gestor */}
               <ContratarSeguro />
             </ProtectedRoute>

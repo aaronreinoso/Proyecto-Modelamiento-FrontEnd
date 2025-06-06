@@ -87,7 +87,7 @@ const ContratarSeguro = () => {
     formData.append("preexistencias", JSON.stringify(preexistencias));
 
     try {
-      const res = await ClientAxios.post("/contratar", formData);
+      const res = await ClientAxios.post("/cliente-seguros/asignar", formData);
       if (res.status === 200 || res.status === 201) {
         alert("¡Seguro contratado exitosamente!");
         setBeneficiarios([]);
