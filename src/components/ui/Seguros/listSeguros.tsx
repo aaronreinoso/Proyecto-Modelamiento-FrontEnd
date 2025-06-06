@@ -39,7 +39,7 @@ const ListSeguros = () => {
 
   const handleEliminarSeguro = async (id: string) => {
     try {
-      const { status } = await ClientAxios.delete(`/seguro/${id}`);
+      const { status } = await ClientAxios.delete(`/seguros/${id}`);
       if (status === 200) {
         setSeguros(seguros.filter((seguro) => seguro.id !== id));
       }
@@ -202,7 +202,7 @@ const ListSeguros = () => {
                       color="white"
                       _hover={{ bg: Colors.hoverColor }}
                       borderRadius="md"
-                      onClick={() => {}}
+                      onClick={() => {handleEliminarSeguro(item.id)}}
                     >
                       Eliminar
                     </Button>
