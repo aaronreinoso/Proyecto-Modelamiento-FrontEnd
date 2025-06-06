@@ -72,33 +72,34 @@ const CrearSeguroFormScreen = () => {
         setLoading(true);
         const { data } = await ClientAxios.get("/tipo-seguro");
 
-        // Mapear los datos para que los nombres sean consistentes
-        const tiposMapeados = data.map((tipo: any) => ({
-          id: tipo.id,
-          nombre: tipo.nombreTipoSeguro || tipo.nombre, // Asegura compatibilidad
-          coberturas: (tipo.coberturas || []).map((c: any) => ({
-            id: c.id,
-            nombre: c.nombreCobertura || c.nombre,
-            descripcion: c.descripcion || "",
-          })),
-          beneficios: (tipo.beneficios || []).map((b: any) => ({
-            id: b.id,
-            nombre: b.nombreBeneficio || b.nombre,
-            descripcion: b.descripcion || "",
-          })),
-        }));
+        // 1. Guardar datos en tiposSeguroCompletos
+        setTiposSeguroCompletos(data); // ESTA LÍNEA FALTABA
 
-        setTiposSeguroCompletos(tiposMapeados);
+        // 2. Depuración: Verificar estructura de datos
+        console.log("Datos recibidos de /tipo-seguro:", data);
 
-        if (tiposMapeados.length > 0) {
-          const primerId = tiposMapeados[0].id;
+        if (data.length > 0) {
+          const primerId = data[0].id;
           setFormData((prev) => ({
             ...prev,
             tipoSeguro: primerId,
+            // // Inicializar con coberturas/beneficios del primer tipo
+            // coberturas: [],
+            // beneficios: [],
           }));
-          setCoberturas(tiposMapeados[0].coberturas || []);
-          setBeneficios(tiposMapeados[0].beneficios || []);
+
+          // 3. Actualizar listas con el primer tipo
+        setCoberturas(data[0].coberturas || []);
+        setBeneficios(data[0].beneficios || []);
         }
+        // const coberturasAsociadas = data
+        //   .flatMap((tipo: TipoSeguro) => tipo.coberturas)
+        //   .filter((cobertura: Cobertura) => cobertura.id);
+        // setCoberturas(coberturasAsociadas);
+        // const beneficiosAsociados = data
+        //   .flatMap((tipo: TipoSeguro) => tipo.beneficios)
+        //   .filter((beneficio: Beneficio) => beneficio.id);
+        // setBeneficios(beneficiosAsociados);
       } catch (err: any) {
         console.error("Error detallado:", err);
         setError("Error al cargar los datos iniciales");
@@ -160,7 +161,7 @@ const CrearSeguroFormScreen = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    navigate("/gestion-seguros");
+    navigate("/gestion-admin");
     setError(null);
     setLoading(true);
 
@@ -177,7 +178,7 @@ const CrearSeguroFormScreen = () => {
         setError("Debe seleccionar un tipo de seguro");
         return;
       }
-      const response = await ClientAxios.post("/seguros/crear", formData);
+      const response = await ClientAxios.post("/seguros", formData);
       if (response.status === 201) {
         setFormData({
           nombre: "",
