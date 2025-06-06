@@ -14,7 +14,7 @@ import {
 } from "@chakra-ui/react";
 
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 interface SeguroFormData {
   nombre: string;
@@ -46,6 +46,7 @@ interface Beneficio {
 
 const CrearSeguroFormScreen = () => {
   const navigate = useNavigate();
+  const { seguroId } = useParams();
 
   const [formData, setFormData] = useState<SeguroFormData>({
     nombre: "",
@@ -65,6 +66,8 @@ const CrearSeguroFormScreen = () => {
   const [tiposSeguroCompletos, setTiposSeguroCompletos] = useState<
     TipoSeguro[]
   >([]);
+  // Nuevo estado para saber si es edición
+  const [isEdit, setIsEdit] = useState(false);
 
   const isMobile = useBreakpointValue({ base: true, md: false });
 
@@ -123,15 +126,17 @@ const CrearSeguroFormScreen = () => {
         setCoberturas(tipoSeleccionado.coberturas);
         setBeneficios(tipoSeleccionado.beneficios);
 
-        // Resetear selecciones al cambiar tipo
-        setFormData((prev) => ({
-          ...prev,
-          coberturas: [],
-          beneficios: [],
-        }));
+        // Solo resetea si NO estamos en modo edición
+        if (!isEdit) {
+          setFormData((prev) => ({
+            ...prev,
+            coberturas: [],
+            beneficios: [],
+          }));
+        }
       }
     }
-  }, [formData.tipoSeguro, tiposSeguroCompletos]);
+  }, [formData.tipoSeguro, tiposSeguroCompletos, isEdit]);
 
   // Cambiar handler para actualizar tipoSeguro
   const handleTipoSeguroChange = (value: string) => {
@@ -162,7 +167,6 @@ const CrearSeguroFormScreen = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    navigate("/gestion-seguros");
     setError(null);
     setLoading(true);
 
@@ -179,18 +183,37 @@ const CrearSeguroFormScreen = () => {
         setError("Debe seleccionar un tipo de seguro");
         return;
       }
-      const response = await ClientAxios.post("/seguros/crear", formData);
-      if (response.status === 201) {
-        setFormData({
-          nombre: "",
-          tipoPago: "Anual",
-          valoraPagar: 0,
-          tipoSeguro: tiposSeguro[0]?.id || "",
-          coberturas: [],
-          beneficios: [],
-        });
-        alert("Seguro creado exitosamente!");
+      if (formData.coberturas.length === 0) {
+        setError("Debe seleccionar al menos una cobertura");
+        return;
       }
+      if (formData.beneficios.length === 0) {
+        setError("Debe seleccionar al menos un beneficio");
+        return;
+      }
+      if (isEdit) {
+        // Llama a tu servicio de editar
+        await ClientAxios.patch(`/seguros/${seguroId}`, formData);
+        alert("Seguro actualizado exitosamente!");
+      } else {
+        // ...existing create logic...
+        const response = await ClientAxios.post("/seguros/crear", formData);
+        if (response.status === 201) {
+          alert("Seguro creado exitosamente!");
+          if (response.status === 201) {
+            setFormData({
+              nombre: "",
+              tipoPago: "Anual",
+              valoraPagar: 0,
+              tipoSeguro: tiposSeguro[0]?.id || "",
+              coberturas: [],
+              beneficios: [],
+            });
+          }
+        }
+      }
+
+      navigate("/gestion-seguros");
     } catch (err: any) {
       setError(err.response?.data?.message || "Error al crear el seguro");
       console.error(err);
@@ -199,10 +222,36 @@ const CrearSeguroFormScreen = () => {
     }
   };
 
+  useEffect(() => {
+    if (seguroId) {
+      setIsEdit(true);
+      // Llama a tu servicio para obtener el seguro por id
+      const fetchSeguro = async () => {
+        setLoading(true);
+        try {
+          const { data } = await ClientAxios.get(`/seguros/${seguroId}`);
+          setFormData({
+            nombre: data.nombre,
+            tipoPago: data.tipoPago,
+            valoraPagar: data.valoraPagar,
+            tipoSeguro: data.tipoSeguro.id, // O el campo correcto
+            coberturas: data.coberturas.map((c: any) => c.id),
+            beneficios: data.beneficios.map((b: any) => b.id),
+          });
+        } catch (err: any) {
+          setError("Error al cargar el seguro");
+        } finally {
+          setLoading(false);
+        }
+      };
+      fetchSeguro();
+    }
+  }, [seguroId]);
+
   return (
     <Box p={4} maxW="1200px" mx="auto" bg="white" color="black">
       <Heading as="h1" size="xl" mb={6} textAlign="center">
-        Crear Nuevo Seguro
+        {seguroId ? "Editar Seguro" : "Crear Seguro"}
       </Heading>
       {error && (
         <Box color="red.500" mb={4} textAlign="center">
@@ -257,15 +306,29 @@ const CrearSeguroFormScreen = () => {
               </Field.Root>
               <Field.Root>
                 <Field.Label>Tipo de Seguro</Field.Label>
-                <GenericSelect
-                  items={tiposSeguroCompletos.map((tipo) => ({
-                    value: tipo.id,
-                    label: tipo.nombre,
-                  }))}
-                  value={formData.tipoSeguro}
-                  onChange={handleTipoSeguroChange} // Usar nuevo handler
-                  placeholder="Seleccione tipo de seguro"
-                />
+                {isEdit ? (
+                  <Input
+                    bg="pink.100"
+                    borderColor="#fbb6ce"
+                    value={
+                      tiposSeguroCompletos.find(
+                        (t) => t.id === formData.tipoSeguro
+                      )?.nombre || ""
+                    }
+                    readOnly
+                    disabled
+                  />
+                ) : (
+                  <GenericSelect
+                    items={tiposSeguroCompletos.map((tipo) => ({
+                      value: tipo.id,
+                      label: tipo.nombre,
+                    }))}
+                    value={formData.tipoSeguro}
+                    onChange={handleTipoSeguroChange}
+                    placeholder="Seleccione tipo de seguro"
+                  />
+                )}
               </Field.Root>
             </Stack>
           </Box>
@@ -347,9 +410,9 @@ const CrearSeguroFormScreen = () => {
             _hover={{ bg: "pink.500" }}
             size="lg"
             loading={loading}
-            loadingText="Guardando..."
+            loadingText={isEdit ? "Actualizando..." : "Creando..."}
           >
-            Guardar Seguro
+            {isEdit ? "Actualizar Seguro" : "Guardar Seguro"}
           </Button>
         </Box>
       </form>

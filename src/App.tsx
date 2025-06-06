@@ -45,7 +45,6 @@ function App() {
           }
         />
 
-  
         <Route
           path="/gestion-seguros"
           element={
@@ -66,7 +65,18 @@ function App() {
             </ProtectedRoute>
           }
         />
-                <Route
+
+        <Route
+          path="/crear-seguro/:seguroId"
+          element={
+            <ProtectedRoute allowedRoles={["Administrador"]}>
+              {/* Admin y gestor */}
+              <CrearSeguroFormScreen />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
           path="/contratar-seguro"
           element={
             <ProtectedRoute allowedRoles={["Administrador"]}>

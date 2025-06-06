@@ -190,7 +190,8 @@ const ListSeguros = () => {
                       color="white"
                       _hover={{ bg: Colors.hoverColor }}
                       borderRadius="md"
-                      onClick={() => {}}
+                      onClick={() => { navigate(`/crear-seguro/${item.id}`) }
+                      }
                     >
                       Editar
                     </Button>
