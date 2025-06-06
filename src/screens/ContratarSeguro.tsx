@@ -102,11 +102,11 @@ const ContratarSeguro = () => {
 
   return (
     <Box p={6} maxW="1200px" mx="auto" bg="white" borderRadius="lg">
-      <Heading size="lg" mb={6}>Gestionar Contratación Seguro</Heading>
+      <Heading size="lg" mb={6} color="black">Gestionar Contratación Seguro</Heading>
 
       {/* Lista de seguros */}
       <Box mb={6} border="1px solid #fbb6ce" p={4} borderRadius="lg" bg="pink.100">
-        <Heading size="md" mb={4}>Lista de Seguros</Heading>
+        <Heading size="md" mb={4} color="black">Lista de Seguros</Heading>
         {seguros.map((seguro) => (
           <Flex
             key={seguro.id}
@@ -119,13 +119,14 @@ const ContratarSeguro = () => {
             mb={2}
           >
             <Box>
-              <Text><strong>{seguro.nombre}</strong> - {seguro.tipoPago} - ${seguro.valoraPagar}</Text>
-              <Text fontSize="sm">Tipo: {seguro.tipoSeguro.nombreTipoSeguro}</Text>
+              <Text color="black"><strong>{seguro.nombre}</strong> - {seguro.tipoPago} - ${seguro.valoraPagar}</Text>
+              <Text fontSize="sm" color="black">Tipo: {seguro.tipoSeguro.nombreTipoSeguro}</Text>
             </Box>
             <Button
               colorScheme="pink"
               variant={seguroSeleccionado?.id === seguro.id ? "solid" : "outline"}
               onClick={() => setSeguroSeleccionado(seguro)}
+              color="black"
             >
               {seguroSeleccionado?.id === seguro.id ? "Seleccionado" : "Seleccionar"}
             </Button>
@@ -136,7 +137,7 @@ const ContratarSeguro = () => {
       <Flex gap={4} direction={{ base: "column", md: "row" }}>
         {/* Beneficiarios */}
         <Box flex={1} border="1px solid #fbb6ce" p={4} borderRadius="lg" bg="pink.100">
-          <Heading size="md" mb={2}>Beneficiarios</Heading>
+          <Heading size="md" mb={2} color="black">Beneficiarios</Heading>
           <Flex mb={2} gap={2}>
             <Input
               placeholder="Nombre del beneficiario"
@@ -144,23 +145,27 @@ const ContratarSeguro = () => {
               onChange={(e) => setNuevoBeneficiario(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleAgregarBeneficiario()}
               bg="white"
+              color="black"
             />
             <Button
               onClick={handleAgregarBeneficiario}
               colorScheme="pink"
               px={4}
+              color="black"
             >
               +
             </Button>
           </Flex>
           {beneficiarios.map((b, i) => (
-            <Box key={i} bg="white" p={2} borderRadius="md" mt={i > 0 ? 2 : 0}>{b}</Box>
+            <Box key={i} bg="white" p={2} borderRadius="md" mt={i > 0 ? 2 : 0} color="black">
+              {b}
+            </Box>
           ))}
         </Box>
 
         {/* Preexistencias médicas */}
         <Box flex={1} border="1px solid #fbb6ce" p={4} borderRadius="lg" bg="pink.100">
-          <Heading size="md" mb={2}>Preexistencias Médicas</Heading>
+          <Heading size="md" mb={2} color="black">Preexistencias Médicas</Heading>
           <Flex mb={2} gap={2}>
             <Input
               placeholder="Preexistencia médica"
@@ -168,23 +173,27 @@ const ContratarSeguro = () => {
               onChange={(e) => setNuevaPreexistencia(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleAgregarPreexistencia()}
               bg="white"
+              color="black"
             />
             <Button
               onClick={handleAgregarPreexistencia}
               colorScheme="pink"
               px={4}
+              color="black"
             >
               +
             </Button>
           </Flex>
           {preexistencias.map((p, i) => (
-            <Box key={i} bg="white" p={2} borderRadius="md" mt={i > 0 ? 2 : 0}>{p}</Box>
+            <Box key={i} bg="white" p={2} borderRadius="md" mt={i > 0 ? 2 : 0} color="black">
+              {p}
+            </Box>
           ))}
         </Box>
       </Flex>
 
       <Box mt={6} textAlign="center">
-        <Button colorScheme="pink" onClick={handleEnviar}>
+        <Button colorScheme="pink" onClick={handleEnviar} color="black">
           Enviar
         </Button>
       </Box>
