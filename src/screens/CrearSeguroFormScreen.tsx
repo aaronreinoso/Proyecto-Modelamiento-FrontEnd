@@ -1,6 +1,7 @@
 import GenericCheckbox from "@/components/ui/checkbox";
 import GenericSelect from "@/components/ui/select";
 import ClientAxios from "@/config/axios";
+
 import {
   Box,
   Button,
@@ -11,6 +12,7 @@ import {
   Stack,
   useBreakpointValue,
 } from "@chakra-ui/react";
+
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -54,7 +56,7 @@ const CrearSeguroFormScreen = () => {
     beneficios: [],
   });
 
-  const [tiposSeguro, setTiposSeguro] = useState<TipoSeguro[]>([]);
+  const [tiposSeguro] = useState<TipoSeguro[]>([]);
   const [coberturas, setCoberturas] = useState<Cobertura[]>([]);
   const [beneficios, setBeneficios] = useState<Beneficio[]>([]);
   const [loading, setLoading] = useState(false);
