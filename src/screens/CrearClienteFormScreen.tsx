@@ -1,4 +1,6 @@
 import ClientAxios from "@/config/axios";
+import GenericSelect from "@/components/ui/select";
+
 import {
   Box,
   Button,
@@ -87,7 +89,7 @@ const CrearClienteForm = () => {
       console.log("Payload del nuevo cliente:", payloadNuevoCliente);
 
       // ✅ Llamada al backend
-      const {data} = await ClientAxios.post("/clientes", payloadNuevoCliente);
+      const { data } = await ClientAxios.post("/clientes", payloadNuevoCliente);
       console.log(data);
 
       // ✅ Redireccionar
@@ -132,30 +134,51 @@ const CrearClienteForm = () => {
                 <Field.Label>Fecha de Nacimiento</Field.Label>
                 <Input
                   name="fechaNacimiento"
-                  placeholder="dd/mm/año"
+                  placeholder="dd/mm/aaaa"
                   value={formData.fechaNacimiento}
-                  onChange={handleInputChange}
+                  onChange={(e) => {
+                    let value = e.target.value.replace(/\D/g, ""); // solo dígitos
+                    if (value.length > 2)
+                      value = value.slice(0, 2) + "/" + value.slice(2);
+                    if (value.length > 5)
+                      value = value.slice(0, 5) + "/" + value.slice(5, 9);
+                    setFormData({ ...formData, fechaNacimiento: value });
+                  }}
+                  maxLength={10}
                   borderColor="#fbb6ce"
                 />
               </Field.Root>
+
               <Field.Root>
-                <Field.Label>Genero</Field.Label>
-                <Input
-                  name="genero"
-                  placeholder="Seleccionar"
+                <Field.Label>Género</Field.Label>
+                <GenericSelect
+                  items={[
+                    { value: "Femenino", label: "Femenino" },
+                    { value: "Masculino", label: "Masculino" },
+                    { value: "Otro", label: "Otro" },
+                  ]}
                   value={formData.genero}
-                  onChange={handleInputChange}
-                  borderColor="#fbb6ce"
+                  onChange={(value) =>
+                    setFormData({ ...formData, genero: value })
+                  }
+                  placeholder="Seleccionar género"
                 />
               </Field.Root>
+
               <Field.Root>
                 <Field.Label>Estado Civil</Field.Label>
-                <Input
-                  name="estadoCivil"
-                  placeholder="Seleccionar"
+                <GenericSelect
+                  items={[
+                    { value: "Soltero", label: "Soltero" },
+                    { value: "Casado", label: "Casado" },
+                    { value: "Divorciado", label: "Divorciado" },
+                    { value: "Viudo", label: "Viudo" },
+                  ]}
                   value={formData.estadoCivil}
-                  onChange={handleInputChange}
-                  borderColor="#fbb6ce"
+                  onChange={(value) =>
+                    setFormData({ ...formData, estadoCivil: value })
+                  }
+                  placeholder="Seleccionar estado civil"
                 />
               </Field.Root>
             </Stack>
