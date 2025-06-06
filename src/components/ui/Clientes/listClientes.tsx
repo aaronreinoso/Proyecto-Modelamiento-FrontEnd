@@ -160,7 +160,7 @@ const ListClientes = () => {
                       color="white"
                       _hover={{ bg: Colors.hoverColor }}
                       borderRadius="md"
-                      onClick={() => {}}
+                      onClick={() => navigate(`/crear-cliente/${item.id}`)}
                     >
                       Editar
                     </Button>

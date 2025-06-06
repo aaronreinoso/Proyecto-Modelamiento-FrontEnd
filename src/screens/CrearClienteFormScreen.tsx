@@ -11,20 +11,35 @@ import {
   Stack,
   useBreakpointValue,
 } from "@chakra-ui/react";
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+
+interface Cliente {
+  id?: string;
+  cedula?: string;
+  celular: string;
+  fechaNacimiento?: string;
+  genero: string;
+  estadoCivil: string;
+  nombreCompleto: string;
+  correo: string;
+  contrasenia?: string;
+  direccion: string;
+}
 
 const CrearClienteForm = () => {
   const navigate = useNavigate();
+  const { clienteId } = useParams();
+  console.log("ID del cliente:", clienteId);
   const isMobile = useBreakpointValue({ base: true, md: false });
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<Cliente>({
     cedula: "",
     celular: "",
     fechaNacimiento: "",
     genero: "",
     estadoCivil: "",
-    nombre: "",
+    nombreCompleto: "",
     correo: "",
     contrasenia: "",
     direccion: "",
@@ -45,19 +60,30 @@ const CrearClienteForm = () => {
       "fechaNacimiento",
       "genero",
       "estadoCivil",
-      "nombre",
+      "nombreCompleto",
       "correo",
       "contrasenia",
       "direccion",
     ];
 
     const camposVacios = camposObligatorios.filter(
-      (campo) => !formData[campo as keyof typeof formData].trim()
+      (campo) => !(formData[campo as keyof typeof formData]?.trim())
     );
 
-    if (camposVacios.length > 0) {
-      alert("Por favor completa todos los campos obligatorios.");
-      return;
+    const validarCamposVaciosSinContrasenia = camposVacios.filter(
+      (campo) => campo !== "contrasenia"
+    );
+
+    if (clienteId) {
+      if(validarCamposVaciosSinContrasenia.length > 0) {
+        alert("Por favor completa todos los campos obligatorios.");
+        return;
+      }
+    }else {
+      if (camposVacios.length > 0) {
+        alert("Por favor completa todos los campos obligatorios.");
+        return;
+      }
     }
 
     // ✅ Validaciones adicionales (correo y celular)
@@ -77,7 +103,7 @@ const CrearClienteForm = () => {
     try {
       const payloadNuevoCliente = {
         cedula: formData.cedula,
-        nombreCompleto: formData.nombre,
+        nombreCompleto: formData.nombreCompleto,
         celular: formData.celular,
         fechaNacimiento: formData.fechaNacimiento,
         direccion: formData.direccion,
@@ -86,13 +112,21 @@ const CrearClienteForm = () => {
         correo: formData.correo,
         contrasenia: formData.contrasenia,
       };
-      console.log("Payload del nuevo cliente:", payloadNuevoCliente);
 
-      // ✅ Llamada al backend
-      const { data } = await ClientAxios.post("/clientes", payloadNuevoCliente);
-      console.log(data);
+      if (clienteId) {
+        const clienteEditado : Cliente = {
+          ...payloadNuevoCliente,
+          cedula: undefined,
+          contrasenia: undefined, // No enviar la contraseña al editar
+          fechaNacimiento: undefined, // No enviar la fecha de nacimiento al editar
+        };
+        // Actualizar cliente existente
+        await ClientAxios.patch(`/clientes/${clienteId}`, clienteEditado);
+      } else {
+        // Crear nuevo cliente
+        await ClientAxios.post("/clientes", payloadNuevoCliente);
+      }
 
-      // ✅ Redireccionar
       navigate("/gestion-clientes");
     } catch (error) {
       console.error("Error:", error);
@@ -100,10 +134,39 @@ const CrearClienteForm = () => {
     }
   };
 
+  // Si hay id, obtener datos del cliente
+  useEffect(() => {
+    if (clienteId) {
+      console.log(clienteId);
+
+      const fetchCliente = async () => {
+        try {
+          const { data } = await ClientAxios.get(`/clientes/${clienteId}`);
+          console.log(data);
+
+          setFormData({
+            celular: data.celular || "",
+            genero: data.genero || "",
+            estadoCivil: data.estadoCivil || "",
+            nombreCompleto: data.nombreCompleto || "",
+            correo: data.usuario.correo || "",
+            direccion: data.direccion || "",
+            cedula: data.cedula || "",
+            fechaNacimiento: data.fechaNacimiento || "",
+            contrasenia: "", // No mostrar la contraseña por seguridad
+          });
+        } catch (error) {
+          alert("No se pudo cargar el cliente.");
+        }
+      };
+      fetchCliente();
+    }
+  }, [clienteId]);
+
   return (
     <Box p={4} maxW="1200px" mx="auto" bg="white" color="black">
       <Heading as="h1" size="xl" mb={6} textAlign="center">
-        Crear Nuevo Cliente
+        {clienteId ? "Editar Cliente" : "Crear Nuevo Cliente"}
       </Heading>
 
       <form onSubmit={handleSubmit}>
@@ -118,6 +181,7 @@ const CrearClienteForm = () => {
                   value={formData.cedula}
                   onChange={handleInputChange}
                   borderColor="#fbb6ce"
+                  readOnly={!!clienteId} // Solo lectura si es edición
                 />
               </Field.Root>
               <Field.Root>
@@ -146,6 +210,7 @@ const CrearClienteForm = () => {
                   }}
                   maxLength={10}
                   borderColor="#fbb6ce"
+                  readOnly={!!clienteId} // Solo lectura si es edición
                 />
               </Field.Root>
 
@@ -189,9 +254,9 @@ const CrearClienteForm = () => {
               <Field.Root>
                 <Field.Label>Nombre</Field.Label>
                 <Input
-                  name="nombre"
+                  name="nombreCompleto"
                   placeholder="Ingrese nombre"
-                  value={formData.nombre}
+                  value={formData.nombreCompleto}
                   onChange={handleInputChange}
                   borderColor="#fbb6ce"
                 />
