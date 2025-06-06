@@ -175,6 +175,15 @@ const ListClientes = () => {
                     >
                       Eliminar
                     </Button>
+                    <Button
+                      size="sm"
+                      bg={Colors.primaryColor}
+                      color="white"
+                      _hover={{ bg: Colors.hoverColor }}
+                      borderRadius="md"
+                      onClick={() => navigate("/contratar-seguro")}                    >
+                      Asignar Seguro
+                    </Button>
                   </Flex>
                 </Table.Cell>
               </Table.Row>

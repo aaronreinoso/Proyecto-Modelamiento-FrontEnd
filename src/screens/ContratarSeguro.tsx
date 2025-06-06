@@ -10,7 +10,6 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import ClientAxios from "@/config/axios";
 
-// Tipos reutilizados de tu lista original
 interface TipoSeguro {
   id: string;
   nombreTipoSeguro: string;
@@ -44,7 +43,8 @@ const ContratarSeguro = () => {
   const [seguroSeleccionado, setSeguroSeleccionado] = useState<Seguro | null>(null);
   const [beneficiarios, setBeneficiarios] = useState<string[]>([]);
   const [nuevoBeneficiario, setNuevoBeneficiario] = useState("");
-  const [archivo, setArchivo] = useState<File | null>(null);
+  const [preexistencias, setPreexistencias] = useState<string[]>([]);
+  const [nuevaPreexistencia, setNuevaPreexistencia] = useState("");
 
   useEffect(() => {
     const fetchSeguros = async () => {
@@ -66,26 +66,32 @@ const ContratarSeguro = () => {
     }
   };
 
+  const handleAgregarPreexistencia = () => {
+    const valor = nuevaPreexistencia.trim();
+    if (valor && !preexistencias.includes(valor)) {
+      setPreexistencias([...preexistencias, valor]);
+      setNuevaPreexistencia("");
+    }
+  };
+
   const handleEnviar = async () => {
-    if (!seguroSeleccionado || !archivo || beneficiarios.length === 0) {
-      alert("Por favor selecciona un seguro, agrega beneficiarios y carga el contrato.");
+    if (!seguroSeleccionado || beneficiarios.length === 0 || preexistencias.length === 0) {
+      alert("Por favor selecciona un seguro, agrega beneficiarios y preexistencias médicas.");
       return;
     }
 
     const formData = new FormData();
     formData.append("clienteId", cliente?.id || "");
     formData.append("seguroId", seguroSeleccionado.id);
-    formData.append("archivo", archivo);
     formData.append("beneficiarios", JSON.stringify(beneficiarios));
+    formData.append("preexistencias", JSON.stringify(preexistencias));
 
     try {
-      const res = await ClientAxios.post("/contratar", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const res = await ClientAxios.post("/contratar", formData);
       if (res.status === 200 || res.status === 201) {
         alert("¡Seguro contratado exitosamente!");
-        setArchivo(null);
         setBeneficiarios([]);
+        setPreexistencias([]);
         setSeguroSeleccionado(null);
       }
     } catch (err) {
@@ -131,40 +137,49 @@ const ContratarSeguro = () => {
         {/* Beneficiarios */}
         <Box flex={1} border="1px solid #fbb6ce" p={4} borderRadius="lg" bg="pink.100">
           <Heading size="md" mb={2}>Beneficiarios</Heading>
-          <Box>
-            {beneficiarios.map((b, i) => (
-              <Box key={i} bg="white" p={2} borderRadius="md" mt={i > 0 ? 2 : 0}>{b}</Box>
-            ))}
-          </Box>
-          <Box mt={4}>
+          <Flex mb={2} gap={2}>
             <Input
               placeholder="Nombre del beneficiario"
               value={nuevoBeneficiario}
               onChange={(e) => setNuevoBeneficiario(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleAgregarBeneficiario()}
               bg="white"
-              mb={2}
             />
-            <Button onClick={handleAgregarBeneficiario} colorScheme="pink">
-              Agregar
+            <Button
+              onClick={handleAgregarBeneficiario}
+              colorScheme="pink"
+              px={4}
+            >
+              +
             </Button>
-          </Box>
+          </Flex>
+          {beneficiarios.map((b, i) => (
+            <Box key={i} bg="white" p={2} borderRadius="md" mt={i > 0 ? 2 : 0}>{b}</Box>
+          ))}
         </Box>
 
-        {/* Carga contrato */}
+        {/* Preexistencias médicas */}
         <Box flex={1} border="1px solid #fbb6ce" p={4} borderRadius="lg" bg="pink.100">
-          <Heading size="md" mb={2}>Carga de Archivos (CONTRATO)</Heading>
-          <Input
-            type="file"
-            accept=".pdf"
-            bg="white"
-            onChange={(e) => e.target.files?.[0] && setArchivo(e.target.files[0])}
-          />
-          {archivo && (
-            <Text mt={2} fontSize="sm" color="gray.600">
-              Archivo seleccionado: {archivo.name}
-            </Text>
-          )}
+          <Heading size="md" mb={2}>Preexistencias Médicas</Heading>
+          <Flex mb={2} gap={2}>
+            <Input
+              placeholder="Preexistencia médica"
+              value={nuevaPreexistencia}
+              onChange={(e) => setNuevaPreexistencia(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleAgregarPreexistencia()}
+              bg="white"
+            />
+            <Button
+              onClick={handleAgregarPreexistencia}
+              colorScheme="pink"
+              px={4}
+            >
+              +
+            </Button>
+          </Flex>
+          {preexistencias.map((p, i) => (
+            <Box key={i} bg="white" p={2} borderRadius="md" mt={i > 0 ? 2 : 0}>{p}</Box>
+          ))}
         </Box>
       </Flex>
 
