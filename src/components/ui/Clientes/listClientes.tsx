@@ -22,7 +22,7 @@ const ListClientes = () => {
 
   const handleEliminarCliente = async (id: string) => {
     try {
-      const { status } = await ClientAxios.delete(`/cliente/${id}`);
+      const { status } = await ClientAxios.delete(`/clientes/${id}`);
       if (status === 200) {
         setClientes(clientes.filter((cliente) => cliente.id !== id));
       }
