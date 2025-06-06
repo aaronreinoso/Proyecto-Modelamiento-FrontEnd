@@ -1,7 +1,6 @@
 import { Colors } from "@/theme/Colors";
 import { AlertRoot, Box, Button, Flex, Heading, Table } from "@chakra-ui/react";
 import { useEffect, useState } from "react";
-
 import ClientAxios from "@/config/axios";
 import { useNavigate } from "react-router-dom";
 
