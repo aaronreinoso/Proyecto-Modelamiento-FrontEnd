@@ -19,7 +19,6 @@ import GestionCS from "./screens/GestionCS";
 import NavClientes from "./components/ui/navClientes";
 import GestionHistorialPago from "./screens/GestionHistorialPago";
 import PagarSeguro from "./components/ui/Seguros/PagarSeguro";
-import FirmarContrato from "./components/ui/Clientes/FirmarContrato";
 
 function App() {
   return (
@@ -188,16 +187,7 @@ function App() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/FirmarContrato"
-          element={
-            <ProtectedRoute allowedRoles={["Cliente"]}>
-              {/* Solo cliente */}
-              <NavClientes/>
-              <FirmarContrato />
-            </ProtectedRoute>
-          }
-        />
+
 
       </Routes>
 
