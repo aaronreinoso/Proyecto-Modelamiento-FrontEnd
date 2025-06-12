@@ -15,7 +15,15 @@ import {
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Uploader from "../Uploader";
-
+import {
+  Document,
+  Page,
+  Text as PDFText,
+  View,
+  StyleSheet,
+  PDFViewer,
+  BlobProvider,
+} from "@react-pdf/renderer";
 interface SeguroCliente {
   id: string;
   nombre: string;
@@ -37,6 +45,10 @@ interface SeguroCliente {
 const ClienteSeguros = () => {
   const idCliente = localStorage.getItem("idCliente");
   const [clienteSeguro, setSeguros] = useState<SeguroCliente[]>([]);
+  const [seguroAfirmar, setSeguroAfirmar] = useState<SeguroCliente | null>(
+    null
+  );
+
   const [clienteSeguroIdSeleccionado, setClienteSeguroIdSeleccionado] =
     useState<any>(null);
   const navigate = useNavigate();
@@ -75,6 +87,55 @@ const ClienteSeguros = () => {
     console.log("Pagando seguro:", seguroSeleccionado, numeroTarjeta);
     setIsPagoDialogOpen(false);
   };
+
+  const ContratoPDF = ({ seguro }: { seguro: SeguroCliente }) => (
+    <Document>
+      <Page size="A4" style={styles.page}>
+        <View style={styles.section}>
+          <PDFText style={styles.title}>Contrato de Seguro</PDFText>
+          <PDFText>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do
+            eiusmod tempor incididunt ut labore et dolore magna aliqua.
+            {"\n\n"}
+            Este contrato es entre el cliente y la aseguradora{" "}
+            {seguro.seguro.nombre}, con tipo de pago: {seguro.seguro.tipoPago} y
+            valor a pagar: ${seguro.seguro.valorPagar}.{"\n\n"}
+            Fecha de inicio del contrato: {seguro.fechaInicioContrato}.{"\n"}
+            Fecha de finalización del contrato: {seguro.fechaFinContrato}.{"\n"}
+            Duración estimada: {seguro.duracion} meses.
+          </PDFText>
+        </View>
+        <View style={styles.firma}>
+          <Text>Firma del Cliente</Text>
+        </View>
+      </Page>
+    </Document>
+  );
+
+  const styles = StyleSheet.create({
+    page: {
+      padding: 30,
+      fontSize: 12,
+      fontFamily: "Helvetica",
+      lineHeight: 1.6,
+    },
+    section: {
+      marginBottom: 10,
+    },
+    title: {
+      fontSize: 16,
+      marginBottom: 10,
+      fontWeight: "bold",
+    },
+    firma: {
+      marginTop: 50,
+      borderTop: "1px solid black",
+      width: "200px",
+      textAlign: "center",
+      alignSelf: "center",
+      paddingTop: 5,
+    },
+  });
 
   return (
     <Box bg="#ffe6ee" minH="100vh" p={4}>
@@ -196,7 +257,10 @@ const ClienteSeguros = () => {
                       bg={Colors.primaryColor}
                       color="white"
                       _hover={{ bg: Colors.hoverColor }}
-                      onClick={() => setIsContratoDialogOpen(true)}
+                      onClick={() => {
+                        setSeguroAfirmar(item);
+                        setIsContratoDialogOpen(true);
+                      }}
                     >
                       Firmar Contrato
                     </Button>
@@ -243,10 +307,30 @@ const ClienteSeguros = () => {
 
       <GenericDialog
         isOpen={isContratoDialogOpen}
-        onClose={() => setIsContratoDialogOpen(false)}
+        onClose={() => {
+          setIsContratoDialogOpen(false);
+          setSeguroAfirmar(null);
+        }}
         title="Firmar Contrato"
         footer={
           <Flex justifyContent="flex-end" gap={4}>
+            {seguroAfirmar && (
+              <BlobProvider document={<ContratoPDF seguro={seguroAfirmar} />}>
+                {({ url }) =>
+                  url ? (
+                    <iframe
+                      src={url}
+                      width="100%"
+                      height="100%"
+                      style={{ border: "none" }}
+                    />
+                  ) : (
+                    <Text>Cargando contrato...</Text>
+                  )
+                }
+              </BlobProvider>
+            )}
+
             <Button
               bg="black"
               color="white"
@@ -261,27 +345,24 @@ const ClienteSeguros = () => {
               _hover={{ bg: Colors.hoverColor }}
               onClick={handleEnviarContrato}
             >
-              Enviar
+              Firmar
             </Button>
           </Flex>
         }
       >
         <Box
-          bg="#e5e5e5"
           borderRadius="2xl"
-          p={6}
-          mb={6}
+          p={4}
+          mb={4}
           boxShadow="sm"
-          display="flex"
-          justifyContent="center"
+          height="80vh"
+          overflow="hidden"
         >
-          <Image
-            src="/contrato.svg"
-            alt="Contrato a firmar"
-            maxW="100%"
-            maxH="400px"
-            objectFit="contain"
-          />
+          {clienteSeguro.length > 0 && clienteSeguro[0] && (
+            <PDFViewer width="100%" height="100%">
+              <ContratoPDF seguro={clienteSeguro[0]} />
+            </PDFViewer>
+          )}
         </Box>
       </GenericDialog>
 
