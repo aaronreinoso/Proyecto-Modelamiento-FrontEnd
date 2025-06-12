@@ -6,7 +6,7 @@ import {
   Table,
   Text,
   Image,
-  Input
+  Input,
 } from "@chakra-ui/react";
 import ClientAxios from "@/config/axios";
 import { useEffect, useState } from "react";
@@ -19,13 +19,23 @@ interface SeguroCliente {
   id: string;
   nombre: string;
   tipo: string;
-  estado: string;
+  pago: string;
   duracion: string;
   primerPago: string;
+  fechaProximoPago: string;
+  fechaInicioContrato: string;
+  fechaFinContrato: string;
+  seguro: {
+    id: string;
+    nombre: string;
+    tipoPago: string;
+    valorPagar: number;
+  };
 }
 
 const ClienteSeguros = () => {
-  const [seguros, setSeguros] = useState<SeguroCliente[]>([]);
+  const idCliente = localStorage.getItem("idCliente");
+  const [clienteSeguro, setSeguros] = useState<SeguroCliente[]>([]);
   const navigate = useNavigate();
   const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
   const [isContratoDialogOpen, setIsContratoDialogOpen] = useState(false);
@@ -35,9 +45,12 @@ const ClienteSeguros = () => {
 
   useEffect(() => {
     const fetchSeguros = async () => {
+      console.log("🚀 ~ fetchSeguros ~ idCliente:", idCliente);
       try {
-        const response = await ClientAxios.get("/seguros");
+        const response = await ClientAxios.get(`/cliente-seguros/${idCliente}`);
         setSeguros(response.data);
+
+        console.log("🚀 ~ fetchSeguros ~ response:", response);
       } catch (error) {
         console.error("Error al cargar seguros", error);
       }
@@ -48,6 +61,7 @@ const ClienteSeguros = () => {
 
   const handleEnviarContrato = () => {
     console.log("Contrato firmado y enviado.");
+
     setIsContratoDialogOpen(false);
   };
 
@@ -59,9 +73,7 @@ const ClienteSeguros = () => {
   return (
     <Box bg="#ffe6ee" minH="100vh" p={4}>
       <Flex justifyContent="space-between" alignItems="center" mb={4}>
-        <Heading color={Colors.primaryColor}>
-          Lista de Seguros Activos
-        </Heading>
+        <Heading color={Colors.primaryColor}>Lista de Seguros Activos</Heading>
         <Flex gap={4}>
           <Button
             bg="#87CEFA"
@@ -82,16 +94,35 @@ const ClienteSeguros = () => {
         </Flex>
       </Flex>
 
-      <Box borderRadius="xl" border="1px solid #fbb6ce" overflowX="auto" bg="white">
+      <Box
+        borderRadius="xl"
+        border="1px solid #fbb6ce"
+        overflowX="auto"
+        bg="white"
+      >
         <Table.Root width="100%">
           <Table.ColumnGroup>
-            {["Nombre", "Tipo", "Estado", "Duración", "Primer Pago", "Acciones"].map((col) => (
+            {[
+              "Nombre",
+              "Tipo",
+              "Estado",
+              "Duración (meses)",
+              "Primer Pago",
+              "Acciones",
+            ].map((col) => (
               <Table.Column key={col} textAlign="center" />
             ))}
           </Table.ColumnGroup>
           <Table.Header>
             <Table.Row>
-              {["Nombre", "Tipo", "Estado", "Duración", "Primer Pago", "Acciones"].map((header) => (
+              {[
+                "Nombre",
+                "Tipo de Pago",
+                "Estado",
+                "Duración (meses)",
+                "Primer Pago",
+                "Acciones",
+              ].map((header) => (
                 <Table.ColumnHeader
                   key={header}
                   textAlign="center"
@@ -105,14 +136,55 @@ const ClienteSeguros = () => {
             </Table.Row>
           </Table.Header>
           <Table.Body>
-            {seguros.map((seguro) => (
-              <Table.Row key={seguro.id} bg="white" _hover={{ bg: "pink.50" }}>
-                <Table.Cell textAlign="center" border="1px solid #fbb6ce">{seguro.nombre}</Table.Cell>
-                <Table.Cell textAlign="center" border="1px solid #fbb6ce">{seguro.tipo}</Table.Cell>
-                <Table.Cell textAlign="center" border="1px solid #fbb6ce">{seguro.estado}</Table.Cell>
-                <Table.Cell textAlign="center" border="1px solid #fbb6ce">{seguro.duracion}</Table.Cell>
-                <Table.Cell textAlign="center" border="1px solid #fbb6ce">{seguro.primerPago}</Table.Cell>
-                <Table.Cell textAlign="center" border="1px solid #fbb6ce">
+            {clienteSeguro.map((item) => (
+              <Table.Row key={item.id} bg="white" _hover={{ bg: "pink.50" }}>
+                <Table.Cell
+                  textAlign="center"
+                  border="1px solid #fbb6ce"
+                  color="black"
+                >
+                  {item.seguro.nombre}
+                </Table.Cell>
+                <Table.Cell
+                  textAlign="center"
+                  border="1px solid #fbb6ce"
+                  color="black"
+                >
+                  {item.seguro.tipoPago}
+                </Table.Cell>
+                <Table.Cell
+                  textAlign="center"
+                  border="1px solid #fbb6ce"
+                  color="black"
+                >
+                  {item.pago ? "Pagado" : "Por Pagar"}
+                </Table.Cell>
+                <Table.Cell
+                  textAlign="center"
+                  border="1px solid #fbb6ce"
+                  color="black"
+                >
+                  {item.fechaFinContrato && item.fechaInicioContrato
+                    ? (new Date(item.fechaFinContrato).getFullYear() -
+                        new Date(item.fechaInicioContrato).getFullYear()) *
+                        12 +
+                      (new Date(item.fechaFinContrato).getMonth() -
+                        new Date(item.fechaInicioContrato).getMonth()) +
+                      1
+                    : "N/A"}
+                </Table.Cell>
+                <Table.Cell
+                  textAlign="center"
+                  border="1px solid #fbb6ce"
+                  color="black"
+                >
+                  {item.fechaProximoPago}
+                </Table.Cell>
+                <Table.Cell
+                  textAlign="center"
+                  border="1px solid #fbb6ce"
+                  color="black"
+                >
                   <Flex justifyContent="center" gap={2}>
                     <Button
                       bg={Colors.primaryColor}
@@ -143,16 +215,29 @@ const ClienteSeguros = () => {
         onClose={() => setIsUploadDialogOpen(false)}
         title="Cargar Archivo"
         footer={
-          <Button onClick={() => setIsUploadDialogOpen(false)} bg={Colors.primaryColor} color="white" _hover={{ bg: Colors.hoverColor }}>
+          <Button
+            onClick={() => setIsUploadDialogOpen(false)}
+            bg={Colors.primaryColor}
+            color="white"
+            _hover={{ bg: Colors.hoverColor }}
+          >
             Cerrar
           </Button>
         }
       >
-        <Box border="2px dashed #fbb6ce" borderRadius="md" p={6} textAlign="center">
-          <Button variant="outline" onClick={() => document.getElementById('fileUploadArea')?.click()}>
+        <Box
+          border="2px dashed #fbb6ce"
+          borderRadius="md"
+          p={6}
+          textAlign="center"
+        >
+          <Button
+            variant="outline"
+            onClick={() => document.getElementById("fileUploadArea")?.click()}
+          >
             Seleccionar archivo
           </Button>
-          <input id="fileUploadArea" type="file" style={{ display: 'none' }} />
+          <input id="fileUploadArea" type="file" style={{ display: "none" }} />
         </Box>
       </GenericDialog>
 
@@ -181,7 +266,15 @@ const ClienteSeguros = () => {
           </Flex>
         }
       >
-        <Box bg="#e5e5e5" borderRadius="2xl" p={6} mb={6} boxShadow="sm" display="flex" justifyContent="center">
+        <Box
+          bg="#e5e5e5"
+          borderRadius="2xl"
+          p={6}
+          mb={6}
+          boxShadow="sm"
+          display="flex"
+          justifyContent="center"
+        >
           <Image
             src="/contrato.svg"
             alt="Contrato a firmar"
@@ -229,9 +322,9 @@ const ClienteSeguros = () => {
             bg="#ffe0ec"
           >
             <GenericSelect
-              items={seguros.map((seguro) => ({
+              items={clienteSeguro.map((seguro) => ({
                 label: seguro.nombre,
-                value: seguro.id
+                value: seguro.id,
               }))}
               placeholder="Seleccionar"
               value={seguroSeleccionado}
@@ -241,13 +334,7 @@ const ClienteSeguros = () => {
           </Box>
         </Box>
 
-        <Box
-          bg="#ffe0ec"
-          borderRadius="2xl"
-          p={6}
-          mb={6}
-          boxShadow="sm"
-        >
+        <Box bg="#ffe0ec" borderRadius="2xl" p={6} mb={6} boxShadow="sm">
           <Text fontWeight="semibold" mb={2} color="black">
             Número de tarjeta
           </Text>
