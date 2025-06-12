@@ -8,11 +8,9 @@ import "./index.css";
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <Provider>
-      {/* <ChakraProvider> */}
       <ColorModeProvider>
         <App />
       </ColorModeProvider>
-      {/* </ChakraProvider> */}
     </Provider>
   </StrictMode>
 );
