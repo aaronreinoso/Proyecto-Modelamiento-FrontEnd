@@ -18,6 +18,7 @@ interface GenericDialogProps {
   title: string;
   children: ReactNode;
   footer?: ReactNode;
+  sizeRoot?: "sm" | "md" | "lg" | "cover";
   size?: "sm" | "md" | "lg";
 }
 
@@ -27,10 +28,15 @@ const GenericDialog: React.FC<GenericDialogProps> = ({
   title,
   children,
   footer,
+  sizeRoot,
   size = "md",
 }) => {
   return (
-    <Dialog.Root open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Dialog.Root
+      open={isOpen}
+      onOpenChange={(open) => !open && onClose()}
+      size={sizeRoot}
+    >
       <Portal>
         <Dialog.Backdrop />
         <Dialog.Positioner>

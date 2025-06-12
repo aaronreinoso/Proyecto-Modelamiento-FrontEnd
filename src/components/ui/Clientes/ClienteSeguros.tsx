@@ -7,23 +7,17 @@ import {
   Button,
   Flex,
   Heading,
-  Image,
   Input,
   Table,
   Text,
 } from "@chakra-ui/react";
+import { BlobProvider } from "@react-pdf/renderer";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Uploader from "../Uploader";
-import {
-  Document,
-  Page,
-  Text as PDFText,
-  View,
-  StyleSheet,
-  PDFViewer,
-  BlobProvider,
-} from "@react-pdf/renderer";
+import ContratoPDF from "@/screens/ContratoPDF";
+import SignaturePad from "@/components/SignaturePad";
+
 interface SeguroCliente {
   id: string;
   nombre: string;
@@ -40,6 +34,7 @@ interface SeguroCliente {
     tipoPago: string;
     valorPagar: number;
   };
+  firma: boolean;
 }
 
 const ClienteSeguros = () => {
@@ -48,7 +43,7 @@ const ClienteSeguros = () => {
   const [seguroAfirmar, setSeguroAfirmar] = useState<SeguroCliente | null>(
     null
   );
-
+  const [firmaDataUrl, setFirmaDataUrl] = useState<string | null>(null);
   const [clienteSeguroIdSeleccionado, setClienteSeguroIdSeleccionado] =
     useState<any>(null);
   const navigate = useNavigate();
@@ -77,65 +72,31 @@ const ClienteSeguros = () => {
     setClienteSeguroIdSeleccionado(clienteSeguroId);
   };
 
-  const handleEnviarContrato = () => {
-    console.log("Contrato firmado y enviado.");
-
-    setIsContratoDialogOpen(false);
-  };
-
   const handlePago = () => {
     console.log("Pagando seguro:", seguroSeleccionado, numeroTarjeta);
     setIsPagoDialogOpen(false);
   };
 
-  const ContratoPDF = ({ seguro }: { seguro: SeguroCliente }) => (
-    <Document>
-      <Page size="A4" style={styles.page}>
-        <View style={styles.section}>
-          <PDFText style={styles.title}>Contrato de Seguro</PDFText>
-          <PDFText>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do
-            eiusmod tempor incididunt ut labore et dolore magna aliqua.
-            {"\n\n"}
-            Este contrato es entre el cliente y la aseguradora{" "}
-            {seguro.seguro.nombre}, con tipo de pago: {seguro.seguro.tipoPago} y
-            valor a pagar: ${seguro.seguro.valorPagar}.{"\n\n"}
-            Fecha de inicio del contrato: {seguro.fechaInicioContrato}.{"\n"}
-            Fecha de finalización del contrato: {seguro.fechaFinContrato}.{"\n"}
-            Duración estimada: {seguro.duracion} meses.
-          </PDFText>
-        </View>
-        <View style={styles.firma}>
-          <Text>Firma del Cliente</Text>
-        </View>
-      </Page>
-    </Document>
-  );
-
-  const styles = StyleSheet.create({
-    page: {
-      padding: 30,
-      fontSize: 12,
-      fontFamily: "Helvetica",
-      lineHeight: 1.6,
-    },
-    section: {
-      marginBottom: 10,
-    },
-    title: {
-      fontSize: 16,
-      marginBottom: 10,
-      fontWeight: "bold",
-    },
-    firma: {
-      marginTop: 50,
-      borderTop: "1px solid black",
-      width: "200px",
-      textAlign: "center",
-      alignSelf: "center",
-      paddingTop: 5,
-    },
-  });
+  const handleFirmarContrato = async (dataUrl: string) => {
+    if (!dataUrl) {
+      console.error("No se ha guardado la firma.");
+      return;
+    }
+    console.log("Firma guardada:", dataUrl);
+    console.log("Contrato firmado y enviado.");
+    try {
+      const response = await ClientAxios.patch(
+        `/cliente-seguros/firmar/${seguroAfirmar?.id}`,
+        {
+          imagenFirma: dataUrl,
+        }
+      );
+      console.log("🚀 ~ handleFirmarContrato ~ response:", response);
+    } catch (error) {
+      console.error("Error al firmar el contrato:", error);
+    }
+    setIsContratoDialogOpen(false);
+  };
 
   return (
     <Box bg="#ffe6ee" minH="100vh" p={4}>
@@ -261,6 +222,7 @@ const ClienteSeguros = () => {
                         setSeguroAfirmar(item);
                         setIsContratoDialogOpen(true);
                       }}
+                      disabled={item.firma}
                     >
                       Firmar Contrato
                     </Button>
@@ -302,67 +264,6 @@ const ClienteSeguros = () => {
           textAlign="center"
         >
           <Uploader clienteSeguroId={clienteSeguroIdSeleccionado} />
-        </Box>
-      </GenericDialog>
-
-      <GenericDialog
-        isOpen={isContratoDialogOpen}
-        onClose={() => {
-          setIsContratoDialogOpen(false);
-          setSeguroAfirmar(null);
-        }}
-        title="Firmar Contrato"
-        footer={
-          <Flex justifyContent="flex-end" gap={4}>
-            {seguroAfirmar && (
-              <BlobProvider document={<ContratoPDF seguro={seguroAfirmar} />}>
-                {({ url }) =>
-                  url ? (
-                    <iframe
-                      src={url}
-                      width="100%"
-                      height="100%"
-                      style={{ border: "none" }}
-                    />
-                  ) : (
-                    <Text>Cargando contrato...</Text>
-                  )
-                }
-              </BlobProvider>
-            )}
-
-            <Button
-              bg="black"
-              color="white"
-              _hover={{ bg: "gray.500" }}
-              onClick={() => setIsContratoDialogOpen(false)}
-            >
-              Cancelar
-            </Button>
-            <Button
-              bg={Colors.primaryColor}
-              color="white"
-              _hover={{ bg: Colors.hoverColor }}
-              onClick={handleEnviarContrato}
-            >
-              Firmar
-            </Button>
-          </Flex>
-        }
-      >
-        <Box
-          borderRadius="2xl"
-          p={4}
-          mb={4}
-          boxShadow="sm"
-          height="80vh"
-          overflow="hidden"
-        >
-          {clienteSeguro.length > 0 && clienteSeguro[0] && (
-            <PDFViewer width="100%" height="100%">
-              <ContratoPDF seguro={clienteSeguro[0]} />
-            </PDFViewer>
-          )}
         </Box>
       </GenericDialog>
 
@@ -428,6 +329,38 @@ const ClienteSeguros = () => {
           />
         </Box>
       </GenericDialog>
+      {seguroAfirmar && (
+        <BlobProvider document={<ContratoPDF seguro={seguroAfirmar} />}>
+          {({ url }) =>
+            url ? (
+              <GenericDialog
+                sizeRoot="cover"
+                size="lg"
+                isOpen={isContratoDialogOpen}
+                onClose={() => setIsContratoDialogOpen(false)}
+                title="Contrato de Seguro"
+              >
+                <iframe
+                  src={url}
+                  width="100%"
+                  height="400vh"
+                  style={{ border: "none" }}
+                />
+                <SignaturePad
+                  onSave={(dataUrl) => handleFirmarContrato(dataUrl)}
+                />
+                {firmaDataUrl && (
+                  <Text mt={2} fontSize="sm" color="green.500">
+                    Firma guardada correctamente.
+                  </Text>
+                )}
+              </GenericDialog>
+            ) : (
+              <Text>Cargando contrato...</Text>
+            )
+          }
+        </BlobProvider>
+      )}
     </Box>
   );
 };
