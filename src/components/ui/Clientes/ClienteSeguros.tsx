@@ -53,16 +53,16 @@ const ClienteSeguros = () => {
   const [seguroSeleccionado, setSeguroSeleccionado] = useState("");
   const [numeroTarjeta, setNumeroTarjeta] = useState("");
 
-  useEffect(() => {
-    const fetchSeguros = async () => {
-      try {
-        const response = await ClientAxios.get(`/cliente-seguros/${idCliente}`);
-        setSeguros(response.data);
-      } catch (error) {
-        console.error("Error al cargar seguros", error);
-      }
-    };
+  const fetchSeguros = async () => {
+    try {
+      const response = await ClientAxios.get(`/cliente-seguros/${idCliente}`);
+      setSeguros(response.data);
+    } catch (error) {
+      console.error("Error al cargar seguros", error);
+    }
+  };
 
+  useEffect(() => {
     fetchSeguros();
   }, []);
 
@@ -91,6 +91,7 @@ const ClienteSeguros = () => {
           imagenFirma: dataUrl,
         }
       );
+      await fetchSeguros(); // Refrescar la lista de seguros
       console.log("🚀 ~ handleFirmarContrato ~ response:", response);
     } catch (error) {
       console.error("Error al firmar el contrato:", error);
