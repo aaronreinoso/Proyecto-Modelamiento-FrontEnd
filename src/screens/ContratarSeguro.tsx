@@ -9,15 +9,11 @@ import {
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import ClientAxios from "@/config/axios";
-import { Icon } from '@chakra-ui/react';
-import { MdErrorOutline } from "react-icons/md";
 import {
-  Alert,           // This 'Alert' import itself might be redundant or just the namespace
   AlertContent,
   AlertDescription,
   AlertIndicator,
   AlertRoot,       // Use AlertRoot as the main wrapper
-  AlertTitle
 } from '@chakra-ui/react';
 
 interface TipoSeguro {
