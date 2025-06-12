@@ -19,6 +19,7 @@ import GestionCS from "./screens/GestionCS";
 import NavClientes from "./components/ui/navClientes";
 import GestionHistorialPago from "./screens/GestionHistorialPago";
 import PagarSeguro from "./components/ui/Seguros/PagarSeguro";
+import Layout from "./components/ui/Layout";
 
 function App() {
   return (
@@ -30,9 +31,7 @@ function App() {
         <Route
           path="/home"
           element={
-            <ProtectedRoute
-              allowedRoles={["Administrador", "Agente"]}
-            >
+            <ProtectedRoute allowedRoles={["Administrador", "Agente"]}>
               {/* Todos los roles */}
               <Home />
             </ProtectedRoute>
@@ -44,7 +43,11 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={["Administrador"]}>
               {/* Solo admin */}
-              <Nav />
+
+              <Layout>
+                <Nav />
+                <GestionUsuarios />
+              </Layout>
               <GestionUsuarios />
             </ProtectedRoute>
           }
@@ -157,12 +160,12 @@ function App() {
             </ProtectedRoute>
           }
         />
-         <Route
+        <Route
           path="/gestionCS"
           element={
             <ProtectedRoute allowedRoles={["Cliente"]}>
               {/* Solo cliente */}
-              <NavClientes/>
+              <NavClientes />
               <GestionCS />
             </ProtectedRoute>
           }
@@ -172,25 +175,22 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={["Cliente"]}>
               {/* Solo cliente */}
-              <NavClientes/>
+              <NavClientes />
               <GestionHistorialPago />
             </ProtectedRoute>
           }
         />
-         <Route
+        <Route
           path="/PagarSeguro"
           element={
             <ProtectedRoute allowedRoles={["Cliente"]}>
               {/* Solo cliente */}
-              <NavClientes/>
+              <NavClientes />
               <PagarSeguro />
             </ProtectedRoute>
           }
         />
-
-
       </Routes>
-
     </BrowserRouter>
   );
 }

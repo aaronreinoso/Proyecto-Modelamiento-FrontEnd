@@ -19,12 +19,21 @@ const Nav = () => {
     <Box>
       <Flex
         direction={{ base: "column", md: "row" }}
-        justifyContent="space-between"
-        alignItems="center"
+        justify="space-between"
+        align={{ base: "center", md: "center" }}
         mb={6}
         gap={4}
+        textAlign="center"
+        flexWrap="wrap"
       >
-        <Flex alignItems="center" gap={2} wrap="wrap">
+        {/* Título e ícono */}
+        <Flex
+          alignItems="center"
+          gap={2}
+          wrap="wrap"
+          justify="center"
+          textAlign="center"
+        >
           <Heading size={{ base: "md", md: "xl" }} color="black">
             Gestion Admin
           </Heading>
@@ -35,7 +44,9 @@ const Nav = () => {
             borderRadius="full"
           />
         </Flex>
-        <Flex alignItems="center" gap={2} wrap="wrap">
+
+        {/* Perfil y cerrar sesión */}
+        <Flex alignItems="center" gap={2} wrap="wrap" justify="center">
           <TopActionButton
             ariaLabel="Perfil"
             fontSize="2xl"
@@ -53,7 +64,15 @@ const Nav = () => {
           </Button>
         </Flex>
       </Flex>
-      <Flex alignItems="center" gap={4} mb={6}>
+
+      {/* Menú de navegación */}
+      <Flex
+        wrap="wrap"
+        gap={3}
+        justify={{ base: "center", md: "flex-start" }}
+        textAlign="center"
+        mb={6}
+      >
         {roleName === "Administrador" && (
           <Button
             onClick={() => navigate("/gestion-usuarios")}
@@ -73,6 +92,7 @@ const Nav = () => {
             Usuarios
           </Button>
         )}
+
         {roleName === "Administrador" && (
           <Button
             onClick={() => navigate("/gestion-seguros")}
@@ -92,7 +112,8 @@ const Nav = () => {
             Seguros
           </Button>
         )}
-        {roleName === "Administrador" || roleName === "Agente" ? (
+
+        {(roleName === "Administrador" || roleName === "Agente") && (
           <Button
             onClick={() => navigate("/gestion-clientes")}
             bg={
@@ -110,42 +131,10 @@ const Nav = () => {
           >
             Clientes
           </Button>
-        ) : null}
-        {/*<Button
-          onClick={() => navigate("/gestion-contratos")}
-          bg={
-            window.location.pathname === "/gestion-contratos"
-              ? Colors.primaryColor
-              : "white"
-          }
-          color={
-            window.location.pathname === "/gestion-contratos"
-              ? "white"
-              : "black"
-          }
-          borderRadius="md"
-          _hover={{ bg: Colors.hoverColor }}
-        >
-          Contratar Seguro
-        </Button>
-
-        {/* <Flex alignItems="center" gap={4} mb={6} wrap="wrap">
-        <Button bg="white" color="black" borderRadius="md">
-          Clientes
-        </Button>
-        <Button bg="white" color="black" borderRadius="md">
-          Contratador Seguro
-        </Button>
-        <Button bg="white" color="black" borderRadius="md">
-          Aceptar Reembolso
-        </Button>
-        <Button bg="white" color="black" borderRadius="md">
-          Reportar
-        </Button>
-      </Flex> */}
+        )}
       </Flex>
     </Box>
   );
 };
 
-export default Nav;
+export default Nav;
