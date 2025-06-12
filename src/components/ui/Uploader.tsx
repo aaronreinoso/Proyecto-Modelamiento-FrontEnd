@@ -1,6 +1,11 @@
+import ClientAxios from "@/config/axios";
 import React, { useState } from "react";
 
-const Uploader = () => {
+interface UploaderProps {
+  clienteSeguroId: string;
+}
+
+const Uploader = ({ clienteSeguroId }: UploaderProps) => {
   const [files, setFiles] = useState<File[]>([]);
   const [uploadStatus, setUploadStatus] = useState({
     isUploading: false,
@@ -38,14 +43,30 @@ const Uploader = () => {
             body: formData,
           }
         );
-
-        // llamada a nuestra api para guardar la url en la base de datos
+        console.log("🚀 ~ handleUpload ~ response:", response);
 
         if (!response.ok) {
           throw new Error(`Error uploading file: ${singleFile.name}`);
         }
 
         const result = await response.json();
+
+        // llamada a nuestra api para guardar la url en la base de datos
+        const payloadArchivo = {
+          clienteSeguroId: clienteSeguroId,
+          url: result.url,
+          nombreArchivo: result.original_filename,
+        };
+        console.log("🚀 ~ handleUpload ~ payloadArchivo:", payloadArchivo);
+        const responseGuardarArchivo = await ClientAxios.post(
+          "/archivos-seguro",
+          payloadArchivo
+        );
+        console.log(
+          "🚀 ~ handleUpload ~ responseGuardarArchivo:",
+          responseGuardarArchivo
+        );
+
         console.log(`Upload successful: ${singleFile.name}`, result);
       }
 

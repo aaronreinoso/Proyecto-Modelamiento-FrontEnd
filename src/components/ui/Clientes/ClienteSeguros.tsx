@@ -1,19 +1,20 @@
+import GenericDialog from "@/components/ui/dialog";
+import GenericSelect from "@/components/ui/select";
+import ClientAxios from "@/config/axios";
+import { Colors } from "@/theme/Colors";
 import {
   Box,
   Button,
   Flex,
   Heading,
-  Table,
-  Text,
   Image,
   Input,
+  Table,
+  Text,
 } from "@chakra-ui/react";
-import ClientAxios from "@/config/axios";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Colors } from "@/theme/Colors";
-import GenericDialog from "@/components/ui/dialog";
-import GenericSelect from "@/components/ui/select";
+import Uploader from "../Uploader";
 
 interface SeguroCliente {
   id: string;
@@ -36,6 +37,8 @@ interface SeguroCliente {
 const ClienteSeguros = () => {
   const idCliente = localStorage.getItem("idCliente");
   const [clienteSeguro, setSeguros] = useState<SeguroCliente[]>([]);
+  const [clienteSeguroIdSeleccionado, setClienteSeguroIdSeleccionado] =
+    useState<any>(null);
   const navigate = useNavigate();
   const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
   const [isContratoDialogOpen, setIsContratoDialogOpen] = useState(false);
@@ -45,12 +48,9 @@ const ClienteSeguros = () => {
 
   useEffect(() => {
     const fetchSeguros = async () => {
-      console.log("🚀 ~ fetchSeguros ~ idCliente:", idCliente);
       try {
         const response = await ClientAxios.get(`/cliente-seguros/${idCliente}`);
         setSeguros(response.data);
-
-        console.log("🚀 ~ fetchSeguros ~ response:", response);
       } catch (error) {
         console.error("Error al cargar seguros", error);
       }
@@ -58,6 +58,12 @@ const ClienteSeguros = () => {
 
     fetchSeguros();
   }, []);
+
+  const handleUploadFiles = (clienteSeguroId: string) => {
+    console.log("Cargando archivos para el seguro:", clienteSeguroId);
+    setIsUploadDialogOpen(true);
+    setClienteSeguroIdSeleccionado(clienteSeguroId);
+  };
 
   const handleEnviarContrato = () => {
     console.log("Contrato firmado y enviado.");
@@ -198,7 +204,7 @@ const ClienteSeguros = () => {
                       bg={Colors.primaryColor}
                       color="white"
                       _hover={{ bg: Colors.hoverColor }}
-                      onClick={() => setIsUploadDialogOpen(true)}
+                      onClick={() => handleUploadFiles(item.id)}
                     >
                       Cargar Archivos
                     </Button>
@@ -231,13 +237,7 @@ const ClienteSeguros = () => {
           p={6}
           textAlign="center"
         >
-          <Button
-            variant="outline"
-            onClick={() => document.getElementById("fileUploadArea")?.click()}
-          >
-            Seleccionar archivo
-          </Button>
-          <input id="fileUploadArea" type="file" style={{ display: "none" }} />
+          <Uploader clienteSeguroId={clienteSeguroIdSeleccionado} />
         </Box>
       </GenericDialog>
 
