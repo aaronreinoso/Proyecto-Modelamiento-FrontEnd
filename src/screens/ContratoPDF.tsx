@@ -14,7 +14,7 @@ interface SeguroCliente {
     id: string;
     nombre: string;
     tipoPago: string;
-    valorPagar: number;
+    valoraPagar: number;
   };
 }
 
@@ -35,7 +35,7 @@ const ContratoPDF = ({ seguro }: { seguro: SeguroCliente }) => (
           <Text>
             Seguro contratado: {seguro.seguro.nombre}
             {"\n"}Tipo de pago: {seguro.seguro.tipoPago}
-            {"\n"}Valor mensual a pagar: ${seguro.seguro.valorPagar}
+            {"\n"}Valor mensual a pagar: ${seguro.seguro.valoraPagar}
             {"\n"}Inicio de vigencia: {seguro.fechaInicioContrato}
             {"\n"}Fin de vigencia: {seguro.fechaFinContrato}
             {"\n"}Duración estimada: {seguro.duracion} meses

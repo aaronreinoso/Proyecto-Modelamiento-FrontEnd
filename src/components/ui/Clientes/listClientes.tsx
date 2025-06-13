@@ -232,8 +232,8 @@ const ListClientes = () => {
                 >
                   {item.segurosCliente.length > 0
                     ? item.segurosCliente
-                        .map((sc) => sc.seguro?.nombre)
-                        .join(", ")
+                      .map((sc) => sc.seguro?.nombre)
+                      .join(", ")
                     : "No asignado"}
                 </Table.Cell>
                 <Table.Cell
@@ -367,6 +367,9 @@ const ListClientes = () => {
                           _hover={{ bg: Colors.hoverColor }}
                           onClick={() => {
                             const link = document.createElement("a");
+                            link.href = archivo.url; // Asigna la URL del archivo
+                            link.download = archivo.nombreArchivo; // Opcional: sugiere nombre de descarga
+                            link.target = "_blank"; // Opcional: abre en nueva pestaña si es necesario
                             document.body.appendChild(link);
                             link.click();
                             document.body.removeChild(link);

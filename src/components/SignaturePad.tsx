@@ -1,6 +1,7 @@
 import React, { useRef } from "react";
 import SignatureCanvas from "react-signature-canvas";
-import { Box, Button } from "@chakra-ui/react";
+import { Box, Button, Flex } from "@chakra-ui/react";
+import { Colors } from "@/theme/Colors";
 
 interface Props {
   onClear?: () => void;
@@ -26,11 +27,12 @@ const SignaturePad = ({ onClear, onSave }: Props) => {
   return (
     <Box>
       <Box
-        border="1px solid #ccc"
-        borderRadius="md"
+        border="2px dashed #fbb6ce"
+        borderRadius="lg"
+        p={2}
         bg="white"
         overflow="hidden"
-        my={4}
+        mb={4}
       >
         <SignatureCanvas
           ref={sigCanvas}
@@ -38,12 +40,26 @@ const SignaturePad = ({ onClear, onSave }: Props) => {
           canvasProps={{ width: 500, height: 200, className: "sigCanvas" }}
         />
       </Box>
-      <Button size="sm" onClick={handleClear} mr={2}>
-        Limpiar
-      </Button>
-      <Button size="sm" colorScheme="blue" onClick={handleSave}>
-        Guardar Firma
-      </Button>
+      <Flex gap={4}>
+        <Button
+          size="sm"
+          bg="black"
+          color="white"
+          _hover={{ bg: "gray.700" }}
+          onClick={handleClear}
+        >
+          Limpiar
+        </Button>
+        <Button
+          size="sm"
+          bg={Colors.primaryColor}
+          color="white"
+          _hover={{ bg: Colors.hoverColor }}
+          onClick={handleSave}
+        >
+          Guardar Firma
+        </Button>
+      </Flex>
     </Box>
   );
 };

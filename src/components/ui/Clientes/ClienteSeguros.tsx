@@ -8,6 +8,7 @@ import {
   Flex,
   Heading,
   Input,
+  Stack,
   Table,
   Text,
 } from "@chakra-ui/react";
@@ -33,7 +34,7 @@ interface SeguroCliente {
     id: string;
     nombre: string;
     tipoPago: string;
-    valorPagar: number;
+    valoraPagar: number;
   };
   firma: boolean | string | null; // Puede ser boolean, string (base64), o null
 }
@@ -53,6 +54,7 @@ const ClienteSeguros = () => {
   const [isPagoDialogOpen, setIsPagoDialogOpen] = useState(false);
   const [seguroSeleccionado, setSeguroSeleccionado] = useState("");
   const [numeroTarjeta, setNumeroTarjeta] = useState("");
+  const [isUploading, setIsUploading] = useState(false);
 
   // Función para determinar el estado de los botones
   const getButtonStates = (item: SeguroCliente) => {
@@ -317,14 +319,45 @@ const ClienteSeguros = () => {
         onClose={() => setIsUploadDialogOpen(false)}
         title="Cargar Archivo"
         footer={
-          <Button
-            onClick={() => setIsUploadDialogOpen(false)}
-            bg={Colors.primaryColor}
-            color="white"
-            _hover={{ bg: Colors.hoverColor }}
-          >
-            Cerrar
-          </Button>
+          <Flex gap={3} justifyContent="flex-end">
+            <Button
+              onClick={() => setIsUploadDialogOpen(false)}
+              bg="gray.600"
+              color="white"
+              _hover={{ bg: "gray.500" }}
+            >
+              Cancelar
+            </Button>
+            {/* <Button
+              bg={Colors.primaryColor}
+              color="white"
+              _hover={{ bg: Colors.hoverColor }}
+              loading={isUploading}
+              loadingText="Enviando"
+              
+              onClick={async () => {
+                setIsUploading(true);
+                try {
+                  // Aquí deberías esperar que Uploader suba los archivos,
+                  // si tienes alguna función externa, la llamas aquí.
+                  // Por ejemplo: await uploaderRef.current.upload();
+
+                  // Espera unos segundos si no tienes feedback directo:
+                  await new Promise((resolve) => setTimeout(resolve, 2000));
+
+                  // Cierra modal si todo va bien
+                  setIsUploadDialogOpen(false);
+                } catch (error) {
+                  console.error("Error al subir archivos:", error);
+                } finally {
+                  setIsUploading(false);
+                }
+              }}
+              disabled={isUploading}
+            >
+              Enviar
+            </Button> */}
+          </Flex>
         }
       >
         <Box
@@ -410,23 +443,45 @@ const ClienteSeguros = () => {
                 onClose={() => setIsContratoDialogOpen(false)}
                 title="Contrato de Seguro"
               >
-                <iframe
-                  src={url}
-                  width="100%"
-                  height="400vh"
-                  style={{ border: "none" }}
-                />
-                <SignaturePad
-                  onSave={(dataUrl) => handleFirmarContrato(dataUrl)}
-                />
-                {firmaDataUrl && (
-                  <Text mt={2} fontSize="sm" color="green.500">
-                    Firma guardada correctamente.
-                  </Text>
-                )}
+                <Box maxH="75vh" overflowY="auto" px={2}>Add commentMore actions
+                  <Stack gap={6}>
+                    <Box
+                      border="1px solid #fbb6ce"
+                      borderRadius="md"
+                      overflow="hidden"
+                      height="60vh"
+                    >
+                      <iframe
+                        src={url}
+                        width="100%"
+                        height="100%"
+                        style={{ border: "none" }}
+                        title="Contrato PDF"
+                      />
+                    </Box>
+
+                    <Box>
+                      <Text fontWeight="semibold" mb={2} color="black">
+                        Firma electrónica
+                      </Text>
+                      <SignaturePad
+                        onSave={(dataUrl) => handleFirmarContrato(dataUrl)}
+                      />
+                      {firmaDataUrl && (
+                        <Text mt={2} fontSize="sm" color="green.500">
+                          Firma guardada correctamente.
+                        </Text>
+                      )}
+                    </Box>
+                  </Stack>
+                </Box>
               </GenericDialog>
             ) : (
-              <Text>Cargando contrato...</Text>
+              <Flex justifyContent="center" alignItems="center" minH="300px">Add commentMore actions
+                <Text fontSize="lg" fontWeight="medium" color="gray.600">
+                  Cargando contrato...
+                </Text>
+              </Flex>
             )
           }
         </BlobProvider>

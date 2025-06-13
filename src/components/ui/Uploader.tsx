@@ -1,4 +1,6 @@
 import ClientAxios from "@/config/axios";
+import { Colors } from "@/theme/Colors";
+import { Button } from "@chakra-ui/react";
 import React, { useState } from "react";
 
 interface UploaderProps {
@@ -12,6 +14,8 @@ const Uploader = ({ clienteSeguroId }: UploaderProps) => {
     success: false,
   });
   const [selected, setSelectedStatus] = useState(false);
+    const [isUploading, setIsUploading] = useState(false);
+
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFiles = e.target.files ? Array.from(e.target.files) : [];
@@ -111,24 +115,63 @@ const Uploader = ({ clienteSeguroId }: UploaderProps) => {
 
                 {uploadStatus.isUploading && <div className="loader" />}
                 <div className="file-text">
-                  <span className="file-name">{file.name}</span>
-                </div>
+  <span className="file-name">{file.name}</span>
+  
+  <Button
+    bg={Colors.primaryColor}
+    color="white"
+    _hover={{ bg: Colors.hoverColor }}
+    onClick={() => handleRemove(index)}
+    size="xs"  // Hace el botón más pequeño
+    ml={3}     // Margen izquierdo para separarlo
+    //margen inferior
+    mb={3}     // Margen 
+    minW="24px"  // Ancho mínimo
+    h="24px"     // Altura fija
+    p={0}        // Sin padding interno
+    borderRadius="md"  // Bordes redondeados
+  >
+    ×
+  </Button>
+</div>
+                
               </div>
-              <div className="remove-btn" onClick={() => handleRemove(index)}>
-                ×
-              </div>
+             
             </div>
           ))}
-          <button className="upload-btn" onClick={handleUpload}>
-            Upload
-          </button>
+          <Button
+            bg={Colors.primaryColor}
+            color="white"
+            _hover={{ bg: Colors.hoverColor }}
+            loadingText="Enviando"
+            onClick={async () =>{
+                setIsUploading(true);
+                try {
+                  // Aquí deberías esperar que Uploader suba los archivos,
+                  // si tienes alguna función externa, la llamas aquí.
+                  // Por ejemplo: await uploaderRef.current.upload();
+                  handleUpload();
+                  // Espera unos segundos si no tienes feedback directo:
+                  await new Promise((resolve) => setTimeout(resolve, 1000));
+
+                } catch (error) {
+                  console.error("Error al subir archivos:", error);
+                } finally {
+                  setIsUploading(false);
+                }
+              }}
+              disabled={isUploading}
+          >
+            Enviar
+          </Button>
+
         </div>
       )}
 
       {uploadStatus.success && (
         <div className="success-wrapper">
           <div className="success-checkmark" />
-          <p style={{ color: "black" }}>File uploaded successfully</p>
+          <p style={{ color: "white" }}>Archivo/s subidos correctamente</p>
         </div>
       )}
     </div>
