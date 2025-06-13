@@ -21,7 +21,7 @@ const Nav = () => {
         direction={{ base: "column", md: "row" }}
         justifyContent="space-between"
         alignItems="center"
-        mb={6}
+        my={10}
         gap={4}
       >
         <Flex alignItems="center" gap={2} wrap="wrap">
