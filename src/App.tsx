@@ -157,12 +157,12 @@ function App() {
             </ProtectedRoute>
           }
         />
-         <Route
+        <Route
           path="/gestionCS"
           element={
             <ProtectedRoute allowedRoles={["Cliente"]}>
               {/* Solo cliente */}
-              <NavClientes/>
+              <NavClientes />
               <GestionCS />
             </ProtectedRoute>
           }
@@ -172,17 +172,17 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={["Cliente"]}>
               {/* Solo cliente */}
-              <NavClientes/>
+              <NavClientes />
               <GestionHistorialPago />
             </ProtectedRoute>
           }
         />
-         <Route
+        <Route
           path="/PagarSeguro"
           element={
             <ProtectedRoute allowedRoles={["Cliente"]}>
               {/* Solo cliente */}
-              <NavClientes/>
+              <NavClientes />
               <PagarSeguro />
             </ProtectedRoute>
           }

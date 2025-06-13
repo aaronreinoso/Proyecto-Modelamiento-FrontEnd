@@ -1,9 +1,10 @@
 import { Colors } from "@/theme/Colors";
-import { AlertRoot, Box, Button, Flex, Heading, Table } from "@chakra-ui/react";
+import { AlertRoot, Box, Button, Flex, Heading, Stack, Table, Text } from "@chakra-ui/react";
 import { useEffect, useState } from "react";
 
 import ClientAxios from "@/config/axios";
 import { useNavigate } from "react-router-dom";
+import GenericDialog from "../dialog";
 
 interface Cliente {
   id: string;
@@ -37,6 +38,21 @@ const ListClientes = () => {
     } catch (error) {
       console.error("Error al eliminar cliente:", error);
       setError("Error al eliminar el cliente");
+    }
+  };
+
+  const [archivosCliente, setArchivosCliente] = useState<string[]>([]);
+  const [openModalArchivos, setOpenModalArchivos] = useState(false);
+
+  const handleRevisarArchivos = async (clienteId: string) => {
+    try {
+      const { data } = await ClientAxios.get(`/${clienteId}/archivos`);
+      setArchivosCliente(data);
+      setOpenModalArchivos(true);
+    } catch (error) {
+      console.error("Error al obtener archivos del cliente:", error);
+      setArchivosCliente([]);
+      setOpenModalArchivos(true);
     }
   };
 
@@ -217,6 +233,74 @@ const ListClientes = () => {
                     >
                       Asignar Seguro
                     </Button>
+                    <Button
+                      size="sm"
+                      bg={Colors.primaryColor}
+                      color="white"
+                      _hover={{ bg: Colors.hoverColor }}
+                      borderRadius="md"
+                      onClick={() => handleRevisarArchivos(item.id)}
+                    >
+                      Archivos
+                    </Button>
+                    <GenericDialog
+                      isOpen={openModalArchivos}
+                      onClose={() => {
+                        setOpenModalArchivos(false);
+                        setArchivosCliente([]);
+                      }}
+                      title="Archivos del Cliente"
+                      footer={
+                        <Flex gap={3} justifyContent="flex-end">
+                          <Button
+                            variant="outline"
+                            onClick={() => {
+                              setOpenModalArchivos(false);
+                              setArchivosCliente([]);
+                            }}
+                          >
+                            Cancelar
+                          </Button>
+                          <Button
+                            bg={Colors.primaryColor}
+                            color="white"
+                            _hover={{ bg: Colors.hoverColor }}
+                            onClick={() => {
+                              // Aquí puedes enviar los archivos si es necesario
+                              console.log(
+                                "Archivos enviados:",
+                                archivosCliente
+                              );
+                              setOpenModalArchivos(false);
+                              setArchivosCliente([]);
+                            }}
+                          >
+                            Aceptar
+                          </Button>
+                        </Flex>
+                      }
+                      size="md"
+                    >
+                      {archivosCliente.length > 0 ? (
+                        <Stack gap={2}>
+                          {archivosCliente.map((archivo, index) => (
+                            <Box
+                              key={index}
+                              p={2}
+                              border="1px solid #fbb6ce"
+                              borderRadius="md"
+                              bg="pink.50"
+                            >
+                              {archivo}
+                            </Box>
+                          ))}
+                        </Stack>
+                      ) : (
+                        <Text>
+                          No hay archivos disponibles para este cliente.
+                        </Text>
+                      )}
+                    </GenericDialog>
                   </Flex>
                 </Table.Cell>
               </Table.Row>
