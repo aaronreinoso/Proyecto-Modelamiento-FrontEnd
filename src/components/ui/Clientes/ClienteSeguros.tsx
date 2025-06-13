@@ -8,6 +8,7 @@ import {
   Flex,
   Heading,
   Input,
+  Stack,
   Table,
   Text,
 } from "@chakra-ui/react";
@@ -53,26 +54,28 @@ const ClienteSeguros = () => {
   const [isPagoDialogOpen, setIsPagoDialogOpen] = useState(false);
   const [seguroSeleccionado, setSeguroSeleccionado] = useState("");
   const [numeroTarjeta, setNumeroTarjeta] = useState("");
+  const [isUploading, setIsUploading] = useState(false);
 
   // Función para determinar el estado de los botones
   const getButtonStates = (item: SeguroCliente) => {
     // Si archivosAprobados no viene del backend, asumimos false para todos
     const archivosAprobados = item.archivosAprobados === true;
-    
+
     // Verificar si está firmado - cualquier valor que no sea null, undefined, false, o "null" (string)
-    const estaFirmado = item.firma && 
-                       item.firma !== null && 
-                       item.firma !== undefined && 
-                       item.firma !== "null" &&
-                       item.firma !== "";
-    
-    console.log(`Seguro ${item.id}:`, { 
-      archivosAprobados, 
-      estaFirmado, 
+    const estaFirmado =
+      item.firma &&
+      item.firma !== null &&
+      item.firma !== undefined &&
+      item.firma !== "null" &&
+      item.firma !== "";
+
+    console.log(`Seguro ${item.id}:`, {
+      archivosAprobados,
+      estaFirmado,
       valorFirma: item.firma,
-      tipoFirma: typeof item.firma 
+      tipoFirma: typeof item.firma,
     }); // Para debug
-    
+
     // Si no hay archivosAprobados en la respuesta, habilitamos "Cargar Archivos"
     if (item.archivosAprobados === undefined) {
       return {
@@ -80,7 +83,7 @@ const ClienteSeguros = () => {
         firmarContrato: false, // Deshabilitado hasta que se aprueben archivos
       };
     }
-    
+
     return {
       cargarArchivos: !archivosAprobados && !estaFirmado,
       firmarContrato: archivosAprobados && !estaFirmado,
@@ -98,24 +101,24 @@ const ClienteSeguros = () => {
     }
   };
 
-    // Efecto para cargar seguros inicialmente
-    useEffect(() => {
-      if (idCliente) {
-        fetchSeguros();
-      }
-    }, [idCliente]);
+  // Efecto para cargar seguros inicialmente
+  useEffect(() => {
+    if (idCliente) {
+      fetchSeguros();
+    }
+  }, [idCliente]);
 
-    // Efecto para polling automático (actualización cada 10 segundos)
-    useEffect(() => {
-      if (!idCliente) return;
+  // Efecto para polling automático (actualización cada 10 segundos)
+  useEffect(() => {
+    if (!idCliente) return;
 
-      const interval = setInterval(() => {
-        fetchSeguros();
-        console.log("🔄 Actualizando seguros automáticamente...");
-      }, 10000); // 10 segundos
+    const interval = setInterval(() => {
+      fetchSeguros();
+      console.log("🔄 Actualizando seguros automáticamente...");
+    }, 10000); // 10 segundos
 
-      return () => clearInterval(interval);
-    }, [idCliente]);
+    return () => clearInterval(interval);
+  }, [idCliente]);
 
   const handleUploadFiles = (clienteSeguroId: string) => {
     console.log("Cargando archivos para el seguro:", clienteSeguroId);
@@ -143,14 +146,15 @@ const ClienteSeguros = () => {
         }
       );
       console.log("🚀 ~ handleFirmarContrato ~ response:", response);
-      
+
       // Actualizar el estado local para reflejar que está firmado
-      setSeguros(prev => prev.map(item => 
-        item.id === seguroAfirmar?.id
-          ? { ...item, firma: dataUrl } // Guardar el dataUrl en lugar de true
-          : item
-      ));
-      
+      setSeguros((prev) =>
+        prev.map((item) =>
+          item.id === seguroAfirmar?.id
+            ? { ...item, firma: dataUrl } // Guardar el dataUrl en lugar de true
+            : item
+        )
+      );
     } catch (error) {
       console.error("Error al firmar el contrato:", error);
     }
@@ -225,7 +229,7 @@ const ClienteSeguros = () => {
           <Table.Body>
             {clienteSeguro.map((item) => {
               const buttonStates = getButtonStates(item);
-              
+
               return (
                 <Table.Row key={item.id} bg="white" _hover={{ bg: "pink.50" }}>
                   <Table.Cell
@@ -277,29 +281,49 @@ const ClienteSeguros = () => {
                   >
                     <Flex justifyContent="center" gap={2}>
                       <Button
-                        bg={buttonStates.firmarContrato ? Colors.primaryColor : "gray.300"}
+                        bg={
+                          buttonStates.firmarContrato
+                            ? Colors.primaryColor
+                            : "gray.300"
+                        }
                         color="white"
-                        _hover={{ 
-                          bg: buttonStates.firmarContrato ? Colors.hoverColor : "gray.300" 
+                        _hover={{
+                          bg: buttonStates.firmarContrato
+                            ? Colors.hoverColor
+                            : "gray.300",
                         }}
                         onClick={() => {
                           setSeguroAfirmar(item);
                           setIsContratoDialogOpen(true);
                         }}
                         disabled={!buttonStates.firmarContrato}
-                        cursor={buttonStates.firmarContrato ? "pointer" : "not-allowed"}
+                        cursor={
+                          buttonStates.firmarContrato
+                            ? "pointer"
+                            : "not-allowed"
+                        }
                       >
                         Firmar Contrato
                       </Button>
                       <Button
-                        bg={buttonStates.cargarArchivos ? Colors.primaryColor : "gray.300"}
+                        bg={
+                          buttonStates.cargarArchivos
+                            ? Colors.primaryColor
+                            : "gray.300"
+                        }
                         color="white"
-                        _hover={{ 
-                          bg: buttonStates.cargarArchivos ? Colors.hoverColor : "gray.300" 
+                        _hover={{
+                          bg: buttonStates.cargarArchivos
+                            ? Colors.hoverColor
+                            : "gray.300",
                         }}
                         onClick={() => handleUploadFiles(item.id)}
                         disabled={!buttonStates.cargarArchivos}
-                        cursor={buttonStates.cargarArchivos ? "pointer" : "not-allowed"}
+                        cursor={
+                          buttonStates.cargarArchivos
+                            ? "pointer"
+                            : "not-allowed"
+                        }
                       >
                         Cargar Archivos
                       </Button>
@@ -317,14 +341,44 @@ const ClienteSeguros = () => {
         onClose={() => setIsUploadDialogOpen(false)}
         title="Cargar Archivo"
         footer={
-          <Button
-            onClick={() => setIsUploadDialogOpen(false)}
-            bg={Colors.primaryColor}
-            color="white"
-            _hover={{ bg: Colors.hoverColor }}
-          >
-            Cerrar
-          </Button>
+          <Flex gap={3} justifyContent="flex-end">
+            <Button
+              onClick={() => setIsUploadDialogOpen(false)}
+              bg="gray.600"
+              color="white"
+              _hover={{ bg: "gray.500" }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              bg={Colors.primaryColor}
+              color="white"
+              _hover={{ bg: Colors.hoverColor }}
+              loading={isUploading}
+              loadingText="Enviando"
+              onClick={async () => {
+                setIsUploading(true);
+                try {
+                  // Aquí deberías esperar que Uploader suba los archivos,
+                  // si tienes alguna función externa, la llamas aquí.
+                  // Por ejemplo: await uploaderRef.current.upload();
+
+                  // Espera unos segundos si no tienes feedback directo:
+                  await new Promise((resolve) => setTimeout(resolve, 2000));
+
+                  // Cierra modal si todo va bien
+                  setIsUploadDialogOpen(false);
+                } catch (error) {
+                  console.error("Error al subir archivos:", error);
+                } finally {
+                  setIsUploading(false);
+                }
+              }}
+              disabled={isUploading}
+            >
+              Enviar
+            </Button>
+          </Flex>
         }
       >
         <Box
@@ -410,23 +464,45 @@ const ClienteSeguros = () => {
                 onClose={() => setIsContratoDialogOpen(false)}
                 title="Contrato de Seguro"
               >
-                <iframe
-                  src={url}
-                  width="100%"
-                  height="400vh"
-                  style={{ border: "none" }}
-                />
-                <SignaturePad
-                  onSave={(dataUrl) => handleFirmarContrato(dataUrl)}
-                />
-                {firmaDataUrl && (
-                  <Text mt={2} fontSize="sm" color="green.500">
-                    Firma guardada correctamente.
-                  </Text>
-                )}
+                <Box maxH="75vh" overflowY="auto" px={2}>
+                  <Stack gap={6}>
+                    <Box
+                      border="1px solid #fbb6ce"
+                      borderRadius="md"
+                      overflow="hidden"
+                      height="60vh"
+                    >
+                      <iframe
+                        src={url}
+                        width="100%"
+                        height="100%"
+                        style={{ border: "none" }}
+                        title="Contrato PDF"
+                      />
+                    </Box>
+
+                    <Box>
+                      <Text fontWeight="semibold" mb={2} color="black">
+                        Firma electrónica
+                      </Text>
+                      <SignaturePad
+                        onSave={(dataUrl) => handleFirmarContrato(dataUrl)}
+                      />
+                      {firmaDataUrl && (
+                        <Text mt={2} fontSize="sm" color="green.500">
+                          Firma guardada correctamente.
+                        </Text>
+                      )}
+                    </Box>
+                  </Stack>
+                </Box>
               </GenericDialog>
             ) : (
-              <Text>Cargando contrato...</Text>
+<Flex justifyContent="center" alignItems="center" minH="300px">
+  <Text fontSize="lg" fontWeight="medium" color="gray.600">
+    Cargando contrato...
+  </Text>
+</Flex>
             )
           }
         </BlobProvider>
