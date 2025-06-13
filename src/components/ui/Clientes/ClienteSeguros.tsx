@@ -28,13 +28,14 @@ interface SeguroCliente {
   fechaProximoPago: string;
   fechaInicioContrato: string;
   fechaFinContrato: string;
+  archivosAprobados?: boolean; // Nueva propiedad opcional
   seguro: {
     id: string;
     nombre: string;
     tipoPago: string;
     valorPagar: number;
   };
-  firma: boolean;
+  firma: boolean | string | null; // Puede ser boolean, string (base64), o null
 }
 
 const ClienteSeguros = () => {
@@ -53,18 +54,68 @@ const ClienteSeguros = () => {
   const [seguroSeleccionado, setSeguroSeleccionado] = useState("");
   const [numeroTarjeta, setNumeroTarjeta] = useState("");
 
-  useEffect(() => {
-    const fetchSeguros = async () => {
-      try {
-        const response = await ClientAxios.get(`/cliente-seguros/${idCliente}`);
-        setSeguros(response.data);
-      } catch (error) {
-        console.error("Error al cargar seguros", error);
-      }
+  // Función para determinar el estado de los botones
+  const getButtonStates = (item: SeguroCliente) => {
+    // Si archivosAprobados no viene del backend, asumimos false para todos
+    const archivosAprobados = item.archivosAprobados === true;
+    
+    // Verificar si está firmado - cualquier valor que no sea null, undefined, false, o "null" (string)
+    const estaFirmado = item.firma && 
+                       item.firma !== null && 
+                       item.firma !== undefined && 
+                       item.firma !== "null" &&
+                       item.firma !== "";
+    
+    console.log(`Seguro ${item.id}:`, { 
+      archivosAprobados, 
+      estaFirmado, 
+      valorFirma: item.firma,
+      tipoFirma: typeof item.firma 
+    }); // Para debug
+    
+    // Si no hay archivosAprobados en la respuesta, habilitamos "Cargar Archivos"
+    if (item.archivosAprobados === undefined) {
+      return {
+        cargarArchivos: !estaFirmado, // Habilitado si no está firmado
+        firmarContrato: false, // Deshabilitado hasta que se aprueben archivos
+      };
+    }
+    
+    return {
+      cargarArchivos: !archivosAprobados && !estaFirmado,
+      firmarContrato: archivosAprobados && !estaFirmado,
     };
+  };
 
-    fetchSeguros();
-  }, []);
+  // Función para obtener seguros (reutilizable)
+  const fetchSeguros = async () => {
+    try {
+      const response = await ClientAxios.get(`/cliente-seguros/${idCliente}`);
+      console.log("Respuesta completa del backend:", response.data);
+      setSeguros(response.data);
+    } catch (error) {
+      console.error("Error al cargar seguros", error);
+    }
+  };
+
+    // Efecto para cargar seguros inicialmente
+    useEffect(() => {
+      if (idCliente) {
+        fetchSeguros();
+      }
+    }, [idCliente]);
+
+    // Efecto para polling automático (actualización cada 10 segundos)
+    useEffect(() => {
+      if (!idCliente) return;
+
+      const interval = setInterval(() => {
+        fetchSeguros();
+        console.log("🔄 Actualizando seguros automáticamente...");
+      }, 10000); // 10 segundos
+
+      return () => clearInterval(interval);
+    }, [idCliente]);
 
   const handleUploadFiles = (clienteSeguroId: string) => {
     console.log("Cargando archivos para el seguro:", clienteSeguroId);
@@ -92,6 +143,14 @@ const ClienteSeguros = () => {
         }
       );
       console.log("🚀 ~ handleFirmarContrato ~ response:", response);
+      
+      // Actualizar el estado local para reflejar que está firmado
+      setSeguros(prev => prev.map(item => 
+        item.id === seguroAfirmar?.id
+          ? { ...item, firma: dataUrl } // Guardar el dataUrl en lugar de true
+          : item
+      ));
+      
     } catch (error) {
       console.error("Error al firmar el contrato:", error);
     }
@@ -164,80 +223,91 @@ const ClienteSeguros = () => {
             </Table.Row>
           </Table.Header>
           <Table.Body>
-            {clienteSeguro.map((item) => (
-              <Table.Row key={item.id} bg="white" _hover={{ bg: "pink.50" }}>
-                <Table.Cell
-                  textAlign="center"
-                  border="1px solid #fbb6ce"
-                  color="black"
-                >
-                  {item.seguro.nombre}
-                </Table.Cell>
-                <Table.Cell
-                  textAlign="center"
-                  border="1px solid #fbb6ce"
-                  color="black"
-                >
-                  {item.seguro.tipoPago}
-                </Table.Cell>
-                <Table.Cell
-                  textAlign="center"
-                  border="1px solid #fbb6ce"
-                  color="black"
-                >
-                  {item.pago ? "Pagado" : "Por Pagar"}
-                </Table.Cell>
-                <Table.Cell
-                  textAlign="center"
-                  border="1px solid #fbb6ce"
-                  color="black"
-                >
-                  {item.fechaFinContrato && item.fechaInicioContrato
-                    ? (new Date(item.fechaFinContrato).getFullYear() -
-                        new Date(item.fechaInicioContrato).getFullYear()) *
-                        12 +
-                      (new Date(item.fechaFinContrato).getMonth() -
-                        new Date(item.fechaInicioContrato).getMonth()) +
-                      1
-                    : "N/A"}
-                </Table.Cell>
-                <Table.Cell
-                  textAlign="center"
-                  border="1px solid #fbb6ce"
-                  color="black"
-                >
-                  {item.fechaProximoPago}
-                </Table.Cell>
-                <Table.Cell
-                  textAlign="center"
-                  border="1px solid #fbb6ce"
-                  color="black"
-                >
-                  <Flex justifyContent="center" gap={2}>
-                    <Button
-                      bg={Colors.primaryColor}
-                      color="white"
-                      _hover={{ bg: Colors.hoverColor }}
-                      onClick={() => {
-                        setSeguroAfirmar(item);
-                        setIsContratoDialogOpen(true);
-                      }}
-                      disabled={item.firma}
-                    >
-                      Firmar Contrato
-                    </Button>
-                    <Button
-                      bg={Colors.primaryColor}
-                      color="white"
-                      _hover={{ bg: Colors.hoverColor }}
-                      onClick={() => handleUploadFiles(item.id)}
-                    >
-                      Cargar Archivos
-                    </Button>
-                  </Flex>
-                </Table.Cell>
-              </Table.Row>
-            ))}
+            {clienteSeguro.map((item) => {
+              const buttonStates = getButtonStates(item);
+              
+              return (
+                <Table.Row key={item.id} bg="white" _hover={{ bg: "pink.50" }}>
+                  <Table.Cell
+                    textAlign="center"
+                    border="1px solid #fbb6ce"
+                    color="black"
+                  >
+                    {item.seguro.nombre}
+                  </Table.Cell>
+                  <Table.Cell
+                    textAlign="center"
+                    border="1px solid #fbb6ce"
+                    color="black"
+                  >
+                    {item.seguro.tipoPago}
+                  </Table.Cell>
+                  <Table.Cell
+                    textAlign="center"
+                    border="1px solid #fbb6ce"
+                    color="black"
+                  >
+                    {item.pago ? "Pagado" : "Por Pagar"}
+                  </Table.Cell>
+                  <Table.Cell
+                    textAlign="center"
+                    border="1px solid #fbb6ce"
+                    color="black"
+                  >
+                    {item.fechaFinContrato && item.fechaInicioContrato
+                      ? (new Date(item.fechaFinContrato).getFullYear() -
+                          new Date(item.fechaInicioContrato).getFullYear()) *
+                          12 +
+                        (new Date(item.fechaFinContrato).getMonth() -
+                          new Date(item.fechaInicioContrato).getMonth()) +
+                        1
+                      : "N/A"}
+                  </Table.Cell>
+                  <Table.Cell
+                    textAlign="center"
+                    border="1px solid #fbb6ce"
+                    color="black"
+                  >
+                    {item.fechaProximoPago}
+                  </Table.Cell>
+                  <Table.Cell
+                    textAlign="center"
+                    border="1px solid #fbb6ce"
+                    color="black"
+                  >
+                    <Flex justifyContent="center" gap={2}>
+                      <Button
+                        bg={buttonStates.firmarContrato ? Colors.primaryColor : "gray.300"}
+                        color="white"
+                        _hover={{ 
+                          bg: buttonStates.firmarContrato ? Colors.hoverColor : "gray.300" 
+                        }}
+                        onClick={() => {
+                          setSeguroAfirmar(item);
+                          setIsContratoDialogOpen(true);
+                        }}
+                        disabled={!buttonStates.firmarContrato}
+                        cursor={buttonStates.firmarContrato ? "pointer" : "not-allowed"}
+                      >
+                        Firmar Contrato
+                      </Button>
+                      <Button
+                        bg={buttonStates.cargarArchivos ? Colors.primaryColor : "gray.300"}
+                        color="white"
+                        _hover={{ 
+                          bg: buttonStates.cargarArchivos ? Colors.hoverColor : "gray.300" 
+                        }}
+                        onClick={() => handleUploadFiles(item.id)}
+                        disabled={!buttonStates.cargarArchivos}
+                        cursor={buttonStates.cargarArchivos ? "pointer" : "not-allowed"}
+                      >
+                        Cargar Archivos
+                      </Button>
+                    </Flex>
+                  </Table.Cell>
+                </Table.Row>
+              );
+            })}
           </Table.Body>
         </Table.Root>
       </Box>
