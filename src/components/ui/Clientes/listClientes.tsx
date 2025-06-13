@@ -66,7 +66,6 @@ const ListClientes = () => {
   >(null);
 
   const handleRevisarArchivos = async (clienteSeguro: any) => {
-    console.log("🚀 ~ handleRevisarArchivos ~ clienteSeguro:", clienteSeguro);
     try {
       const { data } = await ClientAxios.get(
         `/cliente-seguros/obtenerArchivos/${clienteSeguro.id}`
@@ -74,18 +73,17 @@ const ListClientes = () => {
       console.log("🚀 ~ handleRevisarArchivos ~ data:", data);
       setClienteSeguroSeleccionado(clienteSeguro.id);
       setArchivosCliente(data);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error al obtener archivos del cliente:", error);
+      setError(
+        error?.response?.data.message ?? "Error al obtener archivos del cliente"
+      );
       setArchivosCliente([]);
       setOpenModalArchivos(false);
     }
   };
 
   const handleAprobarArchivos = async (clienteSeguroId: string) => {
-    console.log(
-      "🚀 ~ handleAprobarArchivos ~ clienteSeguroId:",
-      clienteSeguroId
-    );
     try {
       const { data } = await ClientAxios.patch(
         `/cliente-seguros/aprobar-archivos/${clienteSeguroId}`,
