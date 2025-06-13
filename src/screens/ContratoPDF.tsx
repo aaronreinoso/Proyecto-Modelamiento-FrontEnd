@@ -1,6 +1,5 @@
-import { Document, Page, StyleSheet, Text, View, Image } from "@react-pdf/renderer";
+import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import logo from "@/assets/logo.png"; // Asegúrate que esté accesible vía bundler
-
 interface SeguroCliente {
   id: string;
   nombre: string;
@@ -20,16 +19,8 @@ interface SeguroCliente {
   firma: boolean | string | null;
 }
 
-const ContratoPDF = ({ seguro }: { seguro: SeguroCliente }) => {
-  const {
-    seguro: datosSeguro,
-    fechaInicioContrato,
-    fechaFinContrato,
-    duracion,
-  } = seguro;
-
-  return (
-    <Document>
+const ContratoPDF = ({ seguro }: { seguro: SeguroCliente }) => (
+<Document>
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
           <Image src={logo} style={styles.logo} />
@@ -43,12 +34,12 @@ const ContratoPDF = ({ seguro }: { seguro: SeguroCliente }) => {
             en esta página por su mascota institucional Hello Kitty.
           </Text>
           <Text>
-            Seguro contratado: {datosSeguro?.nombre || "N/A"}
-            {"\n"}Tipo de pago: {datosSeguro?.tipoPago || "N/A"}
-            {"\n"}Valor mensual a pagar: ${datosSeguro?.valorPagar?.toFixed(2) || "0.00"}
-            {"\n"}Inicio de vigencia: {fechaInicioContrato || "N/A"}
-            {"\n"}Fin de vigencia: {fechaFinContrato || "N/A"}
-            {"\n"}Duración estimada: {duracion || "0"} meses
+            Seguro contratado: {seguro.seguro.nombre}
+            {"\n"}Tipo de pago: {seguro.seguro.tipoPago}
+            {"\n"}Valor mensual a pagar: ${seguro.seguro.valorPagar}
+            {"\n"}Inicio de vigencia: {seguro.fechaInicioContrato}
+            {"\n"}Fin de vigencia: {seguro.fechaFinContrato}
+            {"\n"}Duración estimada: {seguro.duracion} meses
           </Text>
         </View>
 
@@ -73,8 +64,7 @@ const ContratoPDF = ({ seguro }: { seguro: SeguroCliente }) => {
         </View>
       </Page>
     </Document>
-  );
-};
+);
 
 export default ContratoPDF;
 
@@ -84,7 +74,12 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: "Helvetica",
     lineHeight: 1.6,
-    border: "4px solid #fbb6ce",
+   border: "4px solid #fbb6ce",
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: "bold",    
+    textDecoration: "underline",
   },
   header: {
     textAlign: "center",
@@ -102,10 +97,12 @@ const styles = StyleSheet.create({
     color: "#d63384",
     marginBottom: 4,
   },
-  title: {
-    fontSize: 18,
-    fontWeight: "bold",
-    textDecoration: "underline",
+  signatureLine: {
+    borderTop: "1px solid black",
+    width: "200px",
+    textAlign: "center",
+    alignSelf: "center",
+    paddingTop: 5,
   },
   section: {
     marginBottom: 15,

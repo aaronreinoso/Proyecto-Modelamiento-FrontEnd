@@ -211,7 +211,7 @@ const ListUsuarios = () => {
   }, []);
 
   return (
-    <Box bg={Colors.pageBgColor} minH="100vh" p={8} position="relative">
+    <Box bg={Colors.pageBgColor} minH="100vh" position="relative">
       <Box height="1px" bg={Colors.inputBorder} mb={6} />
       <Heading size="lg" mb={4} color={Colors.labelColor} textAlign="center">
         Lista de Usuarios

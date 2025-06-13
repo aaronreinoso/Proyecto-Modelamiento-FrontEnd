@@ -1,10 +1,20 @@
 import { Colors } from "@/theme/Colors";
-import { AlertRoot, Box, Button, Flex, Heading, Stack, Table, Text } from "@chakra-ui/react";
+import {
+  AlertRoot,
+  Box,
+  Button,
+  Flex,
+  Heading,
+  Stack,
+  Table,
+  Text,
+} from "@chakra-ui/react";
 import { useEffect, useState } from "react";
 
 import ClientAxios from "@/config/axios";
 import { useNavigate } from "react-router-dom";
 import GenericDialog from "../dialog";
+import GenericSelect from "../select";
 
 interface Cliente {
   id: string;
@@ -15,12 +25,19 @@ interface Cliente {
   };
   segurosCliente: {
     id: string;
+    archivosAprobados: boolean;
     seguro: {
       id: string;
       nombre: string;
       tipo: string;
     } | null;
   }[];
+}
+
+interface ArchivoCliente {
+  id: string;
+  nombreArchivo: string;
+  url: string; // Asumiendo que la URL del archivo es un string
 }
 
 const ListClientes = () => {
@@ -41,18 +58,45 @@ const ListClientes = () => {
     }
   };
 
-  const [archivosCliente, setArchivosCliente] = useState<string[]>([]);
+  const [archivosCliente, setArchivosCliente] = useState<ArchivoCliente[]>([]);
   const [openModalArchivos, setOpenModalArchivos] = useState(false);
+  const [clienteSeleccionado, setClienteSeleccionado] =
+    useState<Cliente | null>(null);
+  const [clienteSeguroSeleccionado, setClienteSeguroSeleccionado] = useState<
+    string | null
+  >(null);
 
-  const handleRevisarArchivos = async (clienteId: string) => {
+  const handleRevisarArchivos = async (clienteSeguro: any) => {
     try {
-      const { data } = await ClientAxios.get(`/${clienteId}/archivos`);
+      const { data } = await ClientAxios.get(
+        `/cliente-seguros/obtenerArchivos/${clienteSeguro.id}`
+      );
+      console.log("🚀 ~ handleRevisarArchivos ~ data:", data);
+      setClienteSeguroSeleccionado(clienteSeguro.id);
       setArchivosCliente(data);
-      setOpenModalArchivos(true);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error al obtener archivos del cliente:", error);
+      setError(
+        error?.response?.data.message ?? "Error al obtener archivos del cliente"
+      );
       setArchivosCliente([]);
-      setOpenModalArchivos(true);
+      setOpenModalArchivos(false);
+    }
+  };
+
+  const handleAprobarArchivos = async (clienteSeguroId: string) => {
+    try {
+      const { data } = await ClientAxios.patch(
+        `/cliente-seguros/aprobar-archivos/${clienteSeguroId}`,
+        {
+          estado: true,
+        }
+      );
+      console.log("Archivos aprobados:", data);
+      setOpenModalArchivos(false);
+    } catch (error) {
+      console.error("Error al aprobar archivos:", error);
+      setError("Error al aprobar los archivos del cliente");
     }
   };
 
@@ -68,7 +112,7 @@ const ListClientes = () => {
   }, []);
 
   return (
-    <Box bg={Colors.pageBgColor} minH="100vh" p={8} position="relative">
+    <Box bg={Colors.pageBgColor} minH="100vh">
       <Box height="1px" bg={Colors.inputBorder} mb={6} />
       <Heading size="lg" mb={4} color={Colors.labelColor} textAlign="center">
         Lista de Clientes
@@ -240,72 +284,104 @@ const ListClientes = () => {
                       color="white"
                       _hover={{ bg: Colors.hoverColor }}
                       borderRadius="md"
-                      onClick={() => handleRevisarArchivos(item.id)}
+                      onClick={() => {
+                        setClienteSeleccionado(item); // Guarda cliente actual
+                        setOpenModalArchivos(true); // Abre el modal
+                      }}
                     >
                       Archivos
                     </Button>
-                    <GenericDialog
-                      isOpen={openModalArchivos}
-                      onClose={() => {
-                        setOpenModalArchivos(false);
-                        setArchivosCliente([]);
-                      }}
-                      title="Archivos del Cliente"
-                      footer={
-                        <Flex gap={3} justifyContent="flex-end">
-                          <Button
-                            variant="outline"
-                            onClick={() => {
-                              setOpenModalArchivos(false);
-                              setArchivosCliente([]);
-                            }}
-                          >
-                            Cancelar
-                          </Button>
-                          <Button
-                            bg={Colors.primaryColor}
-                            color="white"
-                            _hover={{ bg: Colors.hoverColor }}
-                            onClick={() => {
-                              // Aquí puedes enviar los archivos si es necesario
-                              console.log(
-                                "Archivos enviados:",
-                                archivosCliente
-                              );
-                              setOpenModalArchivos(false);
-                              setArchivosCliente([]);
-                            }}
-                          >
-                            Aceptar
-                          </Button>
-                        </Flex>
-                      }
-                      size="md"
-                    >
-                      {archivosCliente.length > 0 ? (
-                        <Stack gap={2}>
-                          {archivosCliente.map((archivo, index) => (
-                            <Box
-                              key={index}
-                              p={2}
-                              border="1px solid #fbb6ce"
-                              borderRadius="md"
-                              bg="pink.50"
-                            >
-                              {archivo}
-                            </Box>
-                          ))}
-                        </Stack>
-                      ) : (
-                        <Text>
-                          No hay archivos disponibles para este cliente.
-                        </Text>
-                      )}
-                    </GenericDialog>
                   </Flex>
                 </Table.Cell>
               </Table.Row>
             ))}
+            {clienteSeleccionado && (
+              <GenericDialog
+                isOpen={openModalArchivos}
+                onClose={() => {
+                  setOpenModalArchivos(false);
+                  setClienteSeleccionado(null);
+                }}
+                title="Seguros del Cliente"
+                footer={
+                  <Flex gap={3} justifyContent="flex-end">
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setOpenModalArchivos(false);
+                        setArchivosCliente([]);
+                      }}
+                    >
+                      Cancelar
+                    </Button>
+                    <Button
+                      bg={Colors.primaryColor}
+                      color="white"
+                      _hover={{ bg: Colors.hoverColor }}
+                      onClick={() => {
+                        handleAprobarArchivos(
+                          clienteSeguroSeleccionado as string
+                        );
+                      }}
+                    >
+                      Aceptar
+                    </Button>
+                  </Flex>
+                }
+                size="md"
+              >
+                <GenericSelect
+                  label="Seguros del Cliente"
+                  items={clienteSeleccionado.segurosCliente.map((sc) => ({
+                    value: sc.id,
+                    label: sc.seguro?.nombre ?? "No asignado",
+                  }))}
+                  placeholder="Selecciona un seguro"
+                  onChange={(value) => {
+                    handleRevisarArchivos(
+                      clienteSeleccionado.segurosCliente.find(
+                        (sc) => sc.id === value
+                      )
+                    );
+                  }}
+                />
+                {archivosCliente.length > 0 ? (
+                  <Stack gap={2}>
+                    {archivosCliente.map((archivo, index) => (
+                      <Box
+                        key={index}
+                        p={2}
+                        border="1px solid #fbb6ce"
+                        borderRadius="md"
+                        bg="pink.50"
+                        color={Colors.labelColor}
+                        justifyContent={"space-between"}
+                        display="flex"
+                      >
+                        {archivo?.nombreArchivo}
+                        <Button
+                          size="xs"
+                          ml={2}
+                          bg={Colors.primaryColor}
+                          color="black"
+                          _hover={{ bg: Colors.hoverColor }}
+                          onClick={() => {
+                            const link = document.createElement("a");
+                            document.body.appendChild(link);
+                            link.click();
+                            document.body.removeChild(link);
+                          }}
+                        >
+                          Descargar
+                        </Button>
+                      </Box>
+                    ))}
+                  </Stack>
+                ) : (
+                  <Text>No hay archivos disponibles para este cliente.</Text>
+                )}
+              </GenericDialog>
+            )}
           </Table.Body>
         </Table.Root>
       </Box>

@@ -1,7 +1,6 @@
-html, body, #root {
-  margin: 0;
-  padding: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: #ffe4ec; /* o usa el mismo que Colors.pageBgColor */
+html,
+body,
+#root {
+  margin: 40px;
+  background-color: #ffe4ec;
 }

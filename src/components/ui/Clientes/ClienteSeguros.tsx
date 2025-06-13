@@ -63,8 +63,7 @@ const ClienteSeguros = () => {
     const archivosAprobados = item.archivosAprobados === true;
 
     // Verificar si está firmado - cualquier valor que no sea null, undefined, false, o "null" (string)
-    const estaFirmado =
-      item.firma &&
+    const estaFirmado = item.firma &&
       item.firma !== null &&
       item.firma !== undefined &&
       item.firma !== "null" &&
@@ -74,7 +73,7 @@ const ClienteSeguros = () => {
       archivosAprobados,
       estaFirmado,
       valorFirma: item.firma,
-      tipoFirma: typeof item.firma,
+      tipoFirma: typeof item.firma
     }); // Para debug
 
     // Si no hay archivosAprobados en la respuesta, habilitamos "Cargar Archivos"
@@ -84,6 +83,7 @@ const ClienteSeguros = () => {
         firmarContrato: false, // Deshabilitado hasta que se aprueben archivos
       };
     }
+
     return {
       cargarArchivos: !archivosAprobados && !estaFirmado,
       firmarContrato: archivosAprobados && !estaFirmado,
@@ -175,13 +175,12 @@ const ClienteSeguros = () => {
       console.log("🚀 ~ handleFirmarContrato ~ response:", response);
 
       // Actualizar el estado local para reflejar que está firmado
-      setSeguros((prev) =>
-        prev.map((item) =>
-          item.id === seguroAfirmar?.id
-            ? { ...item, firma: dataUrl } // Guardar el dataUrl en lugar de true
-            : item
-        )
-      );
+      setSeguros(prev => prev.map(item =>
+        item.id === seguroAfirmar?.id
+          ? { ...item, firma: dataUrl } // Guardar el dataUrl en lugar de true
+          : item
+      ));
+
     } catch (error) {
       console.error("Error al firmar el contrato:", error);
     }
@@ -287,11 +286,11 @@ const ClienteSeguros = () => {
                   >
                     {item.fechaFinContrato && item.fechaInicioContrato
                       ? (new Date(item.fechaFinContrato).getFullYear() -
-                          new Date(item.fechaInicioContrato).getFullYear()) *
-                          12 +
-                        (new Date(item.fechaFinContrato).getMonth() -
-                          new Date(item.fechaInicioContrato).getMonth()) +
-                        1
+                        new Date(item.fechaInicioContrato).getFullYear()) *
+                      12 +
+                      (new Date(item.fechaFinContrato).getMonth() -
+                        new Date(item.fechaInicioContrato).getMonth()) +
+                      1
                       : "N/A"}
                   </Table.Cell>
                   <Table.Cell
@@ -315,9 +314,7 @@ const ClienteSeguros = () => {
                         }
                         color="white"
                         _hover={{
-                          bg: buttonStates.firmarContrato
-                            ? Colors.hoverColor
-                            : "gray.300",
+                          bg: buttonStates.firmarContrato ? Colors.hoverColor : "gray.300"
                         }}
                         onClick={() => {
                           setSeguroAfirmar(item);
@@ -340,9 +337,7 @@ const ClienteSeguros = () => {
                         }
                         color="white"
                         _hover={{
-                          bg: buttonStates.cargarArchivos
-                            ? Colors.hoverColor
-                            : "gray.300",
+                          bg: buttonStates.cargarArchivos ? Colors.hoverColor : "gray.300"
                         }}
                         onClick={() => handleUploadFiles(item.id)}
                         disabled={!buttonStates.cargarArchivos}
