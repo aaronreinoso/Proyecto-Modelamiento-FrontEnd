@@ -1,14 +1,5 @@
 import { Colors } from "@/theme/Colors";
-import {
-  AlertRoot,
-  Box,
-  Button,
-  Flex,
-  Heading,
-  Stack,
-  Table,
-  Text,
-} from "@chakra-ui/react";
+import { AlertRoot, Box, Button, Flex, Heading, Stack, Table, Text } from "@chakra-ui/react";
 import { useEffect, useState } from "react";
 
 import ClientAxios from "@/config/axios";
@@ -49,6 +40,7 @@ const ListClientes = () => {
       setError("Error al eliminar el cliente");
     }
   };
+
   const [archivosCliente, setArchivosCliente] = useState<string[]>([]);
   const [openModalArchivos, setOpenModalArchivos] = useState(false);
 
@@ -250,7 +242,7 @@ const ListClientes = () => {
                       borderRadius="md"
                       onClick={() => handleRevisarArchivos(item.id)}
                     >
-                      Archivos        
+                      Archivos
                     </Button>
                     <GenericDialog
                       isOpen={openModalArchivos}
