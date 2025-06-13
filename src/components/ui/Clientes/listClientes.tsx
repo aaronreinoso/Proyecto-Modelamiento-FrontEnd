@@ -25,6 +25,7 @@ interface Cliente {
   };
   segurosCliente: {
     id: string;
+    archivosAprobados: boolean;
     seguro: {
       id: string;
       nombre: string;
