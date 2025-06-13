@@ -4,7 +4,7 @@ import { Box } from "@chakra-ui/react";
 
 const GestionUsuarios = () => {
   return (
-    <Box bg={Colors.pageBgColor} minH="100vh" p={8} position="relative">
+    <Box bg={Colors.pageBgColor} minH="100vh">
       <ListUsuarios />
     </Box>
   );
