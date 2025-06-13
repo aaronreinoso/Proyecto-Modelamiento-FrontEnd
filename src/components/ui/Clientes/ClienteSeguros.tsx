@@ -18,6 +18,7 @@ import { useNavigate } from "react-router-dom";
 import Uploader from "../Uploader";
 import ContratoPDF from "@/screens/ContratoPDF";
 import SignaturePad from "@/components/SignaturePad";
+import { useMemo } from "react";
 
 interface SeguroCliente {
   id: string;
@@ -83,12 +84,38 @@ const ClienteSeguros = () => {
         firmarContrato: false, // Deshabilitado hasta que se aprueben archivos
       };
     }
-
     return {
       cargarArchivos: !archivosAprobados && !estaFirmado,
       firmarContrato: archivosAprobados && !estaFirmado,
     };
   };
+
+  // Fake seguro para fallback del PDF
+  const fakeSeguro: SeguroCliente = {
+    id: "",
+    nombre: "",
+    tipo: "",
+    pago: "",
+    duracion: "",
+    primerPago: "",
+    fechaProximoPago: "",
+    fechaInicioContrato: "",
+    fechaFinContrato: "",
+    firma: null,
+    archivosAprobados: false,
+    seguro: {
+      id: "",
+      nombre: "",
+      tipoPago: "",
+      valorPagar: 0,
+    },
+  };
+
+  // Memoized contratoDocumento para el PDF
+  const contratoDocumento = useMemo(() => {
+    if (!seguroAfirmar) return null;
+    return <ContratoPDF seguro={seguroAfirmar} />;
+  }, [seguroAfirmar]);
 
   // Función para obtener seguros (reutilizable)
   const fetchSeguros = async () => {
@@ -454,16 +481,24 @@ const ClienteSeguros = () => {
         </Box>
       </GenericDialog>
       {seguroAfirmar && (
-        <BlobProvider document={<ContratoPDF seguro={seguroAfirmar} />}>
-          {({ url }) =>
-            url ? (
-              <GenericDialog
-                sizeRoot="cover"
-                size="lg"
-                isOpen={isContratoDialogOpen}
-                onClose={() => setIsContratoDialogOpen(false)}
-                title="Contrato de Seguro"
-              >
+        <BlobProvider
+          document={contratoDocumento || <ContratoPDF seguro={fakeSeguro} />}
+        >
+          {({ url, loading }) => (
+            <GenericDialog
+              sizeRoot="cover"
+              size="lg"
+              isOpen={isContratoDialogOpen}
+              onClose={() => setIsContratoDialogOpen(false)}
+              title="Contrato de Seguro"
+            >
+              {loading || !url || !seguroAfirmar ? (
+                <Flex justifyContent="center" alignItems="center" minH="300px">
+                  <Text fontSize="lg" fontWeight="medium" color="gray.600">
+                    Cargando contrato...
+                  </Text>
+                </Flex>
+              ) : (
                 <Box maxH="75vh" overflowY="auto" px={2}>
                   <Stack gap={6}>
                     <Box
@@ -496,15 +531,9 @@ const ClienteSeguros = () => {
                     </Box>
                   </Stack>
                 </Box>
-              </GenericDialog>
-            ) : (
-<Flex justifyContent="center" alignItems="center" minH="300px">
-  <Text fontSize="lg" fontWeight="medium" color="gray.600">
-    Cargando contrato...
-  </Text>
-</Flex>
-            )
-          }
+              )}
+            </GenericDialog>
+          )}
         </BlobProvider>
       )}
     </Box>
