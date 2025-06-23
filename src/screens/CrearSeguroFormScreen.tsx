@@ -23,6 +23,8 @@ interface SeguroFormData {
   tipoSeguro: string;
   coberturas: string[];
   beneficios: string[];
+  duracion: string;
+  valorCobertura: number;
 }
 
 interface TipoSeguro {
@@ -55,6 +57,8 @@ const CrearSeguroFormScreen = () => {
     tipoSeguro: "",
     coberturas: [],
     beneficios: [],
+    duracion: "",
+    valorCobertura: 0,
   });
 
   const [tiposSeguro] = useState<TipoSeguro[]>([]);
@@ -70,6 +74,22 @@ const CrearSeguroFormScreen = () => {
   const [isEdit, setIsEdit] = useState(false);
 
   const isMobile = useBreakpointValue({ base: true, md: false });
+
+  const getDynamicLabel = () => {
+    const tipo = tiposSeguroCompletos.find(t => t.id === formData.tipoSeguro);
+    if (!tipo) return "";
+    if (tipo.nombre.toLowerCase() === "vida") return "Suma Asegurada";
+    if (tipo.nombre.toLowerCase() === "salud") return "Porcentaje Cobertura";
+    return "Valor";
+  };
+
+  const getDynamicSymbol = () => {
+    const tipo = tiposSeguroCompletos.find(t => t.id === formData.tipoSeguro);
+    if (!tipo) return "";
+    if (tipo.nombre.toLowerCase() === "vida") return "$";
+    if (tipo.nombre.toLowerCase() === "salud") return "%";
+    return "";
+  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -115,6 +135,32 @@ const CrearSeguroFormScreen = () => {
     fetchData();
   }, []);
 
+  useEffect(() => {
+    if (formData.tipoSeguro && tiposSeguroCompletos.length > 0) {
+      const tipoSeleccionado = tiposSeguroCompletos.find(
+        (t) => t.id === formData.tipoSeguro
+      );
+      if (tipoSeleccionado) {
+        setCoberturas(tipoSeleccionado.coberturas);
+        setBeneficios(tipoSeleccionado.beneficios);
+
+        // Duración depende del nombre del tipo de seguro
+        let duracion = "";
+        if (tipoSeleccionado.nombre.toLowerCase() === "vida") {
+          duracion = "3 años";
+        } else if (tipoSeleccionado.nombre.toLowerCase() === "salud") {
+          duracion = "1 año";
+        }
+        setFormData((prev) => ({
+          ...prev,
+          coberturas: isEdit ? prev.coberturas : [],
+          beneficios: isEdit ? prev.beneficios : [],
+          duracion,
+        }));
+      }
+    }
+  }, [formData.tipoSeguro, tiposSeguroCompletos, isEdit]);
+
   // Actualizar coberturas/beneficios al cambiar tipo de seguro
   useEffect(() => {
     if (formData.tipoSeguro && tiposSeguroCompletos.length > 0) {
@@ -137,6 +183,35 @@ const CrearSeguroFormScreen = () => {
       }
     }
   }, [formData.tipoSeguro, tiposSeguroCompletos, isEdit]);
+
+  // Al cargar seguro en edición, también setea la duración
+  useEffect(() => {
+    if (seguroId) {
+      setIsEdit(true);
+      const fetchSeguro = async () => {
+        setLoading(true);
+        try {
+          const { data } = await ClientAxios.get(`/seguros/${seguroId}`);
+          setFormData({
+            nombre: data.nombre,
+            tipoPago: data.tipoPago,
+            valoraPagar: data.valoraPagar,
+            tipoSeguro: data.tipoSeguro.id,
+            coberturas: data.coberturas.map((c: any) => c.id),
+            beneficios: data.beneficios.map((b: any) => b.id),
+            duracion: data.duracion,
+            valorCobertura: data.valorCobertura,
+          });
+        } catch (err: any) {
+          setError("Error al cargar el seguro");
+        } finally {
+          setLoading(false);
+        }
+      };
+      fetchSeguro();
+    }
+    // eslint-disable-next-line
+  }, [seguroId]);
 
   // Cambiar handler para actualizar tipoSeguro
   const handleTipoSeguroChange = (value: string) => {
@@ -187,8 +262,20 @@ const CrearSeguroFormScreen = () => {
         setError("Debe seleccionar al menos una cobertura");
         return;
       }
+
       if (formData.beneficios.length === 0) {
         setError("Debe seleccionar al menos un beneficio");
+        return;
+      }
+      const tipo = tiposSeguroCompletos.find(t => t.id === formData.tipoSeguro);
+
+      if (tipo && tipo.nombre.toLowerCase() === "vida" && formData.valorCobertura <= 0) {
+        setError("La suma asegurada debe ser mayor a cero");
+        return;
+      }
+
+      if (tipo && tipo.nombre.toLowerCase() === "salud" && (formData.valorCobertura <= 0 || formData.valorCobertura > 100)) {
+        setError("El porcentaje de cobertura debe ser entre 1 y 100");
         return;
       }
       if (isEdit) {
@@ -208,6 +295,8 @@ const CrearSeguroFormScreen = () => {
               tipoSeguro: tiposSeguro[0]?.id || "",
               coberturas: [],
               beneficios: [],
+              duracion: "12",
+              valorCobertura: 0,
             });
           }
         }
@@ -237,6 +326,8 @@ const CrearSeguroFormScreen = () => {
             tipoSeguro: data.tipoSeguro.id, // O el campo correcto
             coberturas: data.coberturas.map((c: any) => c.id),
             beneficios: data.beneficios.map((b: any) => b.id),
+            duracion: data.duracion,
+            valorCobertura: data.valorCobertura,
           });
         } catch (err: any) {
           setError("Error al cargar el seguro");
@@ -292,7 +383,7 @@ const CrearSeguroFormScreen = () => {
                 />
               </Field.Root>
               <Field.Root>
-                <Field.Label>Valor a Pagar</Field.Label>
+                <Field.Label>Monto de la Cuota</Field.Label>
                 <Input
                   bg="pink.100"
                   borderColor="#fbb6ce"
@@ -330,6 +421,47 @@ const CrearSeguroFormScreen = () => {
                   />
                 )}
               </Field.Root>
+              <Field.Root>
+                <Field.Label>Duración</Field.Label>
+                <Input
+                  bg="pink.100"
+                  borderColor="#fbb6ce"
+                  name="duracion"
+                  value={formData.duracion}
+                  readOnly
+                  disabled
+                  placeholder="Duración"
+                />
+              </Field.Root>
+              <Field.Root>
+                <Field.Label>{getDynamicLabel()}</Field.Label>
+                <Flex align="center">
+                  {getDynamicSymbol() === "$" && (
+                    <Box mr={2} fontWeight="bold">$</Box>
+                  )}
+                  <Input
+                    type="number"
+                    name="sumaAseguradaOPorcentaje"
+                    value={formData.valorCobertura}
+                    onChange={e =>
+                      setFormData({
+                        ...formData,
+                        valorCobertura:
+                          e.target.value === ""
+                            ? 0
+                            : parseFloat(e.target.value),
+                      })
+                    }
+                    min="0"
+                    step="0.01"
+                    placeholder={getDynamicLabel()}
+                  />
+                  {getDynamicSymbol() === "%" && (
+                    <Box ml={2} fontWeight="bold">%</Box>
+                  )}
+                </Flex>
+              </Field.Root>
+
             </Stack>
           </Box>
 
