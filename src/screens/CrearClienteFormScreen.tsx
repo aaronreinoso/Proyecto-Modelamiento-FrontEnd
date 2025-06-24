@@ -65,7 +65,7 @@ const CrearClienteForm = () => {
     ];
 
     const camposVacios = camposObligatorios.filter(
-      (campo) => !(formData[campo as keyof typeof formData]?.trim())
+      (campo) => !formData[campo as keyof typeof formData]?.trim()
     );
 
     const validarCamposVaciosSinContrasenia = camposVacios.filter(
@@ -73,11 +73,11 @@ const CrearClienteForm = () => {
     );
 
     if (clienteId) {
-      if (validarCamposVaciosSinContrasenia.length > 0) {
+      if  (validarCamposVaciosSinContrasenia.length > 0) {
         alert("Por favor completa todos los campos obligatorios.");
         return;
       }
-    } else {
+    }  else {
       if (camposVacios.length > 0) {
         alert("Por favor completa todos los campos obligatorios.");
         return;
@@ -293,8 +293,7 @@ const CrearClienteForm = () => {
           </Box>
         </Flex>
 
-        <Flex mt={8} justify="center" gap={4}>
-
+        <Box mt={8} textAlign="center">
           <Button
 
             type="submit"
@@ -304,11 +303,6 @@ const CrearClienteForm = () => {
             color="white"
 
             _hover={{ bg: "#f687b3" }}
-
-            size="lg"
-
-            width="200px"
-
           >
 
             Guardar
@@ -336,8 +330,7 @@ const CrearClienteForm = () => {
             Cancelar
 
           </Button>
-
-        </Flex>
+        </Box>
       </form>
     </Box>
   );

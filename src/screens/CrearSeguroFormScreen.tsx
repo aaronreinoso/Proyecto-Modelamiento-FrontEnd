@@ -534,8 +534,7 @@ const CrearSeguroFormScreen = () => {
             </Stack>
           </Box>
         </Flex>
-        <Flex mt={8} justify="center" gap={4}>
-
+        <Box mt={8} textAlign="center">
           <Button
 
             type="submit"
@@ -575,7 +574,7 @@ const CrearSeguroFormScreen = () => {
           >
             Cancelar
           </Button>
-        </Flex>
+        </Box>
       </form>
     </Box>
   );
