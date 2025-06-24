@@ -8,6 +8,7 @@ import {
   Flex,
   Text,
 } from "@chakra-ui/react";
+import { useColorModeValue } from "./color-mode";
 
 interface GenericCheckboxProps {
   id: string;
@@ -39,6 +40,10 @@ const GenericCheckbox = ({
     onChange(e.target.checked, value);
   };
 
+  // 🎨 Se adapta al modo actual
+  const labelColor = useColorModeValue("gray.800", "gray.100");
+  const descriptionColor = useColorModeValue("gray.600", "gray.400");
+
   return (
     <CheckboxRoot
       id={id}
@@ -54,9 +59,9 @@ const GenericCheckbox = ({
           <CheckboxIndicator />
         </CheckboxControl>
         <Box>
-          <CheckboxLabel>{label}</CheckboxLabel>
+          <CheckboxLabel color={labelColor}>{label}</CheckboxLabel>
           {description && (
-            <Text fontSize="sm" color="gray.600" mt={1}>
+            <Text fontSize="sm" color={descriptionColor} mt={1}>
               {description}
             </Text>
           )}
