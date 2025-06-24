@@ -9,6 +9,7 @@ import {
   Heading,
   Input,
   Stack,
+  Stack,
   Table,
   Text,
 } from "@chakra-ui/react";
@@ -35,7 +36,7 @@ interface SeguroCliente {
     id: string;
     nombre: string;
     tipoPago: string;
-    valorPagar: number;
+    valoraPagar: number;
   };
   firma: boolean | string | null; // Puede ser boolean, string (base64), o null
 }
@@ -55,6 +56,7 @@ const ClienteSeguros = () => {
   const [isPagoDialogOpen, setIsPagoDialogOpen] = useState(false);
   const [seguroSeleccionado, setSeguroSeleccionado] = useState("");
   const [numeroTarjeta, setNumeroTarjeta] = useState("");
+  const [isUploading, setIsUploading] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
 
   // Función para determinar el estado de los botones
@@ -372,12 +374,13 @@ const ClienteSeguros = () => {
             >
               Cancelar
             </Button>
-            <Button
+            {/* <Button
               bg={Colors.primaryColor}
               color="white"
               _hover={{ bg: Colors.hoverColor }}
               loading={isUploading}
               loadingText="Enviando"
+              
               onClick={async () => {
                 setIsUploading(true);
                 try {
@@ -399,7 +402,7 @@ const ClienteSeguros = () => {
               disabled={isUploading}
             >
               Enviar
-            </Button>
+            </Button> */}
           </Flex>
         }
       >
@@ -476,25 +479,17 @@ const ClienteSeguros = () => {
         </Box>
       </GenericDialog>
       {seguroAfirmar && (
-        <BlobProvider
-          document={contratoDocumento || <ContratoPDF seguro={fakeSeguro} />}
-        >
-          {({ url, loading }) => (
-            <GenericDialog
-              sizeRoot="cover"
-              size="lg"
-              isOpen={isContratoDialogOpen}
-              onClose={() => setIsContratoDialogOpen(false)}
-              title="Contrato de Seguro"
-            >
-              {loading || !url || !seguroAfirmar ? (
-                <Flex justifyContent="center" alignItems="center" minH="300px">
-                  <Text fontSize="lg" fontWeight="medium" color="gray.600">
-                    Cargando contrato...
-                  </Text>
-                </Flex>
-              ) : (
-                <Box maxH="75vh" overflowY="auto" px={2}>
+        <BlobProvider document={<ContratoPDF seguro={seguroAfirmar} />}>
+          {({ url }) =>
+            url ? (
+              <GenericDialog
+                sizeRoot="cover"
+                size="lg"
+                isOpen={isContratoDialogOpen}
+                onClose={() => setIsContratoDialogOpen(false)}
+                title="Contrato de Seguro"
+              >
+                <Box maxH="75vh" overflowY="auto" px={2}>Add commentMore actions
                   <Stack gap={6}>
                     <Box
                       border="1px solid #fbb6ce"
@@ -526,9 +521,15 @@ const ClienteSeguros = () => {
                     </Box>
                   </Stack>
                 </Box>
-              )}
-            </GenericDialog>
-          )}
+              </GenericDialog>
+            ) : (
+              <Flex justifyContent="center" alignItems="center" minH="300px">Add commentMore actions
+                <Text fontSize="lg" fontWeight="medium" color="gray.600">
+                  Cargando contrato...
+                </Text>
+              </Flex>
+            )
+          }
         </BlobProvider>
       )}
     </Box>

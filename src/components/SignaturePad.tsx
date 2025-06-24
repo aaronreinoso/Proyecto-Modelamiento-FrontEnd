@@ -1,7 +1,7 @@
 import React, { useRef } from "react";
 import SignatureCanvas from "react-signature-canvas";
 import { Box, Button, Flex } from "@chakra-ui/react";
-import { Colors } from "@/theme/Colors"; // Asegúrate de tener este import
+import { Colors } from "@/theme/Colors";
 
 interface Props {
   onClear?: () => void;
@@ -40,7 +40,6 @@ const SignaturePad = ({ onClear, onSave }: Props) => {
           canvasProps={{ width: 500, height: 200, className: "sigCanvas" }}
         />
       </Box>
-
       <Flex gap={4}>
         <Button
           size="sm"
