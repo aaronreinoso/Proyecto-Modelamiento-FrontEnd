@@ -123,11 +123,11 @@ const ListUsuarios = () => {
           usuarios.map((user) =>
             user.id === editingUserId
               ? {
-                  ...user,
-                  correo: data.correo,
-                  contrasenia: data.contrasenia,
-                  roles: data.roles,
-                }
+                ...user,
+                correo: data.correo,
+                contrasenia: data.contrasenia,
+                roles: data.roles,
+              }
               : user
           )
         );
@@ -210,7 +210,7 @@ const ListUsuarios = () => {
   }, []);
 
   return (
-    <Box bg={Colors.pageBgColor} minH="100vh" p={8} position="relative">
+    <Box bg={Colors.pageBgColor} minH="100vh" position="relative">
       <Box height="1px" bg={Colors.inputBorder} mb={6} />
       <Heading size="lg" mb={4} color={Colors.labelColor} textAlign="center">
         Lista de Usuarios
@@ -311,7 +311,10 @@ const ListUsuarios = () => {
           </Table.Header>
 
           <Table.Body>
-            {usuarios?.map((item: any) => (
+            {usuarios?.filter(
+              (item: any) =>
+                !(item.roles.length === 1 && item.roles[0].nombreRol === "Cliente")
+            ).map((item: any) => (
               <Table.Row key={item.id} bg="white" _hover={{ bg: "pink.50" }}>
                 <Table.Cell
                   textAlign="center"

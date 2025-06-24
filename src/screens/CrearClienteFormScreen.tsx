@@ -41,7 +41,6 @@ const CrearClienteForm = () => {
     estadoCivil: "",
     nombreCompleto: "",
     correo: "",
-    contrasenia: "",
     direccion: "",
   });
 
@@ -62,7 +61,6 @@ const CrearClienteForm = () => {
       "estadoCivil",
       "nombreCompleto",
       "correo",
-      "contrasenia",
       "direccion",
     ];
 
@@ -271,7 +269,7 @@ const CrearClienteForm = () => {
                   borderColor="#fbb6ce"
                 />
               </Field.Root>
-              <Field.Root>
+              {/* <Field.Root>
                 <Field.Label>Contraseña</Field.Label>
                 <Input
                   name="contrasenia"
@@ -280,7 +278,7 @@ const CrearClienteForm = () => {
                   onChange={handleInputChange}
                   borderColor="#fbb6ce"
                 />
-              </Field.Root>
+              </Field.Root> */}
               <Field.Root>
                 <Field.Label>Dirección</Field.Label>
                 <Input

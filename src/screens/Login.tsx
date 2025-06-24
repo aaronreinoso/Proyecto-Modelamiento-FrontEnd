@@ -61,15 +61,22 @@ const Login = () => {
           id: data.id,
           idRol: fetchedRoles[0].id,
           nombreRol: fetchedRoles[0].nombreRol,
+          idCliente: data.cliente?.id ?? "",
         });
 
         onOpen();
       } else {
-        proceedWithRole(data.id, fetchedRoles[0].id, fetchedRoles[0].nombreRol);
+        console.log("🚀 ~ handleSubmit ~  data.cliente?.id:", data.cliente?.id);
+        proceedWithRole(
+          data.id,
+          fetchedRoles[0].id,
+          fetchedRoles[0].nombreRol,
+          data.cliente?.id
+        );
       }
     } catch (err: any) {
       const message =
-        err.response?.data?.message ||
+        err.response?.data?.message ??
         "Error al iniciar sesión. Intenta de nuevo más tarde.";
       console.error("Error al iniciar sesión:", message);
       setError(message);
@@ -79,13 +86,16 @@ const Login = () => {
   const proceedWithRole = (
     userId: string,
     roleId: string,
-    roleName: string
+    roleName: string,
+    idCliente?: string
   ) => {
-    console.log("Iniciar sesión con:", { userId, roleId, roleName });
+    console.log("Iniciar sesión con:", { userId, roleId, roleName, idCliente });
 
     localStorage.setItem("userId", userId);
     localStorage.setItem("roleId", roleId);
     localStorage.setItem("roleName", roleName);
+    localStorage.setItem("idCliente", idCliente ?? "");
+    localStorage.setItem("userName", email);
 
     // if (roleName === "Administrador"){}
     //   navigate("/Admin", {
@@ -245,7 +255,8 @@ const Login = () => {
               proceedWithRole(
                 twoRolesInfo.id,
                 twoRolesInfo.idRol,
-                twoRolesInfo.nombreRol
+                twoRolesInfo.nombreRol,
+                twoRolesInfo.idCliente
               )
             }
           >

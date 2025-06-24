@@ -1,19 +1,24 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import "./App.css";
+
 import ProtectedRoute from "./components/ProtectedRoute";
 import { AccesoDenegado } from "./screens/AccesoDenegado";
 import GestionClientes from "./screens/GestionClientes";
 
+import ClienteSeguros from "./components/ui/Clientes/ClienteSeguros";
+import Nav from "./components/ui/nav";
+import NavClientes from "./components/ui/navClientes";
+import PagarSeguro from "./components/ui/Seguros/PagarSeguro";
+import ContratarSeguro from "./screens/ContratarSeguro";
+import CrearClienteFormScreen from "./screens/CrearClienteFormScreen";
+import CrearSeguroFormScreen from "./screens/CrearSeguroFormScreen";
 import DashboardCliente from "./screens/DashboardCliente";
+import GestionCS from "./screens/GestionCS";
+import GestionHistorialPago from "./screens/GestionHistorialPago";
+import GestionSeguros from "./screens/GestionSeguros";
 import GestionUsuarios from "./screens/GestionUsuarios";
 import Home from "./screens/Home";
 import Login from "./screens/Login";
 import Perfil from "./screens/Perfil";
-import CrearSeguroFormScreen from "./screens/CrearSeguroFormScreen";
-import CrearClienteFormScreen from "./screens/CrearClienteFormScreen";
-import GestionSeguros from "./screens/GestionSeguros";
-import Nav from "./components/ui/nav";
-import ContratarSeguro from "./screens/ContratarSeguro";
 
 function App() {
   return (
@@ -25,9 +30,7 @@ function App() {
         <Route
           path="/home"
           element={
-            <ProtectedRoute
-              allowedRoles={["Administrador", "Agente", "cliente"]}
-            >
+            <ProtectedRoute allowedRoles={["Administrador", "Agente"]}>
               {/* Todos los roles */}
               <Home />
             </ProtectedRoute>
@@ -140,6 +143,46 @@ function App() {
             <ProtectedRoute allowedRoles={[]}>
               {/* Solo requiere autenticación, cualquier rol */}
               <Perfil />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/ClienteSeguros"
+          element={
+            <ProtectedRoute allowedRoles={["Cliente"]}>
+              {/* Solo cliente*/}
+              <ClienteSeguros />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/gestionCS"
+          element={
+            <ProtectedRoute allowedRoles={["Cliente"]}>
+              {/* Solo cliente */}
+              <NavClientes />
+
+              <GestionCS />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/gestionHistorialPago"
+          element={
+            <ProtectedRoute allowedRoles={["Cliente"]}>
+              {/* Solo cliente */}
+              <NavClientes />
+              <GestionHistorialPago />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/PagarSeguro"
+          element={
+            <ProtectedRoute allowedRoles={["Cliente"]}>
+              {/* Solo cliente */}
+              <NavClientes />
+              <PagarSeguro />
             </ProtectedRoute>
           }
         />

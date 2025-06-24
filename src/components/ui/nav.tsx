@@ -19,9 +19,9 @@ const Nav = () => {
     <Box>
       <Flex
         direction={{ base: "column", md: "row" }}
-        justify="space-between"
-        align={{ base: "center", md: "center" }}
-        mb={6}
+        justifyContent="space-between"
+        alignItems="center"
+        my={10}
         gap={4}
         textAlign="center"
         flexWrap="wrap"

@@ -30,6 +30,7 @@ const GenericSelect: React.FC<GenericSelectProps> = ({
   value,
   contentZIndex = "popover",
 }) => {
+  console.log("🚀 ~ items:", items);
   // build list collection
   const collection = useMemo(() => createListCollection({ items }), [items]);
 
