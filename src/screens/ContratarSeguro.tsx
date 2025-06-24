@@ -47,10 +47,15 @@ const ContratarSeguro = () => {
 
   const [seguros, setSeguros] = useState<Seguro[]>([]);
   const [seguroSeleccionado, setSeguroSeleccionado] = useState<Seguro | null>(null);
-  const [beneficiarios, setBeneficiarios] = useState<string[]>([]);
+
+  const [beneficiarios, setBeneficiarios] = useState<{ nombre: string, parentezco: string }[]>([]);
   const [nuevoBeneficiario, setNuevoBeneficiario] = useState("");
+  const [nuevoParentezco, setNuevoParentezco] = useState("");
+
   const [preexistencias, setPreexistencias] = useState<string[]>([]);
   const [nuevaPreexistencia, setNuevaPreexistencia] = useState("");
+  const [fechaInicio, setFechaInicio] = useState<string>("");
+  const [fechaFin, setFechaFin] = useState<string>("");
 
   useEffect(() => {
     console.log("Cliente recibido:", cliente); // 👈 Esto
@@ -65,11 +70,40 @@ const ContratarSeguro = () => {
     fetchSeguros();
   }, []);
 
+  // Setea la fecha de inicio al cargar el componente (hoy)
+  useEffect(() => {
+    const hoy = new Date();
+    const hoyStr = hoy.toISOString().slice(0, 10); // yyyy-mm-dd
+    setFechaInicio(hoyStr);
+  }, []);
+
+  // Calcula la fecha de fin cuando cambia el seguro seleccionado o la fecha de inicio
+  useEffect(() => {
+    if (!seguroSeleccionado || !fechaInicio) {
+      setFechaFin("");
+      return;
+    }
+    let aniosASumar = 1;
+    if (seguroSeleccionado.tipoSeguro.nombreTipoSeguro.toLowerCase() === "vida") {
+      aniosASumar = 3;
+    }
+    if (seguroSeleccionado.tipoSeguro.nombreTipoSeguro.toLowerCase() === "salud") {
+      aniosASumar = 1;
+    }
+    const fechaIni = new Date(fechaInicio);
+    const fechaFinDate = new Date(fechaIni);
+    fechaFinDate.setFullYear(fechaIni.getFullYear() + aniosASumar);
+    // Si quieres que sea el mismo día, solo cambia el año
+    setFechaFin(fechaFinDate.toISOString().slice(0, 10));
+  }, [seguroSeleccionado, fechaInicio]);
+
   const handleAgregarBeneficiario = () => {
     const nombre = nuevoBeneficiario.trim();
-    if (nombre && !beneficiarios.includes(nombre)) {
-      setBeneficiarios([...beneficiarios, nombre]);
+    const parentezco = nuevoParentezco.trim();
+    if (nombre && parentezco && !beneficiarios.some(b => b.nombre === nombre)) {
+      setBeneficiarios([...beneficiarios, { nombre, parentezco }]);
       setNuevoBeneficiario("");
+      setNuevoParentezco("");
     }
   };
 
@@ -114,7 +148,7 @@ const ContratarSeguro = () => {
     const formData = {
       idCliente: cliente?.id,
       idSeguro: seguroSeleccionado.id,
-      beneficiarios: Array.isArray(beneficiarios) ? beneficiarios : [],
+  beneficiarios: beneficiarios.map(b => b.nombre), // solo nombres
       preexistenciaMedica: Array.isArray(preexistencias) ? preexistencias : [],
     };
     // const formData = new FormData();
@@ -179,30 +213,52 @@ const ContratarSeguro = () => {
       </Box>
 
       <Flex gap={4} direction={{ base: "column", md: "row" }}>
+        {/* Columna 1: Fechas */}
+        <Box flex={1} border="1px solid #fbb6ce" p={4} borderRadius="lg" bg="pink.100" mb={6}>
+          <Heading size="md" mb={4} color="black">Fechas del Contrato</Heading>
+          <Box mb={4}>
+            <Text fontWeight="bold" color="black">Fecha de Inicio:</Text>
+            <Input value={fechaInicio} bg="white" color="black" readOnly cursor={"not-allowed"} />
+          </Box>
+          <Box>
+            <Text fontWeight="bold" color="black">Fecha Fin Contrato:</Text>
+            <Input value={fechaFin} bg="white" color="black" readOnly cursor={"not-allowed"} />
+          </Box>
+        </Box>
+      </Flex>
+
+      <Flex gap={4} direction={{ base: "column", md: "row" }}>
         {/* Beneficiarios */}
         <Box flex={1} border="1px solid #fbb6ce" p={4} borderRadius="lg" bg="pink.100">
           <Heading size="md" mb={2} color="black">Beneficiarios</Heading>
-          <Flex mb={2} gap={2}>
-            <Input
-              placeholder="Nombre del beneficiario"
-              value={nuevoBeneficiario}
-              onChange={(e) => setNuevoBeneficiario(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleAgregarBeneficiario()}
-              bg="white"
-              color="black"
-            />
-            <Button
-              onClick={handleAgregarBeneficiario}
-              colorScheme="pink"
-              px={4}
-              color="black"
-            >
-              +
-            </Button>
-          </Flex>
+         <Flex mb={2} gap={2}>
+  <Input
+    placeholder="Nombre del beneficiario"
+    value={nuevoBeneficiario}
+    onChange={(e) => setNuevoBeneficiario(e.target.value)}
+    bg="white"
+    color="black"
+  />
+  <Input
+    placeholder="Parentezco"
+    value={nuevoParentezco}
+    onChange={(e) => setNuevoParentezco(e.target.value)}
+    bg="white"
+    color="black"
+    width="160px"
+  />
+  <Button
+    onClick={handleAgregarBeneficiario}
+    colorScheme="pink"
+    px={4}
+    color="black"
+  >
+    +
+  </Button>
+</Flex>
           {beneficiarios.map((b, i) => (
             <Box key={i} bg="white" p={2} borderRadius="md" mt={i > 0 ? 2 : 0} color="black">
-              {b}
+              {b.nombre} <span style={{ color: '#888', fontSize: '0.9em' }}>({b.parentezco})</span>
             </Box>
           ))}
         </Box>
@@ -237,16 +293,16 @@ const ContratarSeguro = () => {
       </Flex>
 
       <Flex mt={8} justify="center" gap={4}>
-          {error && (
-        // Use AlertRoot as the main Alert component
-        <AlertRoot status="error" mb={4}>
-          <AlertIndicator /> {/* This replaces the old AlertIcon */}
-          <AlertContent>
-            {/* Optional: Add a title for the alert */}
-            {/* <AlertTitle>Error de envío</AlertTitle> */}
-            <AlertDescription>{error}</AlertDescription>
-          </AlertContent>
-        </AlertRoot>
+        {error && (
+          // Use AlertRoot as the main Alert component
+          <AlertRoot status="error" mb={4}>
+            <AlertIndicator /> {/* This replaces the old AlertIcon */}
+            <AlertContent>
+              {/* Optional: Add a title for the alert */}
+              {/* <AlertTitle>Error de envío</AlertTitle> */}
+              <AlertDescription>{error}</AlertDescription>
+            </AlertContent>
+          </AlertRoot>
         )}
         <Button
 
@@ -282,7 +338,7 @@ const ContratarSeguro = () => {
 
           width="200px"
 
-          onClick={() => navigate("/gestion-clientes")} // Navegar a la pantalla de gestión de clientes
+          onClick={() => navigate("/gestion-clientes")}
 
         >
 

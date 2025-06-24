@@ -15,6 +15,7 @@ interface SeguroCliente {
     nombre: string;
     tipoPago: string;
     valoraPagar: number;
+    duracion: string;
   };
   firma: boolean | string | null;
 }
@@ -39,7 +40,7 @@ const ContratoPDF = ({ seguro }: { seguro: SeguroCliente }) => (
             {"\n"}Valor mensual a pagar: ${seguro.seguro.valoraPagar}
             {"\n"}Inicio de vigencia: {seguro.fechaInicioContrato}
             {"\n"}Fin de vigencia: {seguro.fechaFinContrato}
-            {"\n"}Duración estimada: {seguro.duracion} meses
+            {"\n"}Duración estimada: {seguro.seguro.duracion}
           </Text>
         </View>
 

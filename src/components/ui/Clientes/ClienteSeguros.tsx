@@ -37,6 +37,7 @@ interface SeguroCliente {
     nombre: string;
     tipoPago: string;
     valoraPagar: number;
+    duracion: string;
   };
   firma: boolean | string | null; // Puede ser boolean, string (base64), o null
 }
@@ -291,8 +292,7 @@ const ClienteSeguros = () => {
                         new Date(item.fechaInicioContrato).getFullYear()) *
                       12 +
                       (new Date(item.fechaFinContrato).getMonth() -
-                        new Date(item.fechaInicioContrato).getMonth()) +
-                      1
+                        new Date(item.fechaInicioContrato).getMonth())
                       : "N/A"}
                   </Table.Cell>
                   <Table.Cell
