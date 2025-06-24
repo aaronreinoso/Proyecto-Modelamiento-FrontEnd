@@ -197,7 +197,7 @@ const ClienteSeguros = () => {
               "Tipo",
               "Estado",
               "Duración (meses)",
-              "Primer Pago",
+              "Siguiente Pago",
               "Acciones",
             ].map((col) => (
               <Table.Column key={col} textAlign="center" />
@@ -210,7 +210,7 @@ const ClienteSeguros = () => {
                 "Tipo de Pago",
                 "Estado",
                 "Duración (meses)",
-                "Primer Pago",
+                "Siguiente Pago",
                 "Acciones",
               ].map((header) => (
                 <Table.ColumnHeader
