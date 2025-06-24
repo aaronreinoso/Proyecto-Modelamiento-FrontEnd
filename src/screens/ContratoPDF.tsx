@@ -114,13 +114,7 @@ const styles = StyleSheet.create({
   signatureLabel: {
     marginBottom: 10,
   },
-  signatureLine: {
-    borderTop: "1px solid black",
-    width: "60%",
-    marginHorizontal: "auto",
-    alignSelf: "center",
-    marginTop: 5,
-  },
+ 
   footer: {
     position: "absolute",
     bottom: 30,
