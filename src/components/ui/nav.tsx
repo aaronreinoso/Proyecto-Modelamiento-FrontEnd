@@ -73,6 +73,7 @@ const Nav = () => {
             Usuarios
           </Button>
         )}
+        
         {roleName === "Administrador" && (
           <Button
             onClick={() => navigate("/gestion-seguros")}
@@ -110,39 +111,27 @@ const Nav = () => {
           >
             Clientes
           </Button>
+          
         ) : null}
-        {/*<Button
-          onClick={() => navigate("/gestion-contratos")}
+        {roleName === "Administrador" && (
+        <Button 
+          onClick={() => navigate("/GestionReembolsos")}
           bg={
-            window.location.pathname === "/gestion-contratos"
+            window.location.pathname === "/GestionReembolsos"
               ? Colors.primaryColor
               : "white"
           }
           color={
-            window.location.pathname === "/gestion-contratos"
+            window.location.pathname === "/GestionReembolsos"
               ? "white"
               : "black"
           }
           borderRadius="md"
           _hover={{ bg: Colors.hoverColor }}
         >
-          Contratar Seguro
-        </Button>
-
-        {/* <Flex alignItems="center" gap={4} mb={6} wrap="wrap">
-        <Button bg="white" color="black" borderRadius="md">
-          Clientes
-        </Button>
-        <Button bg="white" color="black" borderRadius="md">
-          Contratador Seguro
-        </Button>
-        <Button bg="white" color="black" borderRadius="md">
           Aceptar Reembolso
         </Button>
-        <Button bg="white" color="black" borderRadius="md">
-          Reportar
-        </Button>
-      </Flex> */}
+         )}
       </Flex>
     </Box>
   );

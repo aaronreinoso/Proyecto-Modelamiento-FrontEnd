@@ -396,7 +396,7 @@ const ListUsuarios = () => {
           </Table.Body>
         </Table.Root>
       </Box>
-      <GenericDialog
+      <GenericDialog 
         isOpen={openModalForm}
         onClose={() => {
           setOpenModalForm(false);
@@ -407,7 +407,7 @@ const ListUsuarios = () => {
         footer={
           <>
             <Button
-              variant="outline"
+              variant="solid"
               onClick={() => {
                 setOpenModalForm(false);
                 setEditingUserId(null);
@@ -421,13 +421,14 @@ const ListUsuarios = () => {
           </>
         }
         size="md"
+        
       >
         {error && (
           <AlertRoot status="error" mb={4}>
             {error}
           </AlertRoot>
         )}
-        <Fieldset.Root size="lg" maxW="md">
+        <Fieldset.Root size="lg" maxW="md" >
           <Stack>
             <Fieldset.Legend>Ingreso de datos</Fieldset.Legend>
             <Fieldset.HelperText>
