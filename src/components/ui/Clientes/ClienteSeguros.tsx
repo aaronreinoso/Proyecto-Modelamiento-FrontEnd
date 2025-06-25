@@ -169,39 +169,63 @@ const ClienteSeguros = () => {
     setIsContratoDialogOpen(false);
   };
 
-  const handleReembolsoSubmit = async () => {
-    if (!seguroReembolso || !motivo || !monto) {
-      alert("Completa todos los campos obligatorios.");
+ const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
+
+const handleReembolsoSubmit = async () => {
+  if (!seguroReembolso || !motivo || !monto) {
+    alert("Completa todos los campos obligatorios.");
+    return;
+  }
+
+  // Validación de archivos (solo PDFs y <= 10MB)
+  for (const file of facturas) {
+    if (file.type !== "application/pdf") {
+      alert(`El archivo "${file.name}" no es un PDF.`);
       return;
     }
-    const seguroSeleccionadoObj = clienteSeguro.find(s => s.id === seguroReembolso);
-
-    const formData = new FormData();
-    formData.append("idClienteSeguro", seguroReembolso);
-    formData.append("idSeguro", seguroSeleccionadoObj?.seguro.id ?? "");
-    formData.append("motivo", motivo);
-    formData.append("monto", monto);
-    formData.append("descripcion", descripcion);
-
-    facturas.forEach((file) => {
-      formData.append("archivos", file);
-    });
-
-    try {
-      await ClientAxios.post("/reembolzos", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-      alert("Reembolso solicitado correctamente");
-      setIsReembolsoDialogOpen(false);
-      setFacturas([]);
-      setMotivo("");
-      setMonto("");
-      setDescripcion("");
-      setSeguroReembolso("");
-    } catch (error) {
-      alert("Error al solicitar reembolso");
-      console.error(error);
+    if (file.size > MAX_FILE_SIZE) {
+      alert(`El archivo "${file.name}" excede el tamaño máximo permitido de 10 MB.`);
+      return;
     }
+  }
+
+  const seguroSeleccionadoObj = clienteSeguro.find(s => s.id === seguroReembolso);
+
+  const formData = new FormData();
+  formData.append("idClienteSeguro", seguroReembolso);
+  formData.append("idSeguro", seguroSeleccionadoObj?.seguro.id ?? "");
+  formData.append("motivo", motivo);
+  formData.append("monto", monto);
+  formData.append("descripcion", descripcion);
+
+  facturas.forEach((file) => {
+    formData.append("archivos", file);
+  });
+
+  try {
+    await ClientAxios.post("/reembolzos", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    alert("Reembolso solicitado correctamente");
+    setIsReembolsoDialogOpen(false);
+    setFacturas([]);
+    setMotivo("");
+    setMonto("");
+    setDescripcion("");
+    setSeguroReembolso("");
+  } catch (error) {
+    alert("Error al solicitar reembolso");
+    console.error(error);
+  }
+};
+
+  const handleCloseReembolsoDialog = () => {
+    setIsReembolsoDialogOpen(false);
+    setFacturas([]);
+    setMotivo("");
+    setMonto("");
+    setDescripcion("");
+    setSeguroReembolso("");
   };
 
   const newLocal = <Uploader clienteSeguroId={clienteSeguroIdSeleccionado} />;
@@ -380,7 +404,9 @@ const ClienteSeguros = () => {
       </Box>
       <GenericDialog
         isOpen={isReembolsoDialogOpen}
-        onClose={() => setIsReembolsoDialogOpen(false)}
+        onClose={() => 
+          handleCloseReembolsoDialog()
+      }
         title="Solicitud de Reembolso"
         footer={
           <Flex justifyContent="flex-end" gap={3}>
@@ -388,7 +414,7 @@ const ClienteSeguros = () => {
               bg="black"
               color="white"
               _hover={{ bg: "gray.700" }}
-              onClick={() => setIsReembolsoDialogOpen(false)}
+              onClick={() => handleCloseReembolsoDialog()}
             >
               Cancelar
             </Button>
