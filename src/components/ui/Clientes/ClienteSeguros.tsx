@@ -24,7 +24,7 @@ interface SeguroCliente {
   id: string;
   nombre: string;
   tipo: string;
-  pago: string;
+  pago: boolean | string;
   duracion: string;
   primerPago: string;
   fechaProximoPago: string;
@@ -103,7 +103,13 @@ const ClienteSeguros = () => {
     try {
       const response = await ClientAxios.get(`/cliente-seguros/${idCliente}`);
       console.log("Respuesta completa del backend:", response.data);
-      setSeguros(response.data);
+      // Convertir pago a string para asegurar compatibilidad de tipos
+      setSeguros(
+        response.data.map((item: any) => ({
+          ...item,
+          pago: String(item.pago),
+        }))
+      );
     } catch (error) {
       console.error("Error al cargar seguros", error);
     }
@@ -134,9 +140,46 @@ const ClienteSeguros = () => {
     setClienteSeguroIdSeleccionado(clienteSeguroId);
   };
 
-  const handlePago = () => {
-    console.log("Pagando seguro:", seguroSeleccionado, numeroTarjeta);
-    setIsPagoDialogOpen(false);
+  const handlePago = async()=> {
+    const numero = numeroTarjeta.replace(/\s+/g, "");
+    if (!numero) {
+      alert("El número de tarjeta es obligatorio.");
+      return;
+    }
+    if (numero.length < 15 || numero.length > 16) {
+      alert("El número de tarjeta debe tener entre 15 y 16 dígitos.");
+      return;
+    }
+    if (!seguroSeleccionado) {
+      alert("Seleccione un seguro para pagar.");
+      return;
+    }
+
+    try {
+      await ClientAxios.post("/pago", {
+        idCliente: idCliente, // <-- Agrega este campo
+        idClienteSeguro: seguroSeleccionado,
+        fecha: new Date().toISOString(), // <-- Agrega este campo
+        // numeroTarjeta: numero, // Puedes enviarlo si lo necesitas para validación, pero tu backend no lo usa
+      });
+      alert("Pago realizado correctamente.");
+      setIsPagoDialogOpen(false);
+      setNumeroTarjeta("");
+      setSeguroSeleccionado("");
+      fetchSeguros();
+    } catch (error: any) {
+      // Muestra el error real del backend si existe
+      if (
+        error.response &&
+        error.response.data &&
+        error.response.data.message
+      ) {
+        alert("Error al realizar el pago: " + error.response.data.message);
+      } else {
+        alert("Error al realizar el pago.");
+      }
+      console.error(error);
+    }
   };
 
   const handleFirmarContrato = async (dataUrl: string) => {
@@ -169,55 +212,59 @@ const ClienteSeguros = () => {
     setIsContratoDialogOpen(false);
   };
 
- const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
+  const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 
-const handleReembolsoSubmit = async () => {
-  if (!seguroReembolso || !motivo || !monto) {
-    alert("Completa todos los campos obligatorios.");
-    return;
-  }
-
-  // Validación de archivos (solo PDFs y <= 10MB)
-  for (const file of facturas) {
-    if (file.type !== "application/pdf") {
-      alert(`El archivo "${file.name}" no es un PDF.`);
+  const handleReembolsoSubmit = async () => {
+    if (!seguroReembolso || !motivo || !monto) {
+      alert("Completa todos los campos obligatorios.");
       return;
     }
-    if (file.size > MAX_FILE_SIZE) {
-      alert(`El archivo "${file.name}" excede el tamaño máximo permitido de 10 MB.`);
-      return;
+
+    // Validación de archivos (solo PDFs y <= 10MB)
+    for (const file of facturas) {
+      if (file.type !== "application/pdf") {
+        alert(`El archivo "${file.name}" no es un PDF.`);
+        return;
+      }
+      if (file.size > MAX_FILE_SIZE) {
+        alert(
+          `El archivo "${file.name}" excede el tamaño máximo permitido de 10 MB.`
+        );
+        return;
+      }
     }
-  }
 
-  const seguroSeleccionadoObj = clienteSeguro.find(s => s.id === seguroReembolso);
+    const seguroSeleccionadoObj = clienteSeguro.find(
+      (s) => s.id === seguroReembolso
+    );
 
-  const formData = new FormData();
-  formData.append("idClienteSeguro", seguroReembolso);
-  formData.append("idSeguro", seguroSeleccionadoObj?.seguro.id ?? "");
-  formData.append("motivo", motivo);
-  formData.append("monto", monto);
-  formData.append("descripcion", descripcion);
+    const formData = new FormData();
+    formData.append("idClienteSeguro", seguroReembolso);
+    formData.append("idSeguro", seguroSeleccionadoObj?.seguro.id ?? "");
+    formData.append("motivo", motivo);
+    formData.append("monto", monto);
+    formData.append("descripcion", descripcion);
 
-  facturas.forEach((file) => {
-    formData.append("archivos", file);
-  });
-
-  try {
-    await ClientAxios.post("/reembolzos", formData, {
-      headers: { "Content-Type": "multipart/form-data" },
+    facturas.forEach((file) => {
+      formData.append("archivos", file);
     });
-    alert("Reembolso solicitado correctamente");
-    setIsReembolsoDialogOpen(false);
-    setFacturas([]);
-    setMotivo("");
-    setMonto("");
-    setDescripcion("");
-    setSeguroReembolso("");
-  } catch (error) {
-    alert("Error al solicitar reembolso");
-    console.error(error);
-  }
-};
+
+    try {
+      await ClientAxios.post("/reembolzos", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      alert("Reembolso solicitado correctamente");
+      setIsReembolsoDialogOpen(false);
+      setFacturas([]);
+      setMotivo("");
+      setMonto("");
+      setDescripcion("");
+      setSeguroReembolso("");
+    } catch (error) {
+      alert("Error al solicitar reembolso");
+      console.error(error);
+    }
+  };
 
   const handleCloseReembolsoDialog = () => {
     setIsReembolsoDialogOpen(false);
@@ -328,10 +375,10 @@ const handleReembolsoSubmit = async () => {
                   >
                     {item.fechaFinContrato && item.fechaInicioContrato
                       ? (new Date(item.fechaFinContrato).getFullYear() -
-                        new Date(item.fechaInicioContrato).getFullYear()) *
-                      12 +
-                      (new Date(item.fechaFinContrato).getMonth() -
-                        new Date(item.fechaInicioContrato).getMonth())
+                          new Date(item.fechaInicioContrato).getFullYear()) *
+                          12 +
+                        (new Date(item.fechaFinContrato).getMonth() -
+                          new Date(item.fechaInicioContrato).getMonth())
                       : "N/A"}
                   </Table.Cell>
                   <Table.Cell
@@ -404,9 +451,7 @@ const handleReembolsoSubmit = async () => {
       </Box>
       <GenericDialog
         isOpen={isReembolsoDialogOpen}
-        onClose={() => 
-          handleCloseReembolsoDialog()
-      }
+        onClose={() => handleCloseReembolsoDialog()}
         title="Solicitud de Reembolso"
         footer={
           <Flex justifyContent="flex-end" gap={3}>
@@ -439,10 +484,14 @@ const handleReembolsoSubmit = async () => {
               placeholder="Seleccionar"
               value={seguroReembolso}
               onChange={(value) => setSeguroReembolso(value)}
-              items={clienteSeguro.map((seguro) => ({
-                label: seguro.seguro.nombre,
-                value: seguro.id,
-              }))}
+              items={clienteSeguro
+                .filter(
+                  (seguro) => seguro.pago === true || seguro.pago === "true"
+                ) // Solo seguros pagados
+                .map((seguro) => ({
+                  label: seguro.seguro.nombre,
+                  value: seguro.id,
+                }))}
             />
           </Box>
 
@@ -492,7 +541,7 @@ const handleReembolsoSubmit = async () => {
             />
             {facturas.length > 0 && (
               <Text fontSize="sm" color="gray.600" mt={2}>
-                Archivos seleccionados: {facturas.map(f => f.name).join(", ")}
+                Archivos seleccionados: {facturas.map((f) => f.name).join(", ")}
               </Text>
             )}
           </Box>
@@ -591,10 +640,19 @@ const handleReembolsoSubmit = async () => {
             bg="#ffe0ec"
           >
             <GenericSelect
-              items={clienteSeguro.map((seguro) => ({
-                label: seguro.nombre,
-                value: seguro.id,
-              }))}
+              items={clienteSeguro
+                .filter(
+                  (seguro) =>
+                    seguro.firma &&
+                    seguro.firma !== null &&
+                    seguro.firma !== undefined &&
+                    seguro.firma !== "null" &&
+                    seguro.firma !== ""
+                )
+                .map((seguro) => ({
+                  label: seguro.seguro.nombre,
+                  value: seguro.id,
+                }))}
               placeholder="Seleccionar"
               value={seguroSeleccionado}
               onChange={(value) => setSeguroSeleccionado(value)}
@@ -617,7 +675,16 @@ const handleReembolsoSubmit = async () => {
         </Box>
       </GenericDialog>
       {seguroAfirmar && (
-        <BlobProvider document={<ContratoPDF seguro={seguroAfirmar} />}>
+        <BlobProvider
+          document={
+            <ContratoPDF
+              seguro={{
+                ...seguroAfirmar,
+                pago: String(seguroAfirmar.pago),
+              }}
+            />
+          }
+        >
           {({ url }) =>
             url ? (
               <GenericDialog
