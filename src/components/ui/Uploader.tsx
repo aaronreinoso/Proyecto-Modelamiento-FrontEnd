@@ -1,11 +1,13 @@
 import ClientAxios from "@/config/axios";
 import { Colors } from "@/theme/Colors";
-import { Button } from "@chakra-ui/react";
+import { Button, Text } from "@chakra-ui/react";
 import React, { useState } from "react";
 
 interface UploaderProps {
   clienteSeguroId: string;
 }
+
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 
 const Uploader = ({ clienteSeguroId }: UploaderProps) => {
   const [files, setFiles] = useState<File[]>([]);
@@ -15,9 +17,34 @@ const Uploader = ({ clienteSeguroId }: UploaderProps) => {
   });
   const [selected, setSelectedStatus] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setErrorMsg(null);
     const selectedFiles = e.target.files ? Array.from(e.target.files) : [];
+
+    // Validar tipo y tamaño de todos los archivos
+    const invalidType = selectedFiles.find(
+      (file) => file.type !== "application/pdf"
+    );
+    if (invalidType) {
+      setErrorMsg(
+        `El archivo "${invalidType.name}" no es un PDF. Solo se permiten archivos PDF.`
+      );
+      setFiles([]);
+      setSelectedStatus(false);
+      return;
+    }
+
+    const oversize = selectedFiles.find((file) => file.size > MAX_FILE_SIZE);
+    if (oversize) {
+      setErrorMsg(
+        `El archivo "${oversize.name}" excede el tamaño máximo permitido de 10 MB.`
+      );
+      setFiles([]);
+      setSelectedStatus(false);
+      return;
+    }
     if (selectedFiles.length > 0) {
       setFiles(selectedFiles);
       setSelectedStatus(true);
@@ -25,15 +52,35 @@ const Uploader = ({ clienteSeguroId }: UploaderProps) => {
   };
 
   const handleUpload = async () => {
+    setErrorMsg(null);
     if (!files.length) return;
     setSelectedStatus(false);
     setUploadStatus({ isUploading: true, success: false });
 
     const cloudName = "dx4rbgiiq";
     const uploadPreset = "aaron_preset";
+    const uploadedResults: { url: string; original_filename: string }[] = [];
+
+    // Validación adicional por seguridad
+    const invalidType = files.find((file) => file.type !== "application/pdf");
+    if (invalidType) {
+      setErrorMsg(
+        `El archivo "${invalidType.name}" no es un PDF. Solo se permiten archivos PDF.`
+      );
+      setUploadStatus({ isUploading: false, success: false });
+      return;
+    }
+    const oversize = files.find((file) => file.size > MAX_FILE_SIZE);
+    if (oversize) {
+      setErrorMsg(
+        `El archivo "${oversize.name}" excede el tamaño máximo permitido de 10 MB.`
+      );
+      setUploadStatus({ isUploading: false, success: false });
+      return;
+    }
 
     try {
-      // Subir cada archivo uno por uno
+      // Subir cada archivo uno por uno a Cloudinary
       for (const singleFile of files) {
         const formData = new FormData();
         formData.append("file", singleFile);
@@ -46,38 +93,38 @@ const Uploader = ({ clienteSeguroId }: UploaderProps) => {
             body: formData,
           }
         );
-        console.log("🚀 ~ handleUpload ~ response:", response);
 
         if (!response.ok) {
-          throw new Error(`Error uploading file: ${singleFile.name}`);
+          throw new Error(`Error al subir "${singleFile.name}"`);
         }
 
         const result = await response.json();
+        uploadedResults.push({
+          url: result.url,
+          original_filename: result.original_filename,
+        });
+      }
 
-        // llamada a nuestra api para guardar la url en la base de datos
+      // Si todos subieron bien a Cloudinary, los mando a la base de datos
+      for (const result of uploadedResults) {
         const payloadArchivo = {
           clienteSeguroId: clienteSeguroId,
           url: result.url,
           nombreArchivo: result.original_filename,
         };
-        console.log("🚀 ~ handleUpload ~ payloadArchivo:", payloadArchivo);
-        const responseGuardarArchivo = await ClientAxios.post(
-          "/archivos-seguro",
-          payloadArchivo
-        );
-        console.log(
-          "🚀 ~ handleUpload ~ responseGuardarArchivo:",
-          responseGuardarArchivo
-        );
-
-        console.log(`Upload successful: ${singleFile.name}`, result);
+        await ClientAxios.post("/archivos-seguro", payloadArchivo);
       }
 
       setUploadStatus({ isUploading: false, success: true });
       setFiles([]);
-    } catch (error) {
-      console.error("Error uploading files:", error);
+    } catch (error: any) {
+      setErrorMsg(
+        typeof error === "string"
+          ? error
+          : error?.message || "Error inesperado al subir archivos"
+      );
       setUploadStatus({ isUploading: false, success: false });
+      setFiles([]);
     }
   };
 
@@ -92,7 +139,7 @@ const Uploader = ({ clienteSeguroId }: UploaderProps) => {
           <input
             type="file"
             multiple
-            accept=".pdf"
+            accept="application/pdf"
             id="hiddenFileInput"
             style={{ display: "none" }}
             onChange={handleFileChange}
@@ -102,7 +149,7 @@ const Uploader = ({ clienteSeguroId }: UploaderProps) => {
             className="upload-btn"
             onClick={() => document.getElementById("hiddenFileInput")?.click()}
           >
-            Select File
+            Seleccionar archivo(s) PDF
           </button>
         </div>
       )}
@@ -113,24 +160,21 @@ const Uploader = ({ clienteSeguroId }: UploaderProps) => {
             <div key={index} className="upload-container">
               <div className="file-info">
                 {selected && <div className="success-checkmark" />}
-
                 {uploadStatus.isUploading && <div className="loader" />}
                 <div className="file-text">
                   <span className="file-name">{file.name}</span>
-
                   <Button
                     bg={Colors.primaryColor}
                     color="white"
                     _hover={{ bg: Colors.hoverColor }}
                     onClick={() => handleRemove(index)}
-                    size="xs" // Hace el botón más pequeño
-                    ml={3} // Margen izquierdo para separarlo
-                    //margen inferior
-                    mb={3} // Margen
-                    minW="24px" // Ancho mínimo
-                    h="24px" // Altura fija
-                    p={0} // Sin padding interno
-                    borderRadius="md" // Bordes redondeados
+                    size="xs"
+                    ml={3}
+                    mb={3}
+                    minW="24px"
+                    h="24px"
+                    p={0}
+                    borderRadius="md"
                   >
                     ×
                   </Button>
@@ -138,22 +182,20 @@ const Uploader = ({ clienteSeguroId }: UploaderProps) => {
               </div>
             </div>
           ))}
+
           <Button
             bg={Colors.primaryColor}
             color="white"
             _hover={{ bg: Colors.hoverColor }}
             loadingText="Enviando"
+            loading={isUploading}
             onClick={async () => {
               setIsUploading(true);
               try {
-                // Aquí deberías esperar que Uploader suba los archivos,
-                // si tienes alguna función externa, la llamas aquí.
-                // Por ejemplo: await uploaderRef.current.upload();
-                handleUpload();
-                // Espera unos segundos si no tienes feedback directo:
+                await handleUpload();
                 await new Promise((resolve) => setTimeout(resolve, 1000));
               } catch (error) {
-                console.error("Error al subir archivos:", error);
+                // ya manejado en handleUpload
               } finally {
                 setIsUploading(false);
               }
@@ -163,6 +205,12 @@ const Uploader = ({ clienteSeguroId }: UploaderProps) => {
             Enviar
           </Button>
         </div>
+      )}
+
+      {errorMsg && (
+        <Text color="red.500" fontSize="sm" mt={2}>
+          {errorMsg}
+        </Text>
       )}
 
       {uploadStatus.success && (

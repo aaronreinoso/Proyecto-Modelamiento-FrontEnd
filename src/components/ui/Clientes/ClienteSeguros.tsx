@@ -62,6 +62,7 @@ const ClienteSeguros = () => {
   const [monto, setMonto] = useState("");
   const [descripcion, setDescripcion] = useState("");
   const [seguroReembolso, setSeguroReembolso] = useState("");
+  const [facturas, setFacturas] = useState<File[]>([]); // Archivos seleccionados
 
   // Función para determinar el estado de los botones
   const getButtonStates = (item: SeguroCliente) => {
@@ -168,6 +169,42 @@ const ClienteSeguros = () => {
     setIsContratoDialogOpen(false);
   };
 
+  const handleReembolsoSubmit = async () => {
+    if (!seguroReembolso || !motivo || !monto) {
+      alert("Completa todos los campos obligatorios.");
+      return;
+    }
+    const seguroSeleccionadoObj = clienteSeguro.find(s => s.id === seguroReembolso);
+
+    const formData = new FormData();
+    formData.append("idClienteSeguro", seguroReembolso);
+    formData.append("idSeguro", seguroSeleccionadoObj?.seguro.id ?? "");
+    formData.append("motivo", motivo);
+    formData.append("monto", monto);
+    formData.append("descripcion", descripcion);
+
+    facturas.forEach((file) => {
+      formData.append("archivos", file);
+    });
+
+    try {
+      await ClientAxios.post("/reembolzos", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      alert("Reembolso solicitado correctamente");
+      setIsReembolsoDialogOpen(false);
+      setFacturas([]);
+      setMotivo("");
+      setMonto("");
+      setDescripcion("");
+      setSeguroReembolso("");
+    } catch (error) {
+      alert("Error al solicitar reembolso");
+      console.error(error);
+    }
+  };
+
+  const newLocal = <Uploader clienteSeguroId={clienteSeguroIdSeleccionado} />;
   return (
     <Box bg="#ffe6ee" minH="100vh" p={4}>
       <Flex justifyContent="space-between" alignItems="center" mb={4}>
@@ -267,10 +304,10 @@ const ClienteSeguros = () => {
                   >
                     {item.fechaFinContrato && item.fechaInicioContrato
                       ? (new Date(item.fechaFinContrato).getFullYear() -
-                          new Date(item.fechaInicioContrato).getFullYear()) *
-                          12 +
-                        (new Date(item.fechaFinContrato).getMonth() -
-                          new Date(item.fechaInicioContrato).getMonth())
+                        new Date(item.fechaInicioContrato).getFullYear()) *
+                      12 +
+                      (new Date(item.fechaFinContrato).getMonth() -
+                        new Date(item.fechaInicioContrato).getMonth())
                       : "N/A"}
                   </Table.Cell>
                   <Table.Cell
@@ -356,18 +393,10 @@ const ClienteSeguros = () => {
               Cancelar
             </Button>
             <Button
-              bg={Colors.primaryColor}
               color="white"
               _hover={{ bg: Colors.hoverColor }}
               onClick={() => {
-                // Aquí guardarías la solicitud
-                console.log({
-                  seguroReembolso,
-                  motivo,
-                  monto,
-                  descripcion,
-                });
-                setIsReembolsoDialogOpen(false);
+                handleReembolsoSubmit();
               }}
             >
               Enviar
@@ -429,7 +458,17 @@ const ClienteSeguros = () => {
             <Text fontWeight="semibold" mb={2}>
               Adjuntar facturas (.pdf)
             </Text>
-            <Uploader clienteSeguroId={seguroReembolso} />
+            <Input
+              multiple
+              type="file"
+              accept="application/pdf"
+              onChange={(e) => setFacturas(Array.from(e.target.files || []))}
+            />
+            {facturas.length > 0 && (
+              <Text fontSize="sm" color="gray.600" mt={2}>
+                Archivos seleccionados: {facturas.map(f => f.name).join(", ")}
+              </Text>
+            )}
           </Box>
         </Box>
       </GenericDialog>
