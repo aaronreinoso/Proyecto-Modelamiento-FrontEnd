@@ -11,6 +11,7 @@ import {
   Stack,
   Table,
   Text,
+  Textarea,
 } from "@chakra-ui/react";
 import { BlobProvider } from "@react-pdf/renderer";
 import { useEffect, useState } from "react";
@@ -56,6 +57,11 @@ const ClienteSeguros = () => {
   const [seguroSeleccionado, setSeguroSeleccionado] = useState("");
   const [numeroTarjeta, setNumeroTarjeta] = useState("");
   const [isUploading, setIsUploading] = useState(false);
+  const [isReembolsoDialogOpen, setIsReembolsoDialogOpen] = useState(false);
+  const [motivo, setMotivo] = useState("");
+  const [monto, setMonto] = useState("");
+  const [descripcion, setDescripcion] = useState("");
+  const [seguroReembolso, setSeguroReembolso] = useState("");
 
   // Función para determinar el estado de los botones
   const getButtonStates = (item: SeguroCliente) => {
@@ -63,7 +69,8 @@ const ClienteSeguros = () => {
     const archivosAprobados = item.archivosAprobados === true;
 
     // Verificar si está firmado - cualquier valor que no sea null, undefined, false, o "null" (string)
-    const estaFirmado = item.firma &&
+    const estaFirmado =
+      item.firma &&
       item.firma !== null &&
       item.firma !== undefined &&
       item.firma !== "null" &&
@@ -73,7 +80,7 @@ const ClienteSeguros = () => {
       archivosAprobados,
       estaFirmado,
       valorFirma: item.firma,
-      tipoFirma: typeof item.firma
+      tipoFirma: typeof item.firma,
     }); // Para debug
 
     // Si no hay archivosAprobados en la respuesta, habilitamos "Cargar Archivos"
@@ -148,12 +155,13 @@ const ClienteSeguros = () => {
       console.log("🚀 ~ handleFirmarContrato ~ response:", response);
 
       // Actualizar el estado local para reflejar que está firmado
-      setSeguros(prev => prev.map(item =>
-        item.id === seguroAfirmar?.id
-          ? { ...item, firma: dataUrl } // Guardar el dataUrl en lugar de true
-          : item
-      ));
-
+      setSeguros((prev) =>
+        prev.map((item) =>
+          item.id === seguroAfirmar?.id
+            ? { ...item, firma: dataUrl } // Guardar el dataUrl en lugar de true
+            : item
+        )
+      );
     } catch (error) {
       console.error("Error al firmar el contrato:", error);
     }
@@ -177,7 +185,7 @@ const ClienteSeguros = () => {
             bg={Colors.primaryColor}
             color="white"
             _hover={{ bg: Colors.hoverColor }}
-            onClick={() => navigate("/solicitar-reembolso")}
+            onClick={() => setIsReembolsoDialogOpen(true)}
           >
             Solicitar Reembolso
           </Button>
@@ -259,10 +267,10 @@ const ClienteSeguros = () => {
                   >
                     {item.fechaFinContrato && item.fechaInicioContrato
                       ? (new Date(item.fechaFinContrato).getFullYear() -
-                        new Date(item.fechaInicioContrato).getFullYear()) *
-                      12 +
-                      (new Date(item.fechaFinContrato).getMonth() -
-                        new Date(item.fechaInicioContrato).getMonth())
+                          new Date(item.fechaInicioContrato).getFullYear()) *
+                          12 +
+                        (new Date(item.fechaFinContrato).getMonth() -
+                          new Date(item.fechaInicioContrato).getMonth())
                       : "N/A"}
                   </Table.Cell>
                   <Table.Cell
@@ -279,29 +287,49 @@ const ClienteSeguros = () => {
                   >
                     <Flex justifyContent="center" gap={2}>
                       <Button
-                        bg={buttonStates.firmarContrato ? Colors.primaryColor : "gray.300"}
+                        bg={
+                          buttonStates.firmarContrato
+                            ? Colors.primaryColor
+                            : "gray.300"
+                        }
                         color="white"
                         _hover={{
-                          bg: buttonStates.firmarContrato ? Colors.hoverColor : "gray.300"
+                          bg: buttonStates.firmarContrato
+                            ? Colors.hoverColor
+                            : "gray.300",
                         }}
                         onClick={() => {
                           setSeguroAfirmar(item);
                           setIsContratoDialogOpen(true);
                         }}
                         disabled={!buttonStates.firmarContrato}
-                        cursor={buttonStates.firmarContrato ? "pointer" : "not-allowed"}
+                        cursor={
+                          buttonStates.firmarContrato
+                            ? "pointer"
+                            : "not-allowed"
+                        }
                       >
                         Firmar Contrato
                       </Button>
                       <Button
-                        bg={buttonStates.cargarArchivos ? Colors.primaryColor : "gray.300"}
+                        bg={
+                          buttonStates.cargarArchivos
+                            ? Colors.primaryColor
+                            : "gray.300"
+                        }
                         color="white"
                         _hover={{
-                          bg: buttonStates.cargarArchivos ? Colors.hoverColor : "gray.300"
+                          bg: buttonStates.cargarArchivos
+                            ? Colors.hoverColor
+                            : "gray.300",
                         }}
                         onClick={() => handleUploadFiles(item.id)}
                         disabled={!buttonStates.cargarArchivos}
-                        cursor={buttonStates.cargarArchivos ? "pointer" : "not-allowed"}
+                        cursor={
+                          buttonStates.cargarArchivos
+                            ? "pointer"
+                            : "not-allowed"
+                        }
                       >
                         Cargar Archivos
                       </Button>
@@ -313,7 +341,98 @@ const ClienteSeguros = () => {
           </Table.Body>
         </Table.Root>
       </Box>
+      <GenericDialog
+        isOpen={isReembolsoDialogOpen}
+        onClose={() => setIsReembolsoDialogOpen(false)}
+        title="Solicitud de Reembolso"
+        footer={
+          <Flex justifyContent="flex-end" gap={3}>
+            <Button
+              bg="black"
+              color="white"
+              _hover={{ bg: "gray.700" }}
+              onClick={() => setIsReembolsoDialogOpen(false)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              bg={Colors.primaryColor}
+              color="white"
+              _hover={{ bg: Colors.hoverColor }}
+              onClick={() => {
+                // Aquí guardarías la solicitud
+                console.log({
+                  seguroReembolso,
+                  motivo,
+                  monto,
+                  descripcion,
+                });
+                setIsReembolsoDialogOpen(false);
+              }}
+            >
+              Enviar
+            </Button>
+          </Flex>
+        }
+      >
+        <Box bg="white" p={6} borderRadius="xl">
+          <Box mb={4}>
+            <Text fontWeight="semibold" mb={2}>
+              Seguro
+            </Text>
+            <GenericSelect
+              placeholder="Seleccionar"
+              value={seguroReembolso}
+              onChange={(value) => setSeguroReembolso(value)}
+              items={clienteSeguro.map((seguro) => ({
+                label: seguro.seguro.nombre,
+                value: seguro.id,
+              }))}
+            />
+          </Box>
 
+          <Box mb={4}>
+            <Text fontWeight="semibold" mb={2}>
+              Motivo
+            </Text>
+            <Input
+              placeholder="Ingrese el motivo"
+              value={motivo}
+              onChange={(e) => setMotivo(e.target.value)}
+            />
+          </Box>
+
+          <Box mb={4}>
+            <Text fontWeight="semibold" mb={2}>
+              Monto
+            </Text>
+            <Input
+              placeholder="$0.00"
+              type="number"
+              value={monto}
+              onChange={(e) => setMonto(e.target.value)}
+            />
+          </Box>
+
+          <Box mb={4}>
+            <Text fontWeight="semibold" mb={2}>
+              Descripción
+            </Text>
+            <Textarea
+              placeholder="Ingrese una descripción detallada"
+              value={descripcion}
+              onChange={(e) => setDescripcion(e.target.value)}
+            />
+          </Box>
+
+          <Box>
+            <Text fontWeight="semibold" mb={2}>
+              Adjuntar facturas (.pdf)
+            </Text>
+            <Uploader clienteSeguroId={seguroReembolso} />
+          </Box>
+        </Box>
+      </GenericDialog>
       <GenericDialog
         isOpen={isUploadDialogOpen}
         onClose={() => setIsUploadDialogOpen(false)}
@@ -443,7 +562,8 @@ const ClienteSeguros = () => {
                 onClose={() => setIsContratoDialogOpen(false)}
                 title="Contrato de Seguro"
               >
-                <Box maxH="75vh" overflowY="auto" px={2}>Add commentMore actions
+                <Box maxH="75vh" overflowY="auto" px={2}>
+                  Add commentMore actions
                   <Stack gap={6}>
                     <Box
                       border="1px solid #fbb6ce"
@@ -477,7 +597,8 @@ const ClienteSeguros = () => {
                 </Box>
               </GenericDialog>
             ) : (
-              <Flex justifyContent="center" alignItems="center" minH="300px">Add commentMore actions
+              <Flex justifyContent="center" alignItems="center" minH="300px">
+                Add commentMore actions
                 <Text fontSize="lg" fontWeight="medium" color="gray.600">
                   Cargando contrato...
                 </Text>
