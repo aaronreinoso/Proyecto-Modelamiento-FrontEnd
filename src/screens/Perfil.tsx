@@ -1,4 +1,4 @@
-import { Box, Button, Flex, Heading, Image, Input, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Heading, Input, Text } from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
 import { Colors } from "@/theme/Colors";
 import GenericSelect from "@/components/ui/select";
@@ -10,12 +10,10 @@ const Perfil = () => {
   const navigate = useNavigate();
 
   const [usuario, setUsuario] = useState({
-    nombre: "",
-    apellido: "",
+    nombreCompleto: "",
     genero: "",
     fechaNacimiento: "",
     correo: "",
-    foto: "",
     cedula: "",
     celular: "",
     direccion: "",
@@ -26,55 +24,86 @@ const Perfil = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [contraseniaActual, setContraseniaActual] = useState("");
   const [nuevaContrasenia, setNuevaContrasenia] = useState("");
+  const [errorMensaje, setErrorMensaje] = useState<string>("");
 
- useEffect(() => {
-  const idCliente = localStorage.getItem("idCliente");
-  if (!idCliente) return;
+  useEffect(() => {
+    const idCliente = localStorage.getItem("idCliente");
+    const userId = localStorage.getItem("userId");
+    const rolGuardado = localStorage.getItem("roleName");
+    if (rolGuardado) setRol(rolGuardado);
 
-  ClientAxios.get(`/clientes/${idCliente}`)
-    .then(({ data }) => {
-      return setUsuario({
-        nombre: data.nombreCompleto,
-        apellido: data.apellido || "",
-        cedula: data.cedula,
-        celular: data.celular,
-        genero: data.genero,
-        fechaNacimiento: data.fechaNacimiento,
-        direccion: data.direccion,
-        estadoCivil: data.estadoCivil,
-        correo: localStorage.getItem("userName") || "",
-        foto: localStorage.getItem("foto") || "",
-      });
-    })
-    .catch((error) => console.error("Error al cargar datos del cliente", error));
-}, []);
+    if (rolGuardado === "Cliente" && idCliente) {
+      // Si es Cliente, carga datos de cliente
+      ClientAxios.get(`/clientes/${idCliente}`)
+        .then(({ data }) => {
+          setUsuario({
+            nombreCompleto: data.nombreCompleto,
+            cedula: data.cedula,
+            celular: data.celular,
+            genero: data.genero,
+            fechaNacimiento: data.fechaNacimiento,
+            direccion: data.direccion,
+            estadoCivil: data.estadoCivil,
+            correo: localStorage.getItem("userName") || "",
+          });
+        })
+        .catch((error) => console.error("Error al cargar datos del cliente", error));
+    } else if (userId) {
+      // Si es Agente o Admin, carga datos de usuario
+      ClientAxios.get(`/usuarios/${userId}`)
+        .then(({ data }) => {
+          setUsuario((prev) => ({
+            ...prev,
+            correo: data.correo || localStorage.getItem("userName") || "",
+            // Si tienes más datos de usuario, aquí los agregas
+          }));
+        })
+        .catch((error) => console.error("Error al cargar datos del usuario", error));
+    }
+  }, []);
 
   const guardarCambios = async () => {
     const userId = localStorage.getItem("userId");
+    const idCliente = localStorage.getItem("idCliente");
     if (!userId) return;
 
     try {
-      const payload: any = {
+      if (rol === "Cliente" && idCliente) {
+        // Actualiza datos de cliente
+        const clientePayload = {
+          nombreCompleto: usuario.nombreCompleto,
+          genero: usuario.genero,
+          // Agrega otros campos de cliente si es necesario
+        };
+        await ClientAxios.patch(`/clientes/${idCliente}`, clientePayload);
+      }
+
+      // Actualiza datos de usuario (correo y/o contraseña)
+      const usuarioPayload: any = {
         correo: usuario.correo,
-        foto: usuario.foto,
       };
-
-      if (rol === "Cliente") {
-        payload.nombre = usuario.nombre;
-        payload.apellido = usuario.apellido;
-        payload.genero = usuario.genero;
-        payload.fechaNacimiento = usuario.fechaNacimiento;
-      }
-
       if (contraseniaActual && nuevaContrasenia) {
-        payload.oldPassword = contraseniaActual;
-        payload.newPassword = nuevaContrasenia;
+        usuarioPayload.contraseniaActual = contraseniaActual;
+        usuarioPayload.contraseniaNueva = nuevaContrasenia;
       }
+      await ClientAxios.patch(`/usuarios/${userId}`, usuarioPayload);
 
-      await ClientAxios.patch(`/usuarios/${userId}`, payload);
       setIsDialogOpen(false);
-    } catch (error) {
-      console.error("Error al guardar los cambios:", error);
+    } catch (error: any) {
+      const msg = error?.response?.data?.message;
+      if (
+        msg &&
+        (typeof msg === "string"
+          ? msg.toLowerCase().includes("incorrecta")
+          : Array.isArray(msg) &&
+          msg.some((m: string) =>
+            m.toLowerCase().includes("contraseña actual es incorrecta")
+          ))
+      ) {
+        setErrorMensaje("La contraseña actual es incorrecta.");
+      } else {
+        setErrorMensaje("Ocurrió un error al guardar los cambios.");
+      }
     }
   };
 
@@ -101,7 +130,7 @@ const Perfil = () => {
           Perfil de Hello Kitty
         </Heading>
 
-        {usuario.foto && (
+        {/* {usuario.foto && (
           <Image
             src={usuario.foto}
             alt="Foto de perfil"
@@ -112,15 +141,12 @@ const Perfil = () => {
             mb={6}
             mx="auto"
           />
-        )}
+        )} */}
 
         {rol === "Cliente" && (
           <>
             <Text mb={2}>
-              <strong>Nombre:</strong> {usuario.nombre}
-            </Text>
-            <Text mb={2}>
-              <strong>Apellido:</strong> {usuario.apellido}
+              <strong>Nombre Completo:</strong> {usuario.nombreCompleto}
             </Text>
             <Text mb={2}>
               <strong>Género:</strong> {usuario.genero}
@@ -180,18 +206,12 @@ const Perfil = () => {
             <>
               <Input
                 placeholder="Nombre"
-                value={usuario.nombre}
-                onChange={(e) => setUsuario({ ...usuario, nombre: e.target.value })}
+                value={usuario.nombreCompleto}
+                onChange={(e) => setUsuario({ ...usuario, nombreCompleto: e.target.value })}
                 borderColor="pink.200"
                 _hover={{ borderColor: "pink.300" }}
               />
-              <Input
-                placeholder="Apellido"
-                value={usuario.apellido}
-                onChange={(e) => setUsuario({ ...usuario, apellido: e.target.value })}
-                borderColor="pink.200"
-                _hover={{ borderColor: "pink.300" }}
-              />
+
               <GenericSelect
                 label="Género"
                 items={[
@@ -239,7 +259,7 @@ const Perfil = () => {
             _hover={{ borderColor: "pink.300" }}
           />
 
-          <Input
+          {/* <Input
             type="file"
             accept="image/png"
             onChange={(e) => {
@@ -256,7 +276,12 @@ const Perfil = () => {
             }}
             borderColor="pink.200"
             _hover={{ borderColor: "pink.300" }}
-          />
+          /> */}
+          {errorMensaje && (
+            <Text color="red.500" fontWeight="semibold" mt={2} textAlign="center">
+              {errorMensaje}
+            </Text>
+          )}
         </Flex>
       </GenericDialog>
     </Box>
