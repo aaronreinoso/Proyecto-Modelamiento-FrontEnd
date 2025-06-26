@@ -25,6 +25,7 @@ interface Reembolso {
   nombreCompletoCliente: string;
   correoCliente: string;
   nombreSeguro: string;
+  estado: string;
 }
 
 interface ArchivoCliente {
@@ -88,6 +89,7 @@ const ListReembolsos = () => {
     const fetchReembolsos = async () => {
       try {
         const response = await ClientAxios.get("/reembolzos");
+        console.log("Reembolsos obtenidos:", response.data);
         setReembolsos(response.data);
       } catch (error) {
         setError("Error al obtener los reembolsos");
@@ -121,6 +123,7 @@ const ListReembolsos = () => {
       >
         <Table.Root size="sm" width="100%">
           <Table.ColumnGroup>
+            <Table.Column textAlign="center" />
             <Table.Column textAlign="center" />
             <Table.Column textAlign="center" />
             <Table.Column textAlign="center" />
@@ -170,6 +173,14 @@ const ListReembolsos = () => {
                 color="black"
               >
                 Monto
+              </Table.ColumnHeader>
+              <Table.ColumnHeader
+                textAlign="center"
+                border="1px solid #fbb6ce"
+                bg="#ffe0ec"
+                color="black"
+              >
+                Estado
               </Table.ColumnHeader>
               <Table.ColumnHeader
                 textAlign="center"
@@ -227,6 +238,14 @@ const ListReembolsos = () => {
                   ${item.monto}
                 </Table.Cell>
                 <Table.Cell
+                  textAlign="center"
+                  py={3}
+                  border="1px solid #fbb6ce"
+                  color="black"
+                >
+                  {item.estado}
+                </Table.Cell>
+                <Table.Cell
                   textAlign="right"
                   py={3}
                   border="1px solid #fbb6ce"
@@ -245,6 +264,10 @@ const ListReembolsos = () => {
                         console.log("Archivos del cliente:", item.archivos);
                         setOpenModalArchivos(true);
                       }}
+                      disabled={
+                        item.estado?.toLowerCase() === "aprobado" ||
+                        item.estado?.toLowerCase() === "rechazado"
+                      } // <--- Agregado
                     >
                       Ver Archivos
                     </Button>
