@@ -147,6 +147,7 @@ const Uploader = ({ clienteSeguroId }: UploaderProps) => {
 
           <button
             className="upload-btn"
+            style={{ color: "black" }}
             onClick={() => document.getElementById("hiddenFileInput")?.click()}
           >
             Seleccionar archivo(s) PDF
@@ -216,7 +217,7 @@ const Uploader = ({ clienteSeguroId }: UploaderProps) => {
       {uploadStatus.success && (
         <div className="success-wrapper">
           <div className="success-checkmark" />
-          <p style={{ color: "white" }}>Archivo/s subidos correctamente</p>
+          <p style={{ color: "black" }}>Archivo/s subidos correctamente</p>
         </div>
       )}
     </div>
