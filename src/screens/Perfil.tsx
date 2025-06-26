@@ -47,7 +47,9 @@ const Perfil = () => {
             correo: localStorage.getItem("userName") || "",
           });
         })
-        .catch((error) => console.error("Error al cargar datos del cliente", error));
+        .catch((error) =>
+          console.error("Error al cargar datos del cliente", error)
+        );
     } else if (userId) {
       // Si es Agente o Admin, carga datos de usuario
       ClientAxios.get(`/usuarios/${userId}`)
@@ -58,7 +60,9 @@ const Perfil = () => {
             // Si tienes más datos de usuario, aquí los agregas
           }));
         })
-        .catch((error) => console.error("Error al cargar datos del usuario", error));
+        .catch((error) =>
+          console.error("Error al cargar datos del usuario", error)
+        );
     }
   }, []);
 
@@ -96,9 +100,9 @@ const Perfil = () => {
         (typeof msg === "string"
           ? msg.toLowerCase().includes("incorrecta")
           : Array.isArray(msg) &&
-          msg.some((m: string) =>
-            m.toLowerCase().includes("contraseña actual es incorrecta")
-          ))
+            msg.some((m: string) =>
+              m.toLowerCase().includes("contraseña actual es incorrecta")
+            ))
       ) {
         setErrorMensaje("La contraseña actual es incorrecta.");
       } else {
@@ -145,14 +149,20 @@ const Perfil = () => {
 
         {rol === "Cliente" && (
           <>
-            <Text mb={2}>
+            <Text mb={2} color="black">
               <strong>Nombre Completo:</strong> {usuario.nombreCompleto}
             </Text>
-            <Text mb={2}>
+
+            <Text mb={2} color="black">
               <strong>Género:</strong> {usuario.genero}
             </Text>
-            <Text mb={2}>
+
+            <Text mb={2} color="black">
               <strong>Fecha de nacimiento:</strong> {usuario.fechaNacimiento}
+            </Text>
+
+            <Text mb={4} color="black">
+              <strong>Correo:</strong> {usuario.correo}
             </Text>
           </>
         )}
@@ -174,9 +184,9 @@ const Perfil = () => {
 
         <Flex justify="flex-start" mt={4}>
           <Button
-            bg={Colors.primaryColor}
+            bg={"gray.500"}
             color="white"
-            _hover={{ bg: Colors.hoverColor }}
+            _hover={{ bg: "gray.700" }}
             onClick={() => navigate(-1)}
           >
             Volver
@@ -191,9 +201,9 @@ const Perfil = () => {
         sizeRoot="md"
         footer={
           <Button
-            bg="pink.300"
+            bg="pink.400"
             color="white"
-            _hover={{ bg: "pink.400" }}
+            _hover={{ bg: "pink.500" }}
             borderRadius="full"
             onClick={guardarCambios}
           >
@@ -207,7 +217,9 @@ const Perfil = () => {
               <Input
                 placeholder="Nombre"
                 value={usuario.nombreCompleto}
-                onChange={(e) => setUsuario({ ...usuario, nombreCompleto: e.target.value })}
+                onChange={(e) =>
+                  setUsuario({ ...usuario, nombreCompleto: e.target.value })
+                }
                 borderColor="pink.200"
                 _hover={{ borderColor: "pink.300" }}
               />
@@ -226,7 +238,9 @@ const Perfil = () => {
                 placeholder="Fecha de nacimiento"
                 type="date"
                 value={usuario.fechaNacimiento}
-                onChange={(e) => setUsuario({ ...usuario, fechaNacimiento: e.target.value })}
+                onChange={(e) =>
+                  setUsuario({ ...usuario, fechaNacimiento: e.target.value })
+                }
                 borderColor="pink.200"
                 _hover={{ borderColor: "pink.300" }}
               />
@@ -278,7 +292,12 @@ const Perfil = () => {
             _hover={{ borderColor: "pink.300" }}
           /> */}
           {errorMensaje && (
-            <Text color="red.500" fontWeight="semibold" mt={2} textAlign="center">
+            <Text
+              color="red.500"
+              fontWeight="semibold"
+              mt={2}
+              textAlign="center"
+            >
               {errorMensaje}
             </Text>
           )}
