@@ -38,7 +38,6 @@ const ListHReembolsos = () => {
   const [firmaDataUrl, setFirmaDataUrl] = useState<string | null>(null);
   const idCliente = localStorage.getItem("idCliente");
   const [isContratoDialogOpen, setIsContratoDialogOpen] = useState(false);
-    const [isPagoDialogOpen, setIsPagoDialogOpen] = useState(false);
   interface SeguroCliente {
     id: string;
     archivosAprobados?: boolean;
@@ -252,18 +251,8 @@ const [clienteSeguroIdSeleccionado, setClienteSeguroIdSeleccionado] =
                       color="white"
                       _hover={{ bg: Colors.hoverColor }}
                       borderRadius="md"
-                      onClick={() => {
-                        setClienteSeleccionado(item);
-                        setArchivosCliente(item.archivos);
-                        console.log("Archivos del cliente:", item.archivos);
-                        setOpenModalArchivos(true);
-                      }}
-                      disabled={
-                        item.estado?.toLowerCase() === "aprobado" ||
-                        item.estado?.toLowerCase() === "rechazado"
-                      } // <--- Agregado
                     >
-                      Ver Archivos
+                      Historial Archivos
                     </Button>
                        <Button
                         bg={
