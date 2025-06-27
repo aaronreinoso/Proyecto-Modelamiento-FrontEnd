@@ -46,7 +46,7 @@ interface Cliente {
 interface ArchivoCliente {
   id: string;
   nombreArchivo: string;
-  url: string; // Asumiendo que la URL del archivo es un string
+  url: string;
 }
 
 const ListClientes = () => {
@@ -57,6 +57,13 @@ const ListClientes = () => {
   const [clienteParaContrato, setClienteParaContrato] = useState<Cliente | null>(null);
   const [clienteSeguroContrato, setClienteSeguroContrato] = useState<any>(null);
 
+  // Limpiar error automáticamente después de 3 segundos
+  useEffect(() => {
+    if (error) {
+      const timeout = setTimeout(() => setError(null), 3000);
+      return () => clearTimeout(timeout);
+    }
+  }, [error]);
 
   const handleEliminarCliente = async (id: string) => {
     try {
@@ -246,8 +253,8 @@ const ListClientes = () => {
                 >
                   {item.segurosCliente.length > 0
                     ? item.segurosCliente
-                      .map((sc) => sc.seguro?.nombre)
-                      .join(", ")
+                        .map((sc) => sc.seguro?.nombre)
+                        .join(", ")
                     : "No asignado"}
                 </Table.Cell>
                 <Table.Cell
@@ -292,19 +299,23 @@ const ListClientes = () => {
                     >
                       Asignar Seguro
                     </Button>
-                    <Button
-                      size="sm"
-                      bg={Colors.primaryColor}
-                      color="white"
-                      _hover={{ bg: Colors.hoverColor }}
-                      borderRadius="md"
-                      onClick={() => {
-                        setClienteSeleccionado(item); // Guarda cliente actual
-                        setOpenModalArchivos(true); // Abre el modal
-                      }}
-                    >
-                      Archivos
-                    </Button>
+<Button
+  size="sm"
+  bg={Colors.primaryColor}
+  color="white"
+  _hover={{ bg: Colors.hoverColor }}
+  borderRadius="md"
+  onClick={() => {
+    if (item.segurosCliente.length > 0) {
+      setClienteSeleccionado(item);
+      setOpenModalArchivos(true);
+    } else {
+      setError("Este cliente no tiene contratos activos.");
+    }
+  }}
+>
+  Archivos
+</Button>
                     <Button
                       size="sm"
                       bg={Colors.primaryColor}
@@ -316,6 +327,8 @@ const ListClientes = () => {
                           setClienteParaContrato(item);
                           setClienteSeguroContrato(item.segurosCliente[0]);
                           setOpenContratoModal(true);
+                        } else {
+                          setError("Este cliente no tiene contratos activos.");
                         }
                       }}
                     >
@@ -397,9 +410,9 @@ const ListClientes = () => {
                           _hover={{ bg: Colors.hoverColor }}
                           onClick={() => {
                             const link = document.createElement("a");
-                            link.href = archivo.url; // Asigna la URL del archivo
-                            link.download = archivo.nombreArchivo; // Opcional: sugiere nombre de descarga
-                            link.target = "_blank"; // Opcional: abre en nueva pestaña si es necesario
+                            link.href = archivo.url;
+                            link.download = archivo.nombreArchivo;
+                            link.target = "_blank";
                             document.body.appendChild(link);
                             link.click();
                             document.body.removeChild(link);
@@ -454,7 +467,6 @@ const ListClientes = () => {
             {/* Solo renderiza el PDF si hay datos válidos */}
             {clienteSeguroContrato && clienteSeguroContrato.seguro && (
               <>
-                {console.log("clienteSeguroContrato:", clienteSeguroContrato)}
                 <BlobProvider
                   document={
                     <ContratoPDF seguro={clienteSeguroContrato} cliente={clienteParaContrato} />

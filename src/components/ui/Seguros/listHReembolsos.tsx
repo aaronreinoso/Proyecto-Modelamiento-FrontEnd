@@ -183,14 +183,6 @@ const [clienteSeguroIdSeleccionado, setClienteSeguroIdSeleccionado] =
               >
                 Estado
               </Table.ColumnHeader>
-              <Table.ColumnHeader
-                textAlign="center"
-                border="1px solid #fbb6ce"
-                bg="#ffe0ec"
-                color="black"
-              >
-                Acciones
-              </Table.ColumnHeader>
             </Table.Row>
           </Table.Header>
 
@@ -237,71 +229,6 @@ const [clienteSeguroIdSeleccionado, setClienteSeguroIdSeleccionado] =
                   color="black"
                 >
                   {item.estado}
-                </Table.Cell>
-                <Table.Cell
-                  textAlign="right"
-                  py={3}
-                  border="1px solid #fbb6ce"
-                  color="black"
-                >
-                  <Flex justifyContent="center" gap={2}>
-                    <Button
-                      size="sm"
-                      bg={Colors.primaryColor}
-                      color="white"
-                      _hover={{ bg: Colors.hoverColor }}
-                      borderRadius="md"
-                    >
-                      Historial Archivos
-                    </Button>
-                       <Button
-                        bg={
-                          buttonStates.firmarContrato
-                            ? Colors.primaryColor
-                            : "gray.300"
-                        }
-                        color="white"
-                        _hover={{
-                          bg: buttonStates.firmarContrato
-                            ? Colors.hoverColor
-                            : "gray.300",
-                        }}
-                        onClick={() => {
-                          setSeguroAfirmar(item);
-                          setIsContratoDialogOpen(true);
-                        }}
-                        disabled={!buttonStates.firmarContrato}
-                        cursor={
-                          buttonStates.firmarContrato
-                            ? "pointer"
-                            : "not-allowed"
-                        }
-                      >
-                        Firmar Contrato
-                      </Button>
-                      <Button
-                        bg={
-                          buttonStates.cargarArchivos
-                            ? Colors.primaryColor
-                            : "gray.300"
-                        }
-                        color="white"
-                        _hover={{
-                          bg: buttonStates.cargarArchivos
-                            ? Colors.hoverColor
-                            : "gray.300",
-                        }}
-                        onClick={() => handleUploadFiles(item.id)}
-                        disabled={!buttonStates.cargarArchivos}
-                        cursor={
-                          buttonStates.cargarArchivos
-                            ? "pointer"
-                            : "not-allowed"
-                        }
-                      >
-                        Cargar Archivos
-                      </Button>
-                  </Flex>
                 </Table.Cell>
               </Table.Row>
             )})}

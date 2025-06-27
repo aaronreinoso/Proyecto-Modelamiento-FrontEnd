@@ -68,16 +68,6 @@ const NavClientes = () => {
             >
               Seguros
             </Button>
-
-            <Button
-              onClick={() => navigate("/GestionHistorialPago")}
-              bg={window.location.pathname === "/GestionHistorialPago" ? Colors.primaryColor : "white"}
-              color={window.location.pathname === "/GestionHistorialPago" ? "white" : "black"}
-              borderRadius="md"
-              _hover={{ bg: Colors.hoverColor }}
-            >
-              Historial de Pago
-            </Button>
         <Button 
           onClick={() => navigate("/GestionHistorialReembolsos")}
           bg={

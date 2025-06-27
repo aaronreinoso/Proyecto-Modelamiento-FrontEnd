@@ -50,7 +50,7 @@ interface Cliente {
 
 const ClienteSeguros = () => {
   const idCliente = localStorage.getItem("idCliente");
-    const [cliente, setCliente] = useState<Cliente | null>(null); // <--- NUEVO
+  const [cliente, setCliente] = useState<Cliente | null>(null); // <--- NUEVO
   const [clienteSeguro, setSeguros] = useState<SeguroCliente[]>([]);
   const [seguroAfirmar, setSeguroAfirmar] = useState<SeguroCliente | null>(
     null
@@ -71,6 +71,17 @@ const ClienteSeguros = () => {
   const [descripcion, setDescripcion] = useState("");
   const [seguroReembolso, setSeguroReembolso] = useState("");
   const [facturas, setFacturas] = useState<File[]>([]); // Archivos seleccionados
+
+  const [isHistorialPagoDialogOpen, setIsHistorialPagoDialogOpen] = useState(false);
+  const [historialPagos, setHistorialPagos] = useState<any[]>([]);
+  const [historialPagoSeguroNombre, setHistorialPagoSeguroNombre] = useState<string>("");
+  const [historialPagoValor, setHistorialPagoValor] = useState<number>(0);
+
+  const [historialSeguroNombre, setHistorialSeguroNombre] = useState<string>("");
+
+  // Cambia la función para que reciba el idClienteSeguro y nombre del seguro
+  const [isHistorialDialogOpen, setIsHistorialDialogOpen] = useState(false);
+  const [historialReembolsos, setHistorialReembolsos] = useState<any[]>([]);
 
   // Función para determinar el estado de los botones
   const getButtonStates = (item: SeguroCliente) => {
@@ -123,7 +134,38 @@ const ClienteSeguros = () => {
     }
   };
 
-// Obtener datos del cliente
+  const fetchHistorialPagos = async (idClienteSeguro: string, seguroNombre: string, valor: number) => {
+    try {
+      const response = await ClientAxios.get(`/pago/${idClienteSeguro}`);
+      setHistorialPagos(response.data?.pagos || []);
+      setHistorialPagoSeguroNombre(seguroNombre);
+      setHistorialPagoValor(valor);
+      setIsHistorialPagoDialogOpen(true);
+    } catch (error) {
+      setHistorialPagos([]);
+      setHistorialPagoSeguroNombre(seguroNombre);
+      setHistorialPagoValor(valor);
+      setIsHistorialPagoDialogOpen(true);
+      alert("Error al obtener el historial de pagos");
+    }
+  };
+
+
+  const fetchHistorialReembolsos = async (idClienteSeguro: string, seguroNombre: string) => {
+    try {
+      const response = await ClientAxios.get(`/reembolzos/reembolsosCliente/${idClienteSeguro}`);
+      setHistorialReembolsos(response.data || []);
+      setHistorialSeguroNombre(seguroNombre);
+      setIsHistorialDialogOpen(true);
+    } catch (error) {
+      setHistorialReembolsos([]);
+      setHistorialSeguroNombre(seguroNombre);
+      setIsHistorialDialogOpen(true);
+      alert("Error al obtener el historial de reembolsos");
+    }
+  };
+
+  // Obtener datos del cliente
   useEffect(() => {
     if (idCliente) {
       ClientAxios.get(`/clientes/${idCliente}`).then((res) => {
@@ -458,6 +500,16 @@ const ClienteSeguros = () => {
                       >
                         Cargar Archivos
                       </Button>
+                      <Button
+                        bg="purple.400"
+                        color="white"
+                        _hover={{ bg: "purple.600" }}
+                        onClick={async () => {
+                          await fetchHistorialPagos(item.id, item.seguro.nombre, item.seguro.valoraPagar);
+                        }}
+                      >
+                        Historial Pagos
+                      </Button>
                     </Flex>
                   </Table.Cell>
                 </Table.Row>
@@ -465,6 +517,78 @@ const ClienteSeguros = () => {
             })}
           </Table.Body>
         </Table.Root>
+        <GenericDialog
+          isOpen={isHistorialPagoDialogOpen}
+          onClose={() => setIsHistorialPagoDialogOpen(false)}
+          title={`Historial de Pagos - ${historialPagoSeguroNombre}`}
+          size="lg"
+        >
+          <Box>
+            {historialPagos.length === 0 ? (
+              <Text color="gray.500">No hay historial de pagos para este seguro.</Text>
+            ) : (
+              <Table.Root width="100%">
+                <Table.Header>
+                  <Table.Row>
+                    <Table.ColumnHeader
+                      textAlign="center"
+                      border="1px solid #fbb6ce"
+                      bg="#ffe0ec"
+                      color="black"
+                    >
+                      Fecha de Pago
+                    </Table.ColumnHeader>
+                    <Table.ColumnHeader
+                      textAlign="center"
+                      border="1px solid #fbb6ce"
+                      bg="#ffe0ec"
+                      color="black"
+                    >
+                      Seguro
+                    </Table.ColumnHeader>
+                    <Table.ColumnHeader
+                      textAlign="center"
+                      border="1px solid #fbb6ce"
+                      bg="#ffe0ec"
+                      color="black"
+                    >
+                      Valor
+                    </Table.ColumnHeader>
+                  </Table.Row>
+                </Table.Header>
+                <Table.Body>
+                  {historialPagos.map((pago, idx) => (
+                    <Table.Row key={pago.id || idx}>
+                      <Table.Cell
+                        textAlign="center"
+                        border="1px solid #fbb6ce"
+                        color="black"
+                      >
+                        {pago.fecha
+                          ? new Date(pago.fecha).toLocaleDateString()
+                          : "N/A"}
+                      </Table.Cell>
+                      <Table.Cell
+                        textAlign="center"
+                        border="1px solid #fbb6ce"
+                        color="black"
+                      >
+                        {historialPagoSeguroNombre}
+                      </Table.Cell>
+                      <Table.Cell
+                        textAlign="center"
+                        border="1px solid #fbb6ce"
+                        color="black"
+                      >
+                        ${historialPagoValor}
+                      </Table.Cell>
+                    </Table.Row>
+                  ))}
+                </Table.Body>
+              </Table.Root>
+            )}
+          </Box>
+        </GenericDialog>
       </Box>
       <GenericDialog
         isOpen={isReembolsoDialogOpen}
@@ -691,7 +815,7 @@ const ClienteSeguros = () => {
           />
         </Box>
       </GenericDialog>
- {seguroAfirmar && cliente && (
+      {seguroAfirmar && cliente && (
         <BlobProvider
           document={
             <ContratoPDF
@@ -700,8 +824,8 @@ const ClienteSeguros = () => {
                 pago: String(seguroAfirmar.pago),
                 firma:
                   typeof seguroAfirmar.firma === "string" ||
-                  seguroAfirmar.firma === null ||
-                  seguroAfirmar.firma === undefined
+                    seguroAfirmar.firma === null ||
+                    seguroAfirmar.firma === undefined
                     ? seguroAfirmar.firma
                     : null,
               }}
