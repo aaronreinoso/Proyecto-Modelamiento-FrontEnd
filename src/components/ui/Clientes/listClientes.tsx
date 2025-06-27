@@ -22,18 +22,24 @@ interface Cliente {
   id: string;
   nombreCompleto: string;
   celular: string;
+  cedula: string;
   usuario: {
     correo: string;
   };
+
   segurosCliente: {
     id: string;
     archivosAprobados: boolean;
     firma?: string | null;
+    fechaInicioContrato: string;
+    fechaFinContrato: string;
     seguro: {
       id: string;
       nombre: string;
-      tipo: string;
-    } | null;
+      tipoPago: string;
+      valoraPagar: number;
+      duracion: string;
+    };
   }[];
 }
 
@@ -48,6 +54,9 @@ const ListClientes = () => {
   const [clientes, setClientes] = useState<Cliente[]>([]);
 
   const [error, setError] = useState<string | null>(null);
+  const [clienteParaContrato, setClienteParaContrato] = useState<Cliente | null>(null);
+  const [clienteSeguroContrato, setClienteSeguroContrato] = useState<any>(null);
+
 
   const handleEliminarCliente = async (id: string) => {
     try {
@@ -108,7 +117,7 @@ const ListClientes = () => {
 
   useEffect(() => {
     const fetchClientes = async () => {
-      ClientAxios.get("/Clientes").then((response) => {
+      ClientAxios.get("/clientes").then((response) => {
         const data = response.data;
         setClientes(data);
       });
@@ -237,8 +246,8 @@ const ListClientes = () => {
                 >
                   {item.segurosCliente.length > 0
                     ? item.segurosCliente
-                        .map((sc) => sc.seguro?.nombre)
-                        .join(", ")
+                      .map((sc) => sc.seguro?.nombre)
+                      .join(", ")
                     : "No asignado"}
                 </Table.Cell>
                 <Table.Cell
@@ -303,13 +312,10 @@ const ListClientes = () => {
                       _hover={{ bg: Colors.hoverColor }}
                       borderRadius="md"
                       onClick={() => {
-                        // Si hay más de un seguro, puedes mostrar un select, aquí solo toma el primero como ejemplo
                         if (item.segurosCliente.length > 0) {
-                          setSeguroContratoSeleccionado(item.segurosCliente[0]);
-                          setClienteSeleccionado(item);
+                          setClienteParaContrato(item);
+                          setClienteSeguroContrato(item.segurosCliente[0]);
                           setOpenContratoModal(true);
-                        } else {
-                          setSeguroContratoSeleccionado(null);
                         }
                       }}
                     >
@@ -411,49 +417,74 @@ const ListClientes = () => {
             )}
           </Table.Body>
         </Table.Root>
+        {openContratoModal && clienteParaContrato && clienteSeguroContrato && clienteSeguroContrato.seguro && (
+          <GenericDialog
+            isOpen={openContratoModal}
+            onClose={() => setOpenContratoModal(false)}
+            title="Contrato de Seguro"
+            size="lg"
+          >
+            <Box mb={4}>
+              <Text fontSize="sm" color="gray.600" mb={2}>
+                Solo aparecen los seguros que ya han sido firmados.
+              </Text>
+              <GenericSelect
+                label="Seleccione un seguro"
+                items={clienteParaContrato.segurosCliente
+                  .filter(
+                    (sc) =>
+                      sc.firma &&
+                      sc.firma !== null &&
+                      sc.firma !== undefined &&
+                      sc.firma !== "" &&
+                      sc.firma !== "null"
+                  )
+                  .map((sc) => ({
+                    value: sc.id,
+                    label: sc.seguro?.nombre ?? "No asignado",
+                  }))}
+                value={clienteSeguroContrato.id}
+                onChange={(value) => {
+                  const seguroSel = clienteParaContrato.segurosCliente.find((sc) => sc.id === value);
+                  if (seguroSel) setClienteSeguroContrato(seguroSel);
+                }}
+                placeholder="Selecciona un seguro"
+              />
+            </Box>
+            {/* Solo renderiza el PDF si hay datos válidos */}
+            {clienteSeguroContrato && clienteSeguroContrato.seguro && (
+              <>
+                {console.log("clienteSeguroContrato:", clienteSeguroContrato)}
+                <BlobProvider
+                  document={
+                    <ContratoPDF seguro={clienteSeguroContrato} cliente={clienteParaContrato} />
+                  }
+                >
+                  {({ url }) =>
+                    url ? (
+                      <Box maxH="75vh" overflowY="auto" px={2}>
+                        <iframe
+                          src={url}
+                          width="100%"
+                          height="600px"
+                          style={{ border: "none" }}
+                          title="Contrato PDF"
+                        />
+                      </Box>
+                    ) : (
+                      <Flex justifyContent="center" alignItems="center" minH="300px">
+                        <Text fontSize="lg" fontWeight="medium" color="gray.600">
+                          Cargando contrato...
+                        </Text>
+                      </Flex>
+                    )
+                  }
+                </BlobProvider>
+              </>
+            )}
+          </GenericDialog>
+        )}
       </Box>
-
-      {openContratoModal && seguroContratoSeleccionado && (
-        <BlobProvider
-          document={
-            <ContratoPDF
-              seguro={{
-                ...seguroContratoSeleccionado,
-                pago: String(seguroContratoSeleccionado.archivosAprobados),
-                // Puedes mapear los campos necesarios aquí
-              }}
-              firma={seguroContratoSeleccionado.firma}
-            />
-          }
-        >
-          {({ url }) =>
-            url ? (
-              <GenericDialog
-                isOpen={openContratoModal}
-                onClose={() => setOpenContratoModal(false)}
-                title="Contrato de Seguro"
-                size="lg"
-              >
-                <Box maxH="75vh" overflowY="auto" px={2}>
-                  <iframe
-                    src={url}
-                    width="100%"
-                    height="600px"
-                    style={{ border: "none" }}
-                    title="Contrato PDF"
-                  />
-                </Box>
-              </GenericDialog>
-            ) : (
-              <Flex justifyContent="center" alignItems="center" minH="300px">
-                <Text fontSize="lg" fontWeight="medium" color="gray.600">
-                  Cargando contrato...
-                </Text>
-              </Flex>
-            )
-          }
-        </BlobProvider>
-      )}
     </Box>
   );
 };

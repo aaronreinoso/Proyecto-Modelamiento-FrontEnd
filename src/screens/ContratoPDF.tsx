@@ -1,5 +1,11 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
-import logo from "@/assets/logo.png"; // Asegúrate que esté accesible vía bundler
+import logo from "@/assets/logo.png";
+interface Cliente {
+  nombreCompleto: string;
+  usuario: { correo: string };
+  celular: string;
+  cedula: string;
+}
 interface SeguroCliente {
   id: string;
   nombre: string;
@@ -10,6 +16,7 @@ interface SeguroCliente {
   fechaProximoPago: string;
   fechaInicioContrato: string;
   fechaFinContrato: string;
+  firma?: string | null;
   seguro: {
     id: string;
     nombre: string;
@@ -19,8 +26,20 @@ interface SeguroCliente {
   };
 }
 
-const ContratoPDF = ({ seguro }: { seguro: SeguroCliente }) => (
-<Document>
+// Props SIMPLIFICADOS: SIEMPRE recibe ambos
+interface ContratoPDFProps {
+  seguro: SeguroCliente;
+  cliente?: Cliente;
+}
+
+// Componente
+const ContratoPDF = ({ seguro, cliente }: ContratoPDFProps) => {
+  const firmaSrc = seguro.firma?.startsWith("data:image")
+    ? seguro.firma
+    : `data:image/png;base64,${seguro.firma}`;
+
+  return (
+    <Document>
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
           <Image src={logo} style={styles.logo} />
@@ -32,6 +51,11 @@ const ContratoPDF = ({ seguro }: { seguro: SeguroCliente }) => (
           <Text>
             Este contrato es celebrado entre el cliente y Kitty Seguros S.A., representado
             en esta página por su mascota institucional Hello Kitty.
+          </Text>
+          <Text>
+            Nombre del cliente: {cliente?.nombreCompleto}
+            {"\n"}Correo: {cliente?.usuario.correo}
+            {"\n"}Cedula: {cliente?.cedula}
           </Text>
           <Text>
             Seguro contratado: {seguro.seguro.nombre}
@@ -56,6 +80,13 @@ const ContratoPDF = ({ seguro }: { seguro: SeguroCliente }) => (
 
         <View style={styles.signatureContainer}>
           <Text style={styles.signatureLabel}>Firma del Cliente</Text>
+          {/* Mostrar imagen de la firma si existe */}
+          {seguro.firma && (
+            <Image
+              src={firmaSrc}
+              style={{ width: 120, height: 60, alignSelf: "center", marginBottom: 5 }}
+            />
+          )}
           <View style={styles.signatureLine} />
         </View>
 
@@ -64,7 +95,8 @@ const ContratoPDF = ({ seguro }: { seguro: SeguroCliente }) => (
         </View>
       </Page>
     </Document>
-);
+  );
+};
 
 export default ContratoPDF;
 
@@ -74,11 +106,11 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: "Helvetica",
     lineHeight: 1.6,
-   border: "4px solid #fbb6ce",
+    border: "4px solid #fbb6ce",
   },
   title: {
     fontSize: 18,
-    fontWeight: "bold",    
+    fontWeight: "bold",
     textDecoration: "underline",
   },
   header: {

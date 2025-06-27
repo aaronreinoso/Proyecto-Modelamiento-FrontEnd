@@ -41,8 +41,16 @@ interface SeguroCliente {
   firma: boolean | string | null; // Puede ser boolean, string (base64), o null
 }
 
+interface Cliente {
+  nombreCompleto: string;
+  usuario: { correo: string };
+  celular: string;
+  cedula: string;
+}
+
 const ClienteSeguros = () => {
   const idCliente = localStorage.getItem("idCliente");
+    const [cliente, setCliente] = useState<Cliente | null>(null); // <--- NUEVO
   const [clienteSeguro, setSeguros] = useState<SeguroCliente[]>([]);
   const [seguroAfirmar, setSeguroAfirmar] = useState<SeguroCliente | null>(
     null
@@ -115,6 +123,15 @@ const ClienteSeguros = () => {
     }
   };
 
+// Obtener datos del cliente
+  useEffect(() => {
+    if (idCliente) {
+      ClientAxios.get(`/clientes/${idCliente}`).then((res) => {
+        setCliente(res.data);
+      });
+    }
+  }, [idCliente]);
+
   // Efecto para cargar seguros inicialmente
   useEffect(() => {
     if (idCliente) {
@@ -140,7 +157,7 @@ const ClienteSeguros = () => {
     setClienteSeguroIdSeleccionado(clienteSeguroId);
   };
 
-  const handlePago = async()=> {
+  const handlePago = async () => {
     const numero = numeroTarjeta.replace(/\s+/g, "");
     if (!numero) {
       alert("El número de tarjeta es obligatorio.");
@@ -375,10 +392,10 @@ const ClienteSeguros = () => {
                   >
                     {item.fechaFinContrato && item.fechaInicioContrato
                       ? (new Date(item.fechaFinContrato).getFullYear() -
-                          new Date(item.fechaInicioContrato).getFullYear()) *
-                          12 +
-                        (new Date(item.fechaFinContrato).getMonth() -
-                          new Date(item.fechaInicioContrato).getMonth())
+                        new Date(item.fechaInicioContrato).getFullYear()) *
+                      12 +
+                      (new Date(item.fechaFinContrato).getMonth() -
+                        new Date(item.fechaInicioContrato).getMonth())
                       : "N/A"}
                   </Table.Cell>
                   <Table.Cell
@@ -674,14 +691,21 @@ const ClienteSeguros = () => {
           />
         </Box>
       </GenericDialog>
-      {seguroAfirmar && (
+ {seguroAfirmar && cliente && (
         <BlobProvider
           document={
             <ContratoPDF
               seguro={{
                 ...seguroAfirmar,
                 pago: String(seguroAfirmar.pago),
+                firma:
+                  typeof seguroAfirmar.firma === "string" ||
+                  seguroAfirmar.firma === null ||
+                  seguroAfirmar.firma === undefined
+                    ? seguroAfirmar.firma
+                    : null,
               }}
+              cliente={cliente}
             />
           }
         >
@@ -695,7 +719,6 @@ const ClienteSeguros = () => {
                 title="Contrato de Seguro"
               >
                 <Box maxH="75vh" overflowY="auto" px={2}>
-                  Add commentMore actions
                   <Stack gap={6}>
                     <Box
                       border="1px solid #fbb6ce"
@@ -730,7 +753,6 @@ const ClienteSeguros = () => {
               </GenericDialog>
             ) : (
               <Flex justifyContent="center" alignItems="center" minH="300px">
-                Add commentMore actions
                 <Text fontSize="lg" fontWeight="medium" color="gray.600">
                   Cargando contrato...
                 </Text>
