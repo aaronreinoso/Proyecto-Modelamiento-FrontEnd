@@ -523,7 +523,7 @@ const ClienteSeguros = () => {
           title={`Historial de Pagos - ${historialPagoSeguroNombre}`}
           size="lg"
         >
-          <Box>
+          <Box borderRadius="xl" overflow="hidden" border="1px solid #fbb6ce">
             {historialPagos.length === 0 ? (
               <Text color="gray.500">No hay historial de pagos para este seguro.</Text>
             ) : (

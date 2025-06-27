@@ -14,7 +14,6 @@ import { useEffect, useState } from "react";
 import ClientAxios from "@/config/axios";
 import { useNavigate } from "react-router-dom";
 import GenericDialog from "../dialog";
-import GenericSelect from "../select";
 
 interface Reembolso {
   id: string;
