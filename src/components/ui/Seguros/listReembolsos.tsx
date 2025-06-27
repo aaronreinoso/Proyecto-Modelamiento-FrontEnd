@@ -16,23 +16,16 @@ import { useNavigate } from "react-router-dom";
 import GenericDialog from "../dialog";
 import GenericSelect from "../select";
 
-interface Cliente {
+interface Reembolso {
   id: string;
-  nombreCompleto: string;
-  celular: string;
-  usuario: {
-    correo: string;
-  };
-  segurosCliente: {
-    id: string;
-    archivosAprobados: boolean;
-    monto?: number; // Agrega la propiedad monto como opcional
-    seguro: {
-      id: string;
-      nombre: string;
-      tipo: string;
-    } | null;
-  }[];
+  motivo: string;
+  monto: number;
+  descripcion: string;
+  archivos: ArchivoCliente[];
+  nombreCompletoCliente: string;
+  correoCliente: string;
+  nombreSeguro: string;
+  estado: string;
 }
 
 interface ArchivoCliente {
@@ -43,26 +36,16 @@ interface ArchivoCliente {
 
 const ListReembolsos = () => {
   const navigate = useNavigate();
-  const [clientes, setClientes] = useState<Cliente[]>([]);
+  const [reembolsos, setReembolsos] = useState<Reembolso[]>([]);
 
   const [error, setError] = useState<string | null>(null);
 
-  const handleEliminarCliente = async (id: string) => {
-    try {
-      const { status } = await ClientAxios.delete(`/clientes/${id}`);
-      if (status === 200) {
-        setClientes(clientes.filter((cliente) => cliente.id !== id));
-      }
-    } catch (error) {
-      console.error("Error al eliminar cliente:", error);
-      setError("Error al eliminar el cliente");
-    }
-  };
+  const [mensaje, setMensaje] = useState<string | null>(null);
 
   const [archivosCliente, setArchivosCliente] = useState<ArchivoCliente[]>([]);
   const [openModalArchivos, setOpenModalArchivos] = useState(false);
   const [clienteSeleccionado, setClienteSeleccionado] =
-    useState<Cliente | null>(null);
+    useState<Reembolso | null>(null);
   const [clienteSeguroSeleccionado, setClienteSeguroSeleccionado] = useState<
     string | null
   >(null);
@@ -103,21 +86,23 @@ const ListReembolsos = () => {
   };
 
   useEffect(() => {
-    const fetchClientes = async () => {
-      ClientAxios.get("/Clientes").then((response) => {
-        const data = response.data;
-        console.log("🚀 ~ ClientAxios.get ~ data:", data);
-        setClientes(data);
-      });
+    const fetchReembolsos = async () => {
+      try {
+        const response = await ClientAxios.get("/reembolzos");
+        console.log("Reembolsos obtenidos:", response.data);
+        setReembolsos(response.data);
+      } catch (error) {
+        setError("Error al obtener los reembolsos");
+      }
     };
-    fetchClientes();
+    fetchReembolsos();
   }, []);
 
   return (
     <Box bg={Colors.pageBgColor} minH="100vh">
       <Box height="1px" bg={Colors.inputBorder} mb={6} />
       <Heading size="lg" mb={4} color={Colors.labelColor} textAlign="center">
-        Lista de Clientes
+        Lista de Reembolsos
       </Heading>
 
       <Flex justifyContent="flex-end" mb={4}></Flex>
@@ -143,6 +128,7 @@ const ListReembolsos = () => {
             <Table.Column textAlign="center" />
             <Table.Column textAlign="center" />
             <Table.Column textAlign="center" />
+            <Table.Column textAlign="center" />
           </Table.ColumnGroup>
 
           <Table.Header>
@@ -153,7 +139,7 @@ const ListReembolsos = () => {
                 bg="#ffe0ec"
                 color="black"
               >
-                Nombre
+                Cliente
               </Table.ColumnHeader>
               <Table.ColumnHeader
                 textAlign="center"
@@ -178,7 +164,23 @@ const ListReembolsos = () => {
                 bg="#ffe0ec"
                 color="black"
               >
+                Motivo
+              </Table.ColumnHeader>
+              <Table.ColumnHeader
+                textAlign="center"
+                border="1px solid #fbb6ce"
+                bg="#ffe0ec"
+                color="black"
+              >
                 Monto
+              </Table.ColumnHeader>
+              <Table.ColumnHeader
+                textAlign="center"
+                border="1px solid #fbb6ce"
+                bg="#ffe0ec"
+                color="black"
+              >
+                Estado
               </Table.ColumnHeader>
               <Table.ColumnHeader
                 textAlign="center"
@@ -192,7 +194,7 @@ const ListReembolsos = () => {
           </Table.Header>
 
           <Table.Body>
-            {clientes?.map((item: Cliente) => (
+            {reembolsos.map((item) => (
               <Table.Row key={item.id} bg="white" _hover={{ bg: "pink.50" }}>
                 <Table.Cell
                   textAlign="center"
@@ -200,7 +202,7 @@ const ListReembolsos = () => {
                   border="1px solid #fbb6ce"
                   color="black"
                 >
-                  {item.nombreCompleto}
+                  {item.nombreCompletoCliente}
                 </Table.Cell>
                 <Table.Cell
                   textAlign="center"
@@ -208,7 +210,7 @@ const ListReembolsos = () => {
                   border="1px solid #fbb6ce"
                   color="black"
                 >
-                  {item.usuario.correo}
+                  {item.correoCliente}
                 </Table.Cell>
 
                 <Table.Cell
@@ -217,11 +219,7 @@ const ListReembolsos = () => {
                   border="1px solid #fbb6ce"
                   color="black"
                 >
-                  {item.segurosCliente.length > 0
-                    ? item.segurosCliente
-                        .map((sc) => sc.seguro?.nombre)
-                        .join(", ")
-                    : "No asignado"}
+                  {item.nombreSeguro || "No asignado"}
                 </Table.Cell>
                 <Table.Cell
                   textAlign="center"
@@ -229,13 +227,23 @@ const ListReembolsos = () => {
                   border="1px solid #fbb6ce"
                   color="black"
                 >
-                  {item.segurosCliente.length > 0
-                    ? item.segurosCliente
-                        .map((sc) =>
-                          sc.monto ? `$${sc.monto}` : "No disponible"
-                        )
-                        .join(", ")
-                    : "No disponible"}
+                  {item.motivo}
+                </Table.Cell>
+                <Table.Cell
+                  textAlign="center"
+                  py={3}
+                  border="1px solid #fbb6ce"
+                  color="black"
+                >
+                  ${item.monto}
+                </Table.Cell>
+                <Table.Cell
+                  textAlign="center"
+                  py={3}
+                  border="1px solid #fbb6ce"
+                  color="black"
+                >
+                  {item.estado}
                 </Table.Cell>
                 <Table.Cell
                   textAlign="right"
@@ -251,111 +259,173 @@ const ListReembolsos = () => {
                       _hover={{ bg: Colors.hoverColor }}
                       borderRadius="md"
                       onClick={() => {
-                        setClienteSeleccionado(item); // Guarda cliente actual
-                        setOpenModalArchivos(true); // Abre el modal
+                        setClienteSeleccionado(item);
+                        setArchivosCliente(item.archivos);
+                        console.log("Archivos del cliente:", item.archivos);
+                        setOpenModalArchivos(true);
                       }}
+                      disabled={
+                        item.estado?.toLowerCase() === "aprobado" ||
+                        item.estado?.toLowerCase() === "rechazado"
+                      } // <--- Agregado
                     >
-                      Ver detalles
+                      Ver Archivos
                     </Button>
                   </Flex>
                 </Table.Cell>
               </Table.Row>
             ))}
             {/* GenericDialog modificado */}
-            {clienteSeleccionado && (
-              <GenericDialog
-                isOpen={openModalArchivos}
-                onClose={() => {
-                  setOpenModalArchivos(false);
-                  setClienteSeleccionado(null);
-                  setArchivosCliente([]);
-                }}
-                title="Archivos de Reembolso"
-                footer={
-                  <Flex gap={3} justifyContent="flex-end">
-                    <Button
-                      variant="outline"
-                      onClick={() => {
+            <GenericDialog
+              isOpen={openModalArchivos}
+              onClose={() => {
+                setOpenModalArchivos(false);
+                setArchivosCliente([]);
+                setClienteSeleccionado(null);
+              }}
+              title="Archivos de Reembolso"
+              footer={
+                <Flex gap={3} justifyContent="flex-end">
+                  {/* <Button
+                    variant="outline"
+                    onClick={() => {
+                      setOpenModalArchivos(false);
+                      setArchivosCliente([]);
+                      setClienteSeguroSeleccionado(null);
+                    }}
+                  >
+                    Cerrar
+                  </Button> */}
+                  <Button
+                    bg={Colors.primaryColor}
+                    color="white"
+                    _hover={{ bg: Colors.hoverColor }}
+                    onClick={async () => {
+                      console.log(
+                        "Cliente seleccionado:",
+                        clienteSeleccionado?.id
+                      );
+                      if (!clienteSeleccionado) return;
+                      try {
+                        await ClientAxios.patch(
+                          `/reembolzos/actualizarEstado/${clienteSeleccionado.id}`,
+                          { estado: "Aprobado" },
+                          { headers: { "Content-Type": "application/json" } }
+                        );
                         setOpenModalArchivos(false);
                         setArchivosCliente([]);
-                      }}
-                    >
-                      Cancelar
-                    </Button>
-                    <Button
-                      bg={Colors.primaryColor}
-                      color="white"
-                      _hover={{ bg: Colors.hoverColor }}
-                      onClick={() => {
-                        handleAprobarArchivos(
-                          clienteSeguroSeleccionado as string
+                        setClienteSeleccionado(null);
+                        setMensaje("Reembolso aprobado correctamente");
+                        // Opcional: recarga la lista
+                        const response = await ClientAxios.get("/reembolzos");
+                        setReembolsos(response.data);
+                        setTimeout(() => {
+                          setMensaje(null);
+                        }, 3000);
+                      } catch (error) {
+                        setError("Error al aprobar el reembolso");
+                      }
+                    }}
+                  >
+                    Aprobar
+                  </Button>
+
+                  <Button
+                    bg="gray.600"
+                    color="white"
+                    _hover={{ bg: "gray.800" }}
+                    onClick={async () => {
+                      if (!clienteSeleccionado) return;
+                      try {
+                        await ClientAxios.patch(
+                          `/reembolzos/actualizarEstado/${clienteSeleccionado.id}`,
+                          { estado: "Rechazado" },
+                          { headers: { "Content-Type": "application/json" } }
                         );
-                      }}
-                    >
-                      Aceptar
-                    </Button>
-                  </Flex>
-                }
-                size="md"
-              >
-                <GenericSelect
-                  label="Seguros del Cliente"
-                  items={clienteSeleccionado.segurosCliente.map((sc) => ({
-                    value: sc.id,
-                    label: sc.seguro?.nombre ?? "No asignado",
-                  }))}
-                  placeholder="Selecciona un seguro"
-                  onChange={(value) => {
-                    const seguroSeleccionado =
-                      clienteSeleccionado.segurosCliente.find(
-                        (sc) => sc.id === value
-                      );
-                    if (seguroSeleccionado)
-                      handleRevisarArchivos(seguroSeleccionado);
-                  }}
-                />
-                {archivosCliente.length > 0 ? (
-                  <Stack gap={2} mt={4}>
-                    {archivosCliente.map((archivo, index) => (
-                      <Box
-                        key={index}
-                        p={2}
-                        border="1px solid #fbb6ce"
-                        borderRadius="md"
-                        bg="pink.50"
-                        color={Colors.labelColor}
-                        justifyContent={"space-between"}
-                        display="flex"
-                      >
-                        {archivo.nombreArchivo}
-                        <Button
-                          size="xs"
-                          ml={2}
-                          bg={Colors.primaryColor}
-                          color="black"
-                          _hover={{ bg: Colors.hoverColor }}
-                          onClick={() => {
-                            const link = document.createElement("a");
-                            link.href = archivo.url;
-                            link.download = archivo.nombreArchivo;
-                            link.target = "_blank";
-                            document.body.appendChild(link);
-                            link.click();
-                            document.body.removeChild(link);
-                          }}
-                        >
-                          Descargar
-                        </Button>
-                      </Box>
-                    ))}
-                  </Stack>
-                ) : (
-                  <Text mt={4}>
-                    No hay archivos de reembolso disponibles para este seguro.
+                        setOpenModalArchivos(false);
+                        setArchivosCliente([]);
+                        setClienteSeleccionado(null);
+                        setMensaje("Reembolso rechazado correctamente");
+                        // Opcional: recarga la lista
+                        const response = await ClientAxios.get("/reembolzos");
+                        setReembolsos(response.data);
+                        setTimeout(() => {
+                          setMensaje(null);
+                        }, 3000);
+                      } catch (error) {
+                        setError("Error al rechazar el reembolso");
+                      }
+                    }}
+                  >
+                    Rechazar
+                  </Button>
+                </Flex>
+              }
+              size="md"
+            >
+              {/* Información de la solicitud */}
+              {clienteSeleccionado && (
+                <Box mb={4} p={3} borderRadius="md" bg="pink.100">
+                  <Text>
+                    <b>Cliente:</b> {clienteSeleccionado.nombreCompletoCliente}
                   </Text>
-                )}
-              </GenericDialog>
-            )}
+                  <Text>
+                    <b>Seguro:</b> {clienteSeleccionado.nombreSeguro}
+                  </Text>
+                  <Text>
+                    <b>Motivo:</b> {clienteSeleccionado.motivo}
+                  </Text>
+                  <Text>
+                    <b>Monto:</b> ${clienteSeleccionado.monto}
+                  </Text>
+                  <Text>
+                    <b>Descripción:</b> {clienteSeleccionado.descripcion}
+                  </Text>
+                </Box>
+              )}
+
+              {/* Archivos */}
+              {archivosCliente.length > 0 ? (
+                <Stack gap={2} mt={4}>
+                  {archivosCliente.map((archivo, index) => (
+                    <Box
+                      key={index}
+                      p={2}
+                      border="1px solid #fbb6ce"
+                      borderRadius="md"
+                      bg="pink.50"
+                      color={Colors.labelColor}
+                      justifyContent={"space-between"}
+                      display="flex"
+                    >
+                      {archivo?.nombreArchivo}
+                      <Button
+                        size="xs"
+                        ml={2}
+                        bg={Colors.primaryColor}
+                        color="black"
+                        _hover={{ bg: Colors.hoverColor }}
+                        onClick={() => {
+                          const link = document.createElement("a");
+                          link.href = archivo.url;
+                          link.download = archivo.nombreArchivo;
+                          link.target = "_blank";
+                          document.body.appendChild(link);
+                          link.click();
+                          document.body.removeChild(link);
+                        }}
+                      >
+                        Descargar
+                      </Button>
+                    </Box>
+                  ))}
+                </Stack>
+              ) : (
+                <Text mt={4}>
+                  No hay archivos de reembolso disponibles para este seguro.
+                </Text>
+              )}
+            </GenericDialog>
           </Table.Body>
         </Table.Root>
       </Box>
