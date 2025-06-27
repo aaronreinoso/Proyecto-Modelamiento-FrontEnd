@@ -7,6 +7,9 @@ import { useNavigate } from "react-router-dom";
 
 const Nav = () => {
   const roleName = localStorage.getItem("roleName");
+  // Obtener solo la parte antes del @ del correo
+  const userEmail = localStorage.getItem("userName") || "Usuario";
+  const userNameOnly = userEmail.includes("@") ? userEmail.split("@")[0] : userEmail;
 
   const navigate = useNavigate();
 
@@ -24,9 +27,10 @@ const Nav = () => {
         my={10}
         gap={4}
       >
+        {/* Saludo e icono a la izquierda */}
         <Flex alignItems="center" gap={2} wrap="wrap">
           <Heading size={{ base: "md", md: "xl" }} color="black">
-            Gestion Admin
+            {`Hola, ${userNameOnly}.`}
           </Heading>
           <Image
             src={logo}
@@ -35,6 +39,13 @@ const Nav = () => {
             borderRadius="full"
           />
         </Flex>
+        {/* Gestion Admin centrado */}
+        <Flex flex="1" justifyContent="center">
+          <Heading size={{ base: "md", md: "xl" }} color="black">
+            Gestion Admin
+          </Heading>
+        </Flex>
+        {/* Perfil y cerrar sesión a la derecha */}
         <Flex alignItems="center" gap={2} wrap="wrap">
           <TopActionButton
             ariaLabel="Perfil"
@@ -73,7 +84,7 @@ const Nav = () => {
             Usuarios
           </Button>
         )}
-        
+
         {roleName === "Administrador" && (
           <Button
             onClick={() => navigate("/gestion-seguros")}
@@ -111,28 +122,26 @@ const Nav = () => {
           >
             Clientes
           </Button>
-          
         ) : null}
         {roleName === "Administrador" && (
-        <Button 
-          onClick={() => navigate("/GestionReembolsos")}
-          bg={
-            window.location.pathname === "/GestionReembolsos"
-              ? Colors.primaryColor
-              : "white"
-          }
-          color={
-            window.location.pathname === "/GestionReembolsos"
-              ? "white"
-              : "black"
-          }
-          borderRadius="md"
-          _hover={{ bg: Colors.hoverColor }}
-        >
-          Aceptar Reembolso
-        </Button>
-         )}
-        
+          <Button
+            onClick={() => navigate("/GestionReembolsos")}
+            bg={
+              window.location.pathname === "/GestionReembolsos"
+                ? Colors.primaryColor
+                : "white"
+            }
+            color={
+              window.location.pathname === "/GestionReembolsos"
+                ? "white"
+                : "black"
+            }
+            borderRadius="md"
+            _hover={{ bg: Colors.hoverColor }}
+          >
+            Aceptar Reembolso
+          </Button>
+        )}
       </Flex>
     </Box>
   );
