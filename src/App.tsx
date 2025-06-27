@@ -20,6 +20,7 @@ import Home from "./screens/Home";
 import Login from "./screens/Login";
 import Perfil from "./screens/Perfil";
 import GestionReembolsos from "./screens/GestionReembolso";
+import GestionHistorialReembolsos from "./screens/GestionHistorialReembolsos";
 
 function App() {
   return (
@@ -194,6 +195,16 @@ function App() {
               {/* Solo cliente */}
               <Nav />
               <GestionReembolsos />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/GestionHistorialReembolsos"
+          element={
+            <ProtectedRoute allowedRoles={["Cliente"]}>
+              {/* Solo cliente */}
+              <NavClientes />
+              <GestionHistorialReembolsos />
             </ProtectedRoute>
           }
         />

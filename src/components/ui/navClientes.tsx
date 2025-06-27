@@ -78,8 +78,25 @@ const NavClientes = () => {
             >
               Historial de Pago
             </Button>
-          </>
-        )}
+        <Button 
+          onClick={() => navigate("/GestionHistorialReembolsos")}
+          bg={
+            window.location.pathname === "/GestionHistorialReembolsos"
+              ? Colors.primaryColor
+              : "white"
+          }
+          color={
+            window.location.pathname === "/GestionHistorialReembolsos"
+              ? "white"
+              : "black"
+          }
+          borderRadius="md"
+          _hover={{ bg: Colors.hoverColor }}
+        >
+          Historial Reembolso
+        </Button>
+      </>
+    )}
       </Flex>
     </Box>
   );

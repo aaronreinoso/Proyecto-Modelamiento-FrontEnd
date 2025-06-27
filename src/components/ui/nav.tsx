@@ -132,6 +132,7 @@ const Nav = () => {
           Aceptar Reembolso
         </Button>
          )}
+        
       </Flex>
     </Box>
   );
