@@ -1,6 +1,6 @@
 import ClientAxios from "@/config/axios";
 import { Colors } from "@/theme/Colors";
-import { Button, Text } from "@chakra-ui/react";
+import { Button, Flex, Text } from "@chakra-ui/react";
 import React, { useState } from "react";
 
 interface UploaderProps {
@@ -158,30 +158,43 @@ const Uploader = ({ clienteSeguroId }: UploaderProps) => {
       {files.length > 0 && (
         <div className="upload-wrapper">
           {files.map((file, index) => (
-            <div key={index} className="upload-container">
-              <div className="file-info">
-                {selected && <div className="success-checkmark" />}
-                {uploadStatus.isUploading && <div className="loader" />}
-                <div className="file-text">
-                  <span className="file-name">{file.name}</span>
-                  <Button
-                    bg={Colors.primaryColor}
-                    color="white"
-                    _hover={{ bg: Colors.hoverColor }}
-                    onClick={() => handleRemove(index)}
-                    size="xs"
-                    ml={3}
-                    mb={3}
-                    minW="24px"
-                    h="24px"
-                    p={0}
-                    borderRadius="md"
-                  >
-                    ×
-                  </Button>
-                </div>
-              </div>
-            </div>
+            <Flex
+              key={index}
+              bg="pink.100"
+              p={3}
+              borderRadius="lg"
+              alignItems="center"
+              justifyContent="space-between"
+              mb={2}
+              maxW="100%"
+              wrap="nowrap"
+            >
+              <Text
+                color="black"
+                fontSize="sm"
+                whiteSpace="nowrap"
+                overflow="hidden"
+                textOverflow="ellipsis"
+                maxW="calc(100% - 40px)"
+              >
+                {file.name}
+              </Text>
+
+              <Button
+                bg={Colors.primaryColor}
+                color="white"
+                _hover={{ bg: Colors.hoverColor }}
+                onClick={() => handleRemove(index)}
+                size="xs"
+                ml={2}
+                minW="24px"
+                h="24px"
+                p={0}
+                borderRadius="md"
+              >
+                ×
+              </Button>
+            </Flex>
           ))}
 
           <Button
