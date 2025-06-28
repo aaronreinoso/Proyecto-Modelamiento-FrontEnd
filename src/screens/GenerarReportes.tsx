@@ -5,33 +5,86 @@ import GenericSelect from "@/components/ui/select";
 import GenericDialog from "@/components/ui/dialog";
 import { Colors } from "@/theme/Colors";
 import ReportePDF from "@/screens/ReportePDF"; // Tu componente React-PDF del reporte
+import ClientAxios from "@/config/axios";
+
+const detallesPorTipo: Record<string, { label: string; value: string }[]> = {
+  seguros: [
+    { label: "Todo", value: "todo" }, // Solo esta opción para seguros
+  ],
+  reembolsos: [
+    { label: "Aprobado", value: "aprobado" },
+    { label: "Rechazados", value: "rechazados" },
+    { label: "Pendiente", value: "pendiente" },
+    { label: "Todo", value: "todo" },
+  ],
+  contratos: [
+    { label: "Pagados", value: "pagados" },
+    { label: "Impagos", value: "impagos" },
+    { label: "Todo", value: "todo" },
+  ],
+  general: [
+    { label: "Todo", value: "todo" },
+  ],
+};
+
+const tiposReporte = [
+  { label: "Seguros", value: "seguros" },
+  { label: "Reembolsos", value: "reembolsos" },
+  { label: "Seguros Contratados", value: "contratos" },
+  { label: "Reporte General", value: "general" },
+];
 
 const GenerarReportes = () => {
   const [tipoReporte, setTipoReporte] = useState<string>("");
   const [detalleReporte, setDetalleReporte] = useState<string>("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [reporteData, setReporteData] = useState<any>(null);
 
-  const tiposReporte = [
-    { label: "Seguros", value: "seguros" },
-    { label: "Reembolsos", value: "reembolsos" },
-    { label: "Prueba (Seguro/Reembolso)", value: "prueba" },
-    { label: "Otros Contratos (Clientes/Seguros)", value: "contratos" }
-  ];
 
-  const detallesReporte = [
-    { label: "Activo/General/Sancionados", value: "activo" },
-    { label: "General/Replijados/Rechazado/Pendiente", value: "replijados" },
-    { label: "No hay detalle", value: "nohay" },
-    { label: "General/Pagados/No pagados", value: "pagados" }
-  ];
+  // Actualiza el detalle cuando cambia el tipo de reporte
+  const handleTipoReporteChange = (val: string) => {
+    setTipoReporte(val);
+    setDetalleReporte(""); // Reinicia el detalle seleccionado
+  };
 
-  const handleGenerarReporte = () => {
+  const handleGenerarReporte = async () => {
     if (!tipoReporte) {
       alert("Seleccione un tipo de reporte");
       return;
     }
-    setIsDialogOpen(true);
+
+    let data = null;
+
+    try {
+      if (tipoReporte === "contratos") {
+        const response = await ClientAxios.get(
+          `/reportes/contratos?estado=${detalleReporte || "todo"}`
+        );
+        data = response.data;
+      } else if (tipoReporte === "seguros") {
+        const response = await ClientAxios.get(
+          `/reportes/seguros?estado=${detalleReporte || "todo"}`
+        );
+        data = response.data;
+      } else if (tipoReporte === "reembolsos") {
+        const response = await ClientAxios.get(
+          `/reportes/reembolsos?estado=${detalleReporte || "todo"}`
+        );
+        data = response.data;
+      } else if (tipoReporte === "general") {
+        const response = await ClientAxios.get(`/reportes/general`);
+        data = response.data;
+      }
+      setReporteData(data);
+      setIsDialogOpen(true);
+    } catch (error) {
+      console.error("Error al generar el reporte:", error);
+      alert("Error al generar el reporte");
+    }
   };
+
+  // Obtiene las opciones del segundo combo box según el tipo seleccionado
+  const detallesReporte = tipoReporte ? detallesPorTipo[tipoReporte] : [];
 
   return (
     <Box bg="#ffe0ec" minH="100vh" p={4}>
@@ -48,7 +101,7 @@ const GenerarReportes = () => {
             <GenericSelect
               placeholder="Seleccione"
               value={tipoReporte}
-              onChange={(val) => setTipoReporte(val)}
+              onChange={handleTipoReporteChange}
               items={tiposReporte}
             />
           </Box>
@@ -89,6 +142,7 @@ const GenerarReportes = () => {
               <ReportePDF
                 tipoReporte={tipoReporte}
                 detalleReporte={detalleReporte}
+                data={reporteData} // Nuevo prop
               />
             }
           >

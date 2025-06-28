@@ -53,25 +53,27 @@ const styles = StyleSheet.create({
 interface ReportePDFProps {
   tipoReporte: string;
   detalleReporte: string;
+  data?: any;
 }
 
-// Puedes reemplazar los datos estáticos por los que vengan de tu backend
-const contratosData = [
-  { cliente: "Juan Perez", seguro: "Seguro Vida", estado: "Activo" },
-  { cliente: "Maria Gomez", seguro: "Seguro Auto", estado: "Inactivo" }
-];
+const ReportePDF: React.FC<ReportePDFProps> = ({ tipoReporte, detalleReporte, data }) => {
+  // Prepara los datos según el tipo de reporte
+  let contratosData: any[] = [];
+  let segurosData: any[] = [];
+  let reembolsosData: any[] = [];
 
-const segurosData = [
-  { nombre: "Seguro Vida", tipo: "Anual", estado: "Activo" },
-  { nombre: "Seguro Auto", tipo: "Mensual", estado: "Inactivo" }
-];
+  if (tipoReporte === "contratos" && Array.isArray(data)) {
+    contratosData = data;
+  } else if (tipoReporte === "seguros" && Array.isArray(data)) {
+    segurosData = data;
+  } else if (tipoReporte === "reembolsos" && Array.isArray(data)) {
+    reembolsosData = data;
+  } else if (tipoReporte === "general" && data) {
+    contratosData = data.contratos || [];
+    segurosData = data.seguros || [];
+    reembolsosData = data.reembolsos || [];
+  }
 
-const reembolsosData = [
-  { cliente: "Juan Perez", seguro: "Seguro Vida", monto: "$100", estado: "Aceptado" },
-  { cliente: "Maria Gomez", seguro: "Seguro Auto", monto: "$200", estado: "Pendiente" }
-];
-
-const ReportePDF: React.FC<ReportePDFProps> = ({ tipoReporte, detalleReporte }) => {
   return (
     <Document>
       <Page style={styles.page}>
@@ -80,57 +82,96 @@ const ReportePDF: React.FC<ReportePDFProps> = ({ tipoReporte, detalleReporte }) 
         <Text>Detalle: {detalleReporte}</Text>
 
         {/* CONTRATOS */}
-        <Text style={styles.sectionTitle}>Contratos</Text>
-        <View style={styles.table}>
-          <View style={styles.tableRow}>
-            <Text style={[styles.tableColHeader, { width: "33%" }]}>Cliente</Text>
-            <Text style={[styles.tableColHeader, { width: "33%" }]}>Seguro</Text>
-            <Text style={[styles.tableColHeader, { width: "34%" }]}>Estado</Text>
-          </View>
-          {contratosData.map((item, idx) => (
-            <View style={styles.tableRow} key={idx}>
-              <Text style={[styles.tableCol, { width: "33%" }]}>{item.cliente}</Text>
-              <Text style={[styles.tableCol, { width: "33%" }]}>{item.seguro}</Text>
-              <Text style={[styles.tableCol, { width: "34%" }]}>{item.estado}</Text>
+        {(tipoReporte === "contratos" || tipoReporte === "general") && (
+          <>
+            <Text style={styles.sectionTitle}>Contratos</Text>
+            <View style={styles.table}>
+              <View style={styles.tableRow}>
+                <Text style={[styles.tableColHeader, { width: "33%" }]}>Cliente</Text>
+                <Text style={[styles.tableColHeader, { width: "33%" }]}>Seguro</Text>
+                <Text style={[styles.tableColHeader, { width: "34%" }]}>Estado</Text>
+              </View>
+              {contratosData.map((item, idx) => (
+                <View style={styles.tableRow} key={idx}>
+                  <Text style={[styles.tableCol, { width: "33%" }]}>
+                    {item.cliente?.nombreCompleto ||
+                      item.cliente?.nombre ||
+                      item.clienteNombre ||
+                      ""}
+                  </Text>
+                  <Text style={[styles.tableCol, { width: "33%" }]}>
+                    {item.seguro?.nombre ||
+                      item.seguroNombre ||
+                      ""}
+                  </Text>
+                  <Text style={[styles.tableCol, { width: "34%" }]}>
+                    {item.estado || (item.pago ? "Pagado" : "Impago")}
+                  </Text>
+                </View>
+              ))}
             </View>
-          ))}
-        </View>
+          </>
+        )}
 
         {/* SEGUROS */}
-        <Text style={styles.sectionTitle}>Seguros</Text>
-        <View style={styles.table}>
-          <View style={styles.tableRow}>
-            <Text style={[styles.tableColHeader, { width: "33%" }]}>Nombre</Text>
-            <Text style={[styles.tableColHeader, { width: "33%" }]}>Tipo</Text>
-            <Text style={[styles.tableColHeader, { width: "34%" }]}>Estado</Text>
-          </View>
-          {segurosData.map((item, idx) => (
-            <View style={styles.tableRow} key={idx}>
-              <Text style={[styles.tableCol, { width: "33%" }]}>{item.nombre}</Text>
-              <Text style={[styles.tableCol, { width: "33%" }]}>{item.tipo}</Text>
-              <Text style={[styles.tableCol, { width: "34%" }]}>{item.estado}</Text>
+        {(tipoReporte === "seguros" || tipoReporte === "general") && (
+          <>
+            <Text style={styles.sectionTitle}>Seguros</Text>
+            <View style={styles.table}>
+              <View style={styles.tableRow}>
+                <Text style={[styles.tableColHeader, { width: "30%" }]}>Nombre</Text>
+                <Text style={[styles.tableColHeader, { width: "25%" }]}>Tipo</Text>
+                <Text style={[styles.tableColHeader, { width: "25%" }]}>Tipo de Pago</Text>
+                <Text style={[styles.tableColHeader, { width: "20%" }]}>Valor Cobertura</Text>
+              </View>
+              {segurosData.map((item, idx) => (
+                <View style={styles.tableRow} key={item.id || idx}>
+                  <Text style={[styles.tableCol, { width: "30%" }]}>{item.nombre}</Text>
+                  <Text style={[styles.tableCol, { width: "25%" }]}>{item.tipoSeguro?.nombreTipoSeguro || "-"}</Text>
+                  <Text style={[styles.tableCol, { width: "25%" }]}>{item.tipoPago}</Text>
+                  <Text style={[styles.tableCol, { width: "20%" }]}>
+                    {item.tipoSeguro?.nombreTipoSeguro === "Vida"
+                      ? `$${item.valorCobertura}`
+                      : item.tipoSeguro?.nombreTipoSeguro === "Salud"
+                        ? `${item.valorCobertura}%`
+                        : item.valorCobertura}
+                  </Text>
+                </View>
+              ))}
             </View>
-          ))}
-        </View>
+          </>
+        )}
 
         {/* REEMBOLSOS */}
-        <Text style={styles.sectionTitle}>Reembolsos</Text>
-        <View style={styles.table}>
-          <View style={styles.tableRow}>
-            <Text style={[styles.tableColHeader, { width: "25%" }]}>Cliente</Text>
-            <Text style={[styles.tableColHeader, { width: "25%" }]}>Seguro</Text>
-            <Text style={[styles.tableColHeader, { width: "25%" }]}>Monto</Text>
-            <Text style={[styles.tableColHeader, { width: "25%" }]}>Estado</Text>
-          </View>
-          {reembolsosData.map((item, idx) => (
-            <View style={styles.tableRow} key={idx}>
-              <Text style={[styles.tableCol, { width: "25%" }]}>{item.cliente}</Text>
-              <Text style={[styles.tableCol, { width: "25%" }]}>{item.seguro}</Text>
-              <Text style={[styles.tableCol, { width: "25%" }]}>{item.monto}</Text>
-              <Text style={[styles.tableCol, { width: "25%" }]}>{item.estado}</Text>
+        {(tipoReporte === "reembolsos" || tipoReporte === "general") && (
+          <>
+            <Text style={styles.sectionTitle}>Reembolsos</Text>
+            <View style={styles.table}>
+              <View style={styles.tableRow}>
+                <Text style={[styles.tableColHeader, { width: "25%" }]}>Cliente</Text>
+                <Text style={[styles.tableColHeader, { width: "25%" }]}>Seguro</Text>
+                <Text style={[styles.tableColHeader, { width: "25%" }]}>Monto</Text>
+                <Text style={[styles.tableColHeader, { width: "25%" }]}>Estado</Text>
+              </View>
+              {reembolsosData.map((item, idx) => (
+                <View style={styles.tableRow} key={idx}>
+                  <Text style={[styles.tableCol, { width: "25%" }]}>
+                    {item.idClienteSeguro?.cliente?.nombreCompleto || item.cliente?.nombre || item.clienteNombre || ""}
+                  </Text>
+                  <Text style={[styles.tableCol, { width: "25%" }]}>
+                    {item.idClienteSeguro?.seguro?.nombre || item.seguro?.nombre || item.seguroNombre || ""}
+                  </Text>
+                  <Text style={[styles.tableCol, { width: "25%" }]}>
+                    ${item.monto || ""}
+                  </Text>
+                  <Text style={[styles.tableCol, { width: "25%" }]}>
+                    {item.estado}
+                  </Text>
+                </View>
+              ))}
             </View>
-          ))}
-        </View>
+          </>
+        )}
       </Page>
     </Document>
   );
