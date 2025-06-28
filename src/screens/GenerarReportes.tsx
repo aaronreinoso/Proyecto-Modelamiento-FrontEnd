@@ -48,8 +48,8 @@ const GenerarReportes = () => {
   };
 
   const handleGenerarReporte = async () => {
-    if (!tipoReporte) {
-      alert("Seleccione un tipo de reporte");
+    if (!tipoReporte || !detalleReporte) {
+      alert("Seleccione un tipo de reporte y un detalle");
       return;
     }
 
@@ -124,6 +124,7 @@ const GenerarReportes = () => {
             _hover={{ bg: Colors.hoverColor }}
             borderRadius="md"
             onClick={handleGenerarReporte}
+            disabled={!tipoReporte || !detalleReporte} // Deshabilita si falta alguno
           >
             Generar Reporte
           </Button>
