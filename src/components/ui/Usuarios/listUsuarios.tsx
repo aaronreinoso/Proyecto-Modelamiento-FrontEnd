@@ -87,7 +87,7 @@ const ListUsuarios = () => {
     setUsuarioDataForm({
       id: usuario.id,
       correo: usuario.correo,
-      contrasenia: "",
+      contrasenia: usuario.contrasenia||"",
       roles: [],
       idRol: usuario.roles[0]?.id || "",
     });
@@ -138,7 +138,7 @@ const ListUsuarios = () => {
           !usuarioDataForm.contrasenia ||
           !usuarioDataForm.idRol
         ) {
-          setError("Correo, Contraseña y Rol son campos obligatorios");
+          setError("Correo, Cedula y Rol son campos obligatorios");
           return;
         }
         const { status, data } = await ClientAxios.post("/usuarios", {
@@ -450,12 +450,14 @@ const ListUsuarios = () => {
                 }
               />
             </Field.Root>
-
+              
+             {!editingUserId && (
             <Field.Root>
-              <Field.Label>Contraseña</Field.Label>
+              <Field.Label>Cedula</Field.Label>
               <Input
                 name="password"
-                type="password"
+                type="text"
+                maxLength={10}
                 placeholder={editingUserId ? "Dejar vacío para no cambiar" : ""}
                 value={usuarioDataForm.contrasenia}
                 onChange={(e) =>
@@ -466,7 +468,7 @@ const ListUsuarios = () => {
                 }
               />
             </Field.Root>
-
+             )}
             <Field.Root>
               <Field.Label>Seleccionar Rol</Field.Label>
               <NativeSelect.Root>
