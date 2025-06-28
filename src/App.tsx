@@ -21,7 +21,8 @@ import Login from "./screens/Login";
 import Perfil from "./screens/Perfil";
 import GestionReembolsos from "./screens/GestionReembolso";
 import GestionHistorialReembolsos from "./screens/GestionHistorialReembolsos";
-
+import GestionReportes from "./screens/GestionReportes";
+import GenerarReportes from "./screens/GenerarReportes";
 function App() {
   return (
     <BrowserRouter>
@@ -205,6 +206,25 @@ function App() {
               {/* Solo cliente */}
               <NavClientes />
               <GestionHistorialReembolsos />
+            </ProtectedRoute>
+          }
+        />
+         <Route
+          path="/GestionReportes"
+          element={
+            <ProtectedRoute allowedRoles={["Agente","Administrador"]}>
+              {/* Solo agente y administrador */}
+              <Nav />
+              <GestionReportes />
+            </ProtectedRoute>
+          }
+        />
+          <Route
+          path="/GenerarReportes"
+          element={
+            <ProtectedRoute allowedRoles={["Agente","Administrador"]}>
+              {/* Solo agente y administrador */}
+              <GenerarReportes />
             </ProtectedRoute>
           }
         />

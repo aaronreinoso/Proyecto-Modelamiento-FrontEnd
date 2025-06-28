@@ -142,6 +142,25 @@ const Nav = () => {
             Aceptar Reembolso
           </Button>
         )}
+         {roleName === "Administrador" && (
+          <Button
+            onClick={() => navigate("/GestionReportes")}
+            bg={
+              window.location.pathname === "/GestionReportes"
+                ? Colors.primaryColor
+                : "white"
+            }
+            color={
+              window.location.pathname === "/GestionReportes"
+                ? "white"
+                : "black"
+            }
+            borderRadius="md"
+            _hover={{ bg: Colors.hoverColor }}
+          >
+            Reportes
+          </Button>
+        )}
       </Flex>
     </Box>
   );
