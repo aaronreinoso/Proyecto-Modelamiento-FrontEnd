@@ -11,6 +11,7 @@ import {
   NativeSelect,
   Stack,
   Table,
+  Text,
 } from "@chakra-ui/react";
 import { useEffect, useState } from "react";
 
@@ -37,6 +38,8 @@ const ListUsuarios = () => {
   const [roles, setRoles] = useState<Role[]>([]);
   const [error, setError] = useState<string | null>(null);
 
+
+
   const [usuarioDataForm, setUsuarioDataForm] = useState({
     id: "",
     correo: "",
@@ -48,9 +51,7 @@ const ListUsuarios = () => {
   const handleObtenerRoles = async () => {
     try {
       const { status, data } = await ClientAxios.get("/roles");
-
       if (status === 200) {
-        // Aquí podrías manejar los roles obtenidos, por ejemplo, guardarlos en un estado
         setRoles(data);
         setUsuarioDataForm((prev) => ({
           ...prev,
@@ -386,6 +387,7 @@ const ListUsuarios = () => {
                     >
                       Eliminar
                     </Button>
+                   
                   </Flex>
                 </Table.Cell>
               </Table.Row>
@@ -490,6 +492,7 @@ const ListUsuarios = () => {
           </Fieldset.Content>
         </Fieldset.Root>
       </GenericDialog>
+    
     </Box>
   );
 };

@@ -95,6 +95,7 @@ const Login = () => {
     localStorage.setItem("roleId", roleId);
     localStorage.setItem("roleName", roleName);
     localStorage.setItem("idCliente", idCliente ?? "");
+    localStorage.setItem("userName", email);
 
     // if (roleName === "Administrador"){}
     //   navigate("/Admin", {

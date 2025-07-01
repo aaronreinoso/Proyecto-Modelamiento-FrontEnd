@@ -26,7 +26,8 @@ const NavClientes = () => {
       >
         <Flex alignItems="center" gap={2} wrap="wrap">
           <Heading size={{ base: "md", md: "xl" }} color="black">
-            Hola, (Usuario).
+            {/* mostrar el nombre del usuario */}
+            {`Hola, ${localStorage.getItem("userName") || "Usuario"}.`}
           </Heading>
           <Image
             src={logo}

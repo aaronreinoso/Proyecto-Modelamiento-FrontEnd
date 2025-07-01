@@ -282,7 +282,7 @@ const ContratarSeguro = () => {
 
           width="200px"
 
-          onClick={() => navigate("/gestion-seguros")}
+          onClick={() => navigate("/gestion-clientes")} // Navegar a la pantalla de gestión de clientes
 
         >
 
