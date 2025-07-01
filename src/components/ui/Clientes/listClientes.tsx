@@ -339,94 +339,101 @@ const ListClientes = () => {
               </Table.Row>
             ))}
             {clienteSeleccionado && (
-              <GenericDialog
-                isOpen={openModalArchivos}
-                onClose={() => {
-                  setOpenModalArchivos(false);
-                  setClienteSeleccionado(null);
-                }}
-                title="Seguros del Cliente"
-                footer={
-                  <Flex gap={3} justifyContent="flex-end">
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        setOpenModalArchivos(false);
-                        setArchivosCliente([]);
-                      }}
-                    >
-                      Cancelar
-                    </Button>
-                    <Button
-                      bg={Colors.primaryColor}
-                      color="white"
-                      _hover={{ bg: Colors.hoverColor }}
-                      onClick={() => {
-                        handleAprobarArchivos(
-                          clienteSeguroSeleccionado as string
-                        );
-                      }}
-                    >
-                      Aceptar
-                    </Button>
-                  </Flex>
-                }
-                size="md"
-              >
-                <GenericSelect
-                  label="Seguros del Cliente"
-                  items={clienteSeleccionado.segurosCliente.map((sc) => ({
-                    value: sc.id,
-                    label: sc.seguro?.nombre ?? "No asignado",
-                  }))}
-                  placeholder="Selecciona un seguro"
-                  onChange={(value) => {
-                    handleRevisarArchivos(
-                      clienteSeleccionado.segurosCliente.find(
-                        (sc) => sc.id === value
-                      )
-                    );
-                  }}
-                />
-                {archivosCliente.length > 0 ? (
-                  <Stack gap={2}>
-                    {archivosCliente.map((archivo, index) => (
-                      <Box
-                        key={index}
-                        p={2}
-                        border="1px solid #fbb6ce"
-                        borderRadius="md"
-                        bg="pink.50"
-                        color={Colors.labelColor}
-                        justifyContent={"space-between"}
-                        display="flex"
-                      >
-                        {archivo?.nombreArchivo}
-                        <Button
-                          size="xs"
-                          ml={2}
-                          bg={Colors.primaryColor}
-                          color="black"
-                          _hover={{ bg: Colors.hoverColor }}
-                          onClick={() => {
-                            const link = document.createElement("a");
-                            link.href = archivo.url;
-                            link.download = archivo.nombreArchivo;
-                            link.target = "_blank";
-                            document.body.appendChild(link);
-                            link.click();
-                            document.body.removeChild(link);
-                          }}
-                        >
-                          Descargar
-                        </Button>
-                      </Box>
-                    ))}
-                  </Stack>
-                ) : (
-                  <Text>No hay archivos disponibles para este cliente.</Text>
-                )}
-              </GenericDialog>
+<GenericDialog
+  isOpen={openModalArchivos}
+  onClose={() => {
+    setOpenModalArchivos(false);
+    setClienteSeleccionado(null);
+    setArchivosCliente([]);
+  }}
+  title="Seguros del Cliente"
+  footer={
+    <Flex gap={3} justifyContent="flex-end">
+      <Button
+        variant="outline"
+        onClick={() => {
+          setOpenModalArchivos(false);
+          setArchivosCliente([]);
+        }}
+      >
+        Cancelar
+      </Button>
+      <Button
+        bg={Colors.primaryColor}
+        color="white"
+        _hover={{ bg: Colors.hoverColor }}
+        onClick={() => {
+          handleAprobarArchivos(clienteSeguroSeleccionado as string);
+        }}
+      >
+        Aceptar
+      </Button>
+    </Flex>
+  }
+  size="lg"  // Cambiado de "md" a "lg" para agrandar el modal
+>
+  <GenericSelect
+    label="Seguros del Cliente"
+    items={clienteSeleccionado.segurosCliente.map((sc) => ({
+      value: sc.id,
+      label: sc.seguro?.nombre ?? "No asignado",
+    }))}
+    placeholder="Selecciona un seguro"
+    onChange={(value) => {
+      handleRevisarArchivos(
+        clienteSeleccionado.segurosCliente.find(
+          (sc) => sc.id === value
+        )
+      );
+    }}
+  />
+
+  {archivosCliente.length > 0 ? (
+    <Stack gap={4} mt={4}>
+      {archivosCliente.map((archivo, index) => (
+        <Box
+          key={index}
+          p={2}
+          border="1px solid #fbb6ce"
+          borderRadius="md"
+          bg="pink.50"
+          color={Colors.labelColor}
+        >
+          <Text mb={2}>{archivo?.nombreArchivo}</Text>
+          <Box border="1px solid #ccc" borderRadius="md" overflow="hidden">
+            <iframe
+              src={archivo.url}
+              width="100%"
+              height="500px"
+              style={{ border: "none" }}
+              title={`Visualizador ${archivo.nombreArchivo}`}
+            />
+          </Box>
+           <Button
+        size="xs"
+        bg={Colors.primaryColor}
+        color="black"
+        _hover={{ bg: Colors.hoverColor }}
+        onClick={() => {
+          const link = document.createElement("a");
+          link.href = archivo.url;
+          link.download = archivo.nombreArchivo;
+          link.target = "_blank";
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        }}
+      >
+        Abrir en nueva pestaña
+      </Button>
+        </Box>
+      ))}
+    </Stack>
+  ) : (
+    <Text mt={4}>No hay archivos disponibles para este cliente.</Text>
+  )}
+</GenericDialog>
+
             )}
           </Table.Body>
         </Table.Root>

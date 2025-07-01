@@ -4,14 +4,25 @@ import {
   Page,
   Text,
   View,
-  StyleSheet
+  StyleSheet,
+  Image
 } from "@react-pdf/renderer";
+import kittyLogo from "@/assets/logo.png"; // Cambia el path según la ubicación real de tu imagen
 
-// Estilos básicos
 const styles = StyleSheet.create({
   page: {
     padding: 20,
     fontSize: 10
+  },
+  header: {
+    textAlign: "center",
+    marginBottom: 10,
+  },
+  logo: {
+    width: 60,
+    height: 60,
+    alignSelf: "center",
+    marginBottom: 5
   },
   title: {
     fontSize: 16,
@@ -57,7 +68,6 @@ interface ReportePDFProps {
 }
 
 const ReportePDF: React.FC<ReportePDFProps> = ({ tipoReporte, detalleReporte, data }) => {
-  // Prepara los datos según el tipo de reporte
   let contratosData: any[] = [];
   let segurosData: any[] = [];
   let reembolsosData: any[] = [];
@@ -77,7 +87,11 @@ const ReportePDF: React.FC<ReportePDFProps> = ({ tipoReporte, detalleReporte, da
   return (
     <Document>
       <Page style={styles.page}>
-        <Text style={styles.title}>Reporte Generado</Text>
+        <View style={styles.header}>
+          <Image src={kittyLogo} style={styles.logo} />
+          <Text style={styles.title}>Reporte Generado - Kitty Seguros</Text>
+        </View>
+        
         <Text>Tipo de Reporte: {tipoReporte}</Text>
         <Text>Detalle: {detalleReporte}</Text>
 
@@ -94,15 +108,10 @@ const ReportePDF: React.FC<ReportePDFProps> = ({ tipoReporte, detalleReporte, da
               {contratosData.map((item, idx) => (
                 <View style={styles.tableRow} key={idx}>
                   <Text style={[styles.tableCol, { width: "33%" }]}>
-                    {item.cliente?.nombreCompleto ||
-                      item.cliente?.nombre ||
-                      item.clienteNombre ||
-                      ""}
+                    {item.cliente?.nombreCompleto || item.cliente?.nombre || item.clienteNombre || ""}
                   </Text>
                   <Text style={[styles.tableCol, { width: "33%" }]}>
-                    {item.seguro?.nombre ||
-                      item.seguroNombre ||
-                      ""}
+                    {item.seguro?.nombre || item.seguroNombre || ""}
                   </Text>
                   <Text style={[styles.tableCol, { width: "34%" }]}>
                     {item.estado || (item.pago ? "Pagado" : "Impago")}
@@ -172,6 +181,7 @@ const ReportePDF: React.FC<ReportePDFProps> = ({ tipoReporte, detalleReporte, da
             </View>
           </>
         )}
+
       </Page>
     </Document>
   );

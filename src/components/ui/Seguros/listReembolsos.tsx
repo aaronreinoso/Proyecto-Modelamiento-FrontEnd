@@ -285,25 +285,11 @@ const ListReembolsos = () => {
               title="Archivos de Reembolso"
               footer={
                 <Flex gap={3} justifyContent="flex-end">
-                  {/* <Button
-                    variant="outline"
-                    onClick={() => {
-                      setOpenModalArchivos(false);
-                      setArchivosCliente([]);
-                      setClienteSeguroSeleccionado(null);
-                    }}
-                  >
-                    Cerrar
-                  </Button> */}
                   <Button
                     bg={Colors.primaryColor}
                     color="white"
                     _hover={{ bg: Colors.hoverColor }}
                     onClick={async () => {
-                      console.log(
-                        "Cliente seleccionado:",
-                        clienteSeleccionado?.id
-                      );
                       if (!clienteSeleccionado) return;
                       try {
                         await ClientAxios.patch(
@@ -315,13 +301,10 @@ const ListReembolsos = () => {
                         setArchivosCliente([]);
                         setClienteSeleccionado(null);
                         setMensaje("Reembolso aprobado correctamente");
-                        // Opcional: recarga la lista
                         const response = await ClientAxios.get("/reembolzos");
                         setReembolsos(response.data);
-                        setTimeout(() => {
-                          setMensaje(null);
-                        }, 3000);
-                      } catch (error) {
+                        setTimeout(() => setMensaje(null), 3000);
+                      } catch {
                         setError("Error al aprobar el reembolso");
                       }
                     }}
@@ -345,13 +328,10 @@ const ListReembolsos = () => {
                         setArchivosCliente([]);
                         setClienteSeleccionado(null);
                         setMensaje("Reembolso rechazado correctamente");
-                        // Opcional: recarga la lista
                         const response = await ClientAxios.get("/reembolzos");
                         setReembolsos(response.data);
-                        setTimeout(() => {
-                          setMensaje(null);
-                        }, 3000);
-                      } catch (error) {
+                        setTimeout(() => setMensaje(null), 3000);
+                      } catch {
                         setError("Error al rechazar el reembolso");
                       }
                     }}
@@ -360,9 +340,8 @@ const ListReembolsos = () => {
                   </Button>
                 </Flex>
               }
-              size="md"
+              size="lg" // 💡 Agrandado el modal
             >
-              {/* Información de la solicitud */}
               {clienteSeleccionado && (
                 <Box mb={4} p={3} borderRadius="md" bg="pink.100">
                   <Text>
@@ -383,9 +362,8 @@ const ListReembolsos = () => {
                 </Box>
               )}
 
-              {/* Archivos */}
               {archivosCliente.length > 0 ? (
-                <Stack gap={2} mt={4}>
+                <Stack gap={4} mt={4}>
                   {archivosCliente.map((archivo, index) => (
                     <Box
                       key={index}
@@ -394,13 +372,23 @@ const ListReembolsos = () => {
                       borderRadius="md"
                       bg="pink.50"
                       color={Colors.labelColor}
-                      justifyContent={"space-between"}
-                      display="flex"
                     >
-                      {archivo?.nombreArchivo}
+                      <Text mb={2}>{archivo.nombreArchivo}</Text>
+                      <Box
+                        border="1px solid #ccc"
+                        borderRadius="md"
+                        overflow="hidden"
+                      >
+                        <iframe
+                          src={archivo.url}
+                          width="100%"
+                          height="500px"
+                          style={{ border: "none" }}
+                          title={`Visualizador ${archivo.nombreArchivo}`}
+                        />
+                      </Box>
                       <Button
                         size="xs"
-                        ml={2}
                         bg={Colors.primaryColor}
                         color="black"
                         _hover={{ bg: Colors.hoverColor }}
@@ -414,7 +402,7 @@ const ListReembolsos = () => {
                           document.body.removeChild(link);
                         }}
                       >
-                        Descargar
+                        Abrir nueva pestaña
                       </Button>
                     </Box>
                   ))}
