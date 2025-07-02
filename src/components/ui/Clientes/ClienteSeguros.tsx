@@ -15,7 +15,6 @@ import {
 } from "@chakra-ui/react";
 import { BlobProvider } from "@react-pdf/renderer";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import Uploader from "../Uploader";
 import ContratoPDF from "@/screens/ContratoPDF";
 import SignaturePad from "@/components/SignaturePad";
@@ -58,13 +57,11 @@ const ClienteSeguros = () => {
   const [firmaDataUrl] = useState<string | null>(null);
   const [clienteSeguroIdSeleccionado, setClienteSeguroIdSeleccionado] =
     useState<any>(null);
-  const navigate = useNavigate();
   const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
   const [isContratoDialogOpen, setIsContratoDialogOpen] = useState(false);
   const [isPagoDialogOpen, setIsPagoDialogOpen] = useState(false);
   const [seguroSeleccionado, setSeguroSeleccionado] = useState("");
   const [numeroTarjeta, setNumeroTarjeta] = useState("");
-  const [isUploading, setIsUploading] = useState(false);
   const [isReembolsoDialogOpen, setIsReembolsoDialogOpen] = useState(false);
   const [motivo, setMotivo] = useState("");
   const [monto, setMonto] = useState("");
@@ -76,12 +73,6 @@ const ClienteSeguros = () => {
   const [historialPagos, setHistorialPagos] = useState<any[]>([]);
   const [historialPagoSeguroNombre, setHistorialPagoSeguroNombre] = useState<string>("");
   const [historialPagoValor, setHistorialPagoValor] = useState<number>(0);
-
-  const [historialSeguroNombre, setHistorialSeguroNombre] = useState<string>("");
-
-  // Cambia la función para que reciba el idClienteSeguro y nombre del seguro
-  const [isHistorialDialogOpen, setIsHistorialDialogOpen] = useState(false);
-  const [historialReembolsos, setHistorialReembolsos] = useState<any[]>([]);
 
   // Función para determinar el estado de los botones
   const getButtonStates = (item: SeguroCliente) => {
@@ -147,21 +138,6 @@ const ClienteSeguros = () => {
       setHistorialPagoValor(valor);
       setIsHistorialPagoDialogOpen(true);
       alert("Error al obtener el historial de pagos");
-    }
-  };
-
-
-  const fetchHistorialReembolsos = async (idClienteSeguro: string, seguroNombre: string) => {
-    try {
-      const response = await ClientAxios.get(`/reembolzos/reembolsosCliente/${idClienteSeguro}`);
-      setHistorialReembolsos(response.data || []);
-      setHistorialSeguroNombre(seguroNombre);
-      setIsHistorialDialogOpen(true);
-    } catch (error) {
-      setHistorialReembolsos([]);
-      setHistorialSeguroNombre(seguroNombre);
-      setIsHistorialDialogOpen(true);
-      alert("Error al obtener el historial de reembolsos");
     }
   };
 
@@ -334,7 +310,6 @@ const ClienteSeguros = () => {
     setSeguroReembolso("");
   };
 
-  const newLocal = <Uploader clienteSeguroId={clienteSeguroIdSeleccionado} />;
   return (
     <Box bg="#ffe6ee" minH="100vh" p={4}>
       <Flex justifyContent="space-between" alignItems="center" mb={4}>

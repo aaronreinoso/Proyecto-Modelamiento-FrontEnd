@@ -1,6 +1,5 @@
 import { Box, Button, Flex, Heading, Input, Text } from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
-import { Colors } from "@/theme/Colors";
 import GenericSelect from "@/components/ui/select";
 import GenericDialog from "@/components/ui/dialog";
 import ClientAxios from "@/config/axios";

@@ -15,7 +15,7 @@ const Uploader = ({ clienteSeguroId }: UploaderProps) => {
     isUploading: false,
     success: false,
   });
-  const [selected, setSelectedStatus] = useState(false);
+  const [, setSelectedStatus] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 

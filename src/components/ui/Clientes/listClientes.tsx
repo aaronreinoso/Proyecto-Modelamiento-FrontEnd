@@ -86,8 +86,6 @@ const ListClientes = () => {
   >(null);
 
   const [openContratoModal, setOpenContratoModal] = useState(false);
-  const [seguroContratoSeleccionado, setSeguroContratoSeleccionado] =
-    useState<any>(null);
 
   const handleRevisarArchivos = async (clienteSeguro: any) => {
     try {

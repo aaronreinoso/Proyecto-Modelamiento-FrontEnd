@@ -12,7 +12,6 @@ import {
 import { useEffect, useState } from "react";
 
 import ClientAxios from "@/config/axios";
-import { useNavigate } from "react-router-dom";
 import GenericDialog from "../dialog";
 
 interface Reembolso {
@@ -34,74 +33,13 @@ interface ArchivoCliente {
 }
 
 const ListHReembolsos = () => {
-  const navigate = useNavigate();
-  const [firmaDataUrl, setFirmaDataUrl] = useState<string | null>(null);
-  const idCliente = localStorage.getItem("idCliente");
-  const [isContratoDialogOpen, setIsContratoDialogOpen] = useState(false);
-  interface SeguroCliente {
-    id: string;
-    archivosAprobados?: boolean;
-    firma?: string | null;
-  }
-
-  const [clienteSeguro, setSeguros] = useState<SeguroCliente[]>([]);
-  const [seguroAfirmar, setSeguroAfirmar] = useState<SeguroCliente | null>(
-    null
-  );
-const [clienteSeguroIdSeleccionado, setClienteSeguroIdSeleccionado] =
-      useState<any>(null);
   const [reembolsos, setReembolsos] = useState<Reembolso[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [mensaje, setMensaje] = useState<string | null>(null);
+  const [, setMensaje] = useState<string | null>(null);
   const [archivosCliente, setArchivosCliente] = useState<ArchivoCliente[]>([]);
   const [openModalArchivos, setOpenModalArchivos] = useState(false);
   const [clienteSeleccionado, setClienteSeleccionado] =
     useState<Reembolso | null>(null);
-      const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
-    
-  const [clienteSeguroSeleccionado, setClienteSeguroSeleccionado] = useState<
-    string | null
-  >(null);
-
-  const handleRevisarArchivos = async (clienteSeguro: any) => {
-    try {
-      const { data } = await ClientAxios.get(
-        `reembolzos/archivo${clienteSeguro.id}`
-      );
-      console.log("Archivos desde reembolso:", data);
-      setClienteSeguroSeleccionado(clienteSeguro.id);
-      setArchivosCliente(data);
-    } catch (error: any) {
-      console.error("Error al obtener archivos del cliente:", error);
-      setError(
-        error?.response?.data.message ??
-          "Error al obtener archivos del cliente"
-      );
-      setArchivosCliente([]);
-      setOpenModalArchivos(false);
-    }
-  };
-    const handleUploadFiles = (clienteSeguroId: string) => {
-    console.log("Cargando archivos para el seguro:", clienteSeguroId);
-    setIsUploadDialogOpen(true);
-    setClienteSeguroIdSeleccionado(clienteSeguroId);
-  };
-
-  const handleAprobarArchivos = async (clienteSeguroId: string) => {
-    try {
-      const { data } = await ClientAxios.patch(
-        `/cliente-seguros/aprobar-archivos/${clienteSeguroId}`,
-        {
-          estado: true,
-        }
-      );
-      console.log("Archivos aprobados:", data);
-      setOpenModalArchivos(false);
-    } catch (error) {
-      console.error("Error al aprobar archivos:", error);
-      setError("Error al aprobar los archivos del cliente");
-    }
-  };
 
   useEffect(() => {
     const fetchReembolsos = async () => {
@@ -192,46 +130,43 @@ const [clienteSeguroIdSeleccionado, setClienteSeguroIdSeleccionado] =
               // Since your reembolsos items may not have archivosAprobados or firma, you may need to adapt this.
               // For now, let's assume you want to disable the buttons for reembolsos (since they don't have those fields).
               // If you want to enable/disable based on other logic, adjust accordingly.
-              const buttonStates = {
-                firmarContrato: false,
-                cargarArchivos: false,
-              };
               return (
-              <Table.Row key={item.id} bg="white" _hover={{ bg: "pink.50" }}>
-                <Table.Cell
-                  textAlign="center"
-                  py={3}
-                  border="1px solid #fbb6ce"
-                  color="black"
-                >
-                  {item.nombreSeguro || "No asignado"}
-                </Table.Cell>
-                <Table.Cell
-                  textAlign="center"
-                  py={3}
-                  border="1px solid #fbb6ce"
-                  color="black"
-                >
-                  {item.motivo}
-                </Table.Cell>
-                <Table.Cell
-                  textAlign="center"
-                  py={3}
-                  border="1px solid #fbb6ce"
-                  color="black"
-                >
-                  ${item.monto}
-                </Table.Cell>
-                <Table.Cell
-                  textAlign="center"
-                  py={3}
-                  border="1px solid #fbb6ce"
-                  color="black"
-                >
-                  {item.estado}
-                </Table.Cell>
-              </Table.Row>
-            )})}
+                <Table.Row key={item.id} bg="white" _hover={{ bg: "pink.50" }}>
+                  <Table.Cell
+                    textAlign="center"
+                    py={3}
+                    border="1px solid #fbb6ce"
+                    color="black"
+                  >
+                    {item.nombreSeguro || "No asignado"}
+                  </Table.Cell>
+                  <Table.Cell
+                    textAlign="center"
+                    py={3}
+                    border="1px solid #fbb6ce"
+                    color="black"
+                  >
+                    {item.motivo}
+                  </Table.Cell>
+                  <Table.Cell
+                    textAlign="center"
+                    py={3}
+                    border="1px solid #fbb6ce"
+                    color="black"
+                  >
+                    ${item.monto}
+                  </Table.Cell>
+                  <Table.Cell
+                    textAlign="center"
+                    py={3}
+                    border="1px solid #fbb6ce"
+                    color="black"
+                  >
+                    {item.estado}
+                  </Table.Cell>
+                </Table.Row>
+              );
+            })}
             {/* GenericDialog modificado */}
             <GenericDialog
               isOpen={openModalArchivos}

@@ -12,7 +12,6 @@ import {
 import { useEffect, useState } from "react";
 
 import ClientAxios from "@/config/axios";
-import { useNavigate } from "react-router-dom";
 import GenericDialog from "../dialog";
 
 interface Reembolso {
@@ -34,55 +33,16 @@ interface ArchivoCliente {
 }
 
 const ListReembolsos = () => {
-  const navigate = useNavigate();
   const [reembolsos, setReembolsos] = useState<Reembolso[]>([]);
 
   const [error, setError] = useState<string | null>(null);
 
-  const [mensaje, setMensaje] = useState<string | null>(null);
+  const [, setMensaje] = useState<string | null>(null);
 
   const [archivosCliente, setArchivosCliente] = useState<ArchivoCliente[]>([]);
   const [openModalArchivos, setOpenModalArchivos] = useState(false);
   const [clienteSeleccionado, setClienteSeleccionado] =
     useState<Reembolso | null>(null);
-  const [clienteSeguroSeleccionado, setClienteSeguroSeleccionado] = useState<
-    string | null
-  >(null);
-
-  // Cambia esta línea en handleRevisarArchivos para usar el endpoint de archivos de reembolso
-  const handleRevisarArchivos = async (clienteSeguro: any) => {
-    try {
-      const { data } = await ClientAxios.get(
-        `reembolzos/archivo${clienteSeguro.id}`
-      );
-      console.log("Archivos desde reembolso:", data);
-      setClienteSeguroSeleccionado(clienteSeguro.id);
-      setArchivosCliente(data);
-    } catch (error: any) {
-      console.error("Error al obtener archivos del cliente:", error);
-      setError(
-        error?.response?.data.message ?? "Error al obtener archivos del cliente"
-      );
-      setArchivosCliente([]);
-      setOpenModalArchivos(false);
-    }
-  };
-
-  const handleAprobarArchivos = async (clienteSeguroId: string) => {
-    try {
-      const { data } = await ClientAxios.patch(
-        `/cliente-seguros/aprobar-archivos/${clienteSeguroId}`,
-        {
-          estado: true,
-        }
-      );
-      console.log("Archivos aprobados:", data);
-      setOpenModalArchivos(false);
-    } catch (error) {
-      console.error("Error al aprobar archivos:", error);
-      setError("Error al aprobar los archivos del cliente");
-    }
-  };
 
   useEffect(() => {
     const fetchReembolsos = async () => {
