@@ -87,7 +87,7 @@ const ListUsuarios = () => {
     setUsuarioDataForm({
       id: usuario.id,
       correo: usuario.correo,
-      contrasenia: "",
+      contrasenia: usuario.contrasenia||"",
       roles: [],
       idRol: usuario.roles[0]?.id || "",
     });
@@ -123,11 +123,11 @@ const ListUsuarios = () => {
           usuarios.map((user) =>
             user.id === editingUserId
               ? {
-                  ...user,
-                  correo: data.correo,
-                  contrasenia: data.contrasenia,
-                  roles: data.roles,
-                }
+                ...user,
+                correo: data.correo,
+                contrasenia: data.contrasenia,
+                roles: data.roles,
+              }
               : user
           )
         );
@@ -138,7 +138,7 @@ const ListUsuarios = () => {
           !usuarioDataForm.contrasenia ||
           !usuarioDataForm.idRol
         ) {
-          setError("Correo, Contraseña y Rol son campos obligatorios");
+          setError("Correo, Cedula y Rol son campos obligatorios");
           return;
         }
         const { data } = await ClientAxios.post("/usuarios", {
@@ -210,7 +210,7 @@ const ListUsuarios = () => {
   }, []);
 
   return (
-    <Box bg={Colors.pageBgColor} minH="100vh" p={8} position="relative">
+    <Box bg={Colors.pageBgColor} minH="100vh" position="relative">
       <Box height="1px" bg={Colors.inputBorder} mb={6} />
       <Heading size="lg" mb={4} color={Colors.labelColor} textAlign="center">
         Lista de Usuarios
@@ -311,7 +311,10 @@ const ListUsuarios = () => {
           </Table.Header>
 
           <Table.Body>
-            {usuarios?.map((item: any) => (
+            {usuarios?.filter(
+              (item: any) =>
+                !(item.roles.length === 1 && item.roles[0].nombreRol === "Cliente")
+            ).map((item: any) => (
               <Table.Row key={item.id} bg="white" _hover={{ bg: "pink.50" }}>
                 <Table.Cell
                   textAlign="center"
@@ -394,7 +397,7 @@ const ListUsuarios = () => {
           </Table.Body>
         </Table.Root>
       </Box>
-      <GenericDialog
+      <GenericDialog 
         isOpen={openModalForm}
         onClose={() => {
           setOpenModalForm(false);
@@ -405,7 +408,7 @@ const ListUsuarios = () => {
         footer={
           <>
             <Button
-              variant="outline"
+              variant="solid"
               onClick={() => {
                 setOpenModalForm(false);
                 setEditingUserId(null);
@@ -419,13 +422,14 @@ const ListUsuarios = () => {
           </>
         }
         size="md"
+        
       >
         {error && (
           <AlertRoot status="error" mb={4}>
             {error}
           </AlertRoot>
         )}
-        <Fieldset.Root size="lg" maxW="md">
+        <Fieldset.Root size="lg" maxW="md" >
           <Stack>
             <Fieldset.Legend>Ingreso de datos</Fieldset.Legend>
             <Fieldset.HelperText>
@@ -447,12 +451,14 @@ const ListUsuarios = () => {
                 }
               />
             </Field.Root>
-
+              
+             {!editingUserId && (
             <Field.Root>
-              <Field.Label>Contraseña</Field.Label>
+              <Field.Label>Cedula</Field.Label>
               <Input
                 name="password"
-                type="password"
+                type="text"
+                maxLength={10}
                 placeholder={editingUserId ? "Dejar vacío para no cambiar" : ""}
                 value={usuarioDataForm.contrasenia}
                 onChange={(e) =>
@@ -463,7 +469,7 @@ const ListUsuarios = () => {
                 }
               />
             </Field.Root>
-
+             )}
             <Field.Root>
               <Field.Label>Seleccionar Rol</Field.Label>
               <NativeSelect.Root>

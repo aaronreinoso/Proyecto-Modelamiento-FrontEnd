@@ -14,22 +14,39 @@ import { useEffect, useState } from "react";
 import ClientAxios from "@/config/axios";
 import { useNavigate } from "react-router-dom";
 import GenericDialog from "../dialog";
+import GenericSelect from "../select";
+import ContratoPDF from "@/screens/ContratoPDF";
+import { BlobProvider } from "@react-pdf/renderer";
 
 interface Cliente {
   id: string;
   nombreCompleto: string;
   celular: string;
+  cedula: string;
   usuario: {
     correo: string;
   };
+
   segurosCliente: {
     id: string;
+    archivosAprobados: boolean;
+    firma?: string | null;
+    fechaInicioContrato: string;
+    fechaFinContrato: string;
     seguro: {
       id: string;
       nombre: string;
-      tipo: string;
-    } | null;
+      tipoPago: string;
+      valoraPagar: number;
+      duracion: string;
+    };
   }[];
+}
+
+interface ArchivoCliente {
+  id: string;
+  nombreArchivo: string;
+  url: string;
 }
 
 const ListClientes = () => {
@@ -37,6 +54,16 @@ const ListClientes = () => {
   const [clientes, setClientes] = useState<Cliente[]>([]);
 
   const [error, setError] = useState<string | null>(null);
+  const [clienteParaContrato, setClienteParaContrato] = useState<Cliente | null>(null);
+  const [clienteSeguroContrato, setClienteSeguroContrato] = useState<any>(null);
+
+  // Limpiar error automáticamente después de 3 segundos
+  useEffect(() => {
+    if (error) {
+      const timeout = setTimeout(() => setError(null), 3000);
+      return () => clearTimeout(timeout);
+    }
+  }, [error]);
 
   const handleEliminarCliente = async (id: string) => {
     try {
@@ -49,26 +76,56 @@ const ListClientes = () => {
       setError("Error al eliminar el cliente");
     }
   };
-  const [archivosCliente, setArchivosCliente] = useState<string[]>([]);
-  const [openModalArchivos, setOpenModalArchivos] = useState(false);
 
-  const handleRevisarArchivos = async (clienteId: string) => {
+  const [archivosCliente, setArchivosCliente] = useState<ArchivoCliente[]>([]);
+  const [openModalArchivos, setOpenModalArchivos] = useState(false);
+  const [clienteSeleccionado, setClienteSeleccionado] =
+    useState<Cliente | null>(null);
+  const [clienteSeguroSeleccionado, setClienteSeguroSeleccionado] = useState<
+    string | null
+  >(null);
+
+  const [openContratoModal, setOpenContratoModal] = useState(false);
+  const [seguroContratoSeleccionado, setSeguroContratoSeleccionado] =
+    useState<any>(null);
+
+  const handleRevisarArchivos = async (clienteSeguro: any) => {
     try {
-      const { data } = await ClientAxios.get(`/${clienteId}/archivos`);
+      const { data } = await ClientAxios.get(
+        `/cliente-seguros/obtenerArchivos/${clienteSeguro.id}`
+      );
+      setClienteSeguroSeleccionado(clienteSeguro.id);
       setArchivosCliente(data);
-      setOpenModalArchivos(true);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error al obtener archivos del cliente:", error);
+      setError(
+        error?.response?.data.message ?? "Error al obtener archivos del cliente"
+      );
       setArchivosCliente([]);
-      setOpenModalArchivos(true);
+      setOpenModalArchivos(false);
+    }
+  };
+
+  const handleAprobarArchivos = async (clienteSeguroId: string) => {
+    try {
+      const { data } = await ClientAxios.patch(
+        `/cliente-seguros/aprobar-archivos/${clienteSeguroId}`,
+        {
+          estado: true,
+        }
+      );
+      console.log("Archivos aprobados:", data);
+      setOpenModalArchivos(false);
+    } catch (error) {
+      console.error("Error al aprobar archivos:", error);
+      setError("Error al aprobar los archivos del cliente");
     }
   };
 
   useEffect(() => {
     const fetchClientes = async () => {
-      ClientAxios.get("/Clientes").then((response) => {
+      ClientAxios.get("/clientes").then((response) => {
         const data = response.data;
-        console.log("🚀 ~ ClientAxios.get ~ data:", data);
         setClientes(data);
       });
     };
@@ -76,7 +133,7 @@ const ListClientes = () => {
   }, []);
 
   return (
-    <Box bg={Colors.pageBgColor} minH="100vh" p={8} position="relative">
+    <Box bg={Colors.pageBgColor} minH="100vh">
       <Box height="1px" bg={Colors.inputBorder} mb={6} />
       <Heading size="lg" mb={4} color={Colors.labelColor} textAlign="center">
         Lista de Clientes
@@ -242,80 +299,210 @@ const ListClientes = () => {
                     >
                       Asignar Seguro
                     </Button>
+<Button
+  size="sm"
+  bg={Colors.primaryColor}
+  color="white"
+  _hover={{ bg: Colors.hoverColor }}
+  borderRadius="md"
+  onClick={() => {
+    if (item.segurosCliente.length > 0) {
+      setClienteSeleccionado(item);
+      setOpenModalArchivos(true);
+    } else {
+      setError("Este cliente no tiene contratos activos.");
+    }
+  }}
+>
+  Archivos
+</Button>
                     <Button
                       size="sm"
                       bg={Colors.primaryColor}
                       color="white"
                       _hover={{ bg: Colors.hoverColor }}
                       borderRadius="md"
-                      onClick={() => handleRevisarArchivos(item.id)}
-                    >
-                      Archivos        
-                    </Button>
-                    <GenericDialog
-                      isOpen={openModalArchivos}
-                      onClose={() => {
-                        setOpenModalArchivos(false);
-                        setArchivosCliente([]);
+                      onClick={() => {
+                        if (item.segurosCliente.length > 0) {
+                          setClienteParaContrato(item);
+                          setClienteSeguroContrato(item.segurosCliente[0]);
+                          setOpenContratoModal(true);
+                        } else {
+                          setError("Este cliente no tiene contratos activos.");
+                        }
                       }}
-                      title="Archivos del Cliente"
-                      footer={
-                        <Flex gap={3} justifyContent="flex-end">
-                          <Button
-                            variant="outline"
-                            onClick={() => {
-                              setOpenModalArchivos(false);
-                              setArchivosCliente([]);
-                            }}
-                          >
-                            Cancelar
-                          </Button>
-                          <Button
-                            bg={Colors.primaryColor}
-                            color="white"
-                            _hover={{ bg: Colors.hoverColor }}
-                            onClick={() => {
-                              // Aquí puedes enviar los archivos si es necesario
-                              console.log(
-                                "Archivos enviados:",
-                                archivosCliente
-                              );
-                              setOpenModalArchivos(false);
-                              setArchivosCliente([]);
-                            }}
-                          >
-                            Aceptar
-                          </Button>
-                        </Flex>
-                      }
-                      size="md"
                     >
-                      {archivosCliente.length > 0 ? (
-                        <Stack gap={2}>
-                          {archivosCliente.map((archivo, index) => (
-                            <Box
-                              key={index}
-                              p={2}
-                              border="1px solid #fbb6ce"
-                              borderRadius="md"
-                              bg="pink.50"
-                            >
-                              {archivo}
-                            </Box>
-                          ))}
-                        </Stack>
-                      ) : (
-                        <Text>
-                          No hay archivos disponibles para este cliente.
-                        </Text>
-                      )}
-                    </GenericDialog>
+                      Ver Contrato
+                    </Button>
                   </Flex>
                 </Table.Cell>
               </Table.Row>
             ))}
+            {clienteSeleccionado && (
+<GenericDialog
+  isOpen={openModalArchivos}
+  onClose={() => {
+    setOpenModalArchivos(false);
+    setClienteSeleccionado(null);
+    setArchivosCliente([]);
+  }}
+  title="Seguros del Cliente"
+  footer={
+    <Flex gap={3} justifyContent="flex-end">
+      <Button
+        variant="outline"
+        onClick={() => {
+          setOpenModalArchivos(false);
+          setArchivosCliente([]);
+        }}
+      >
+        Cancelar
+      </Button>
+      <Button
+        bg={Colors.primaryColor}
+        color="white"
+        _hover={{ bg: Colors.hoverColor }}
+        onClick={() => {
+          handleAprobarArchivos(clienteSeguroSeleccionado as string);
+        }}
+      >
+        Aceptar
+      </Button>
+    </Flex>
+  }
+  size="lg"  // Cambiado de "md" a "lg" para agrandar el modal
+>
+  <GenericSelect
+    label="Seguros del Cliente"
+    items={clienteSeleccionado.segurosCliente.map((sc) => ({
+      value: sc.id,
+      label: sc.seguro?.nombre ?? "No asignado",
+    }))}
+    placeholder="Selecciona un seguro"
+    onChange={(value) => {
+      handleRevisarArchivos(
+        clienteSeleccionado.segurosCliente.find(
+          (sc) => sc.id === value
+        )
+      );
+    }}
+  />
+
+  {archivosCliente.length > 0 ? (
+    <Stack gap={4} mt={4}>
+      {archivosCliente.map((archivo, index) => (
+        <Box
+          key={index}
+          p={2}
+          border="1px solid #fbb6ce"
+          borderRadius="md"
+          bg="pink.50"
+          color={Colors.labelColor}
+        >
+          <Text mb={2}>{archivo?.nombreArchivo}</Text>
+          <Box border="1px solid #ccc" borderRadius="md" overflow="hidden">
+            <iframe
+              src={archivo.url}
+              width="100%"
+              height="500px"
+              style={{ border: "none" }}
+              title={`Visualizador ${archivo.nombreArchivo}`}
+            />
+          </Box>
+           <Button
+        size="xs"
+        bg={Colors.primaryColor}
+        color="black"
+        _hover={{ bg: Colors.hoverColor }}
+        onClick={() => {
+          const link = document.createElement("a");
+          link.href = archivo.url;
+          link.download = archivo.nombreArchivo;
+          link.target = "_blank";
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        }}
+      >
+        Abrir en nueva pestaña
+      </Button>
+        </Box>
+      ))}
+    </Stack>
+  ) : (
+    <Text mt={4}>No hay archivos disponibles para este cliente.</Text>
+  )}
+</GenericDialog>
+
+            )}
           </Table.Body>
         </Table.Root>
+        {openContratoModal && clienteParaContrato && clienteSeguroContrato && clienteSeguroContrato.seguro && (
+          <GenericDialog
+            isOpen={openContratoModal}
+            onClose={() => setOpenContratoModal(false)}
+            title="Contrato de Seguro"
+            size="lg"
+          >
+            <Box mb={4}>
+              <Text fontSize="sm" color="gray.600" mb={2}>
+                Solo aparecen los seguros que ya han sido firmados.
+              </Text>
+              <GenericSelect
+                label="Seleccione un seguro"
+                items={clienteParaContrato.segurosCliente
+                  .filter(
+                    (sc) =>
+                      sc.firma &&
+                      sc.firma !== null &&
+                      sc.firma !== undefined &&
+                      sc.firma !== "" &&
+                      sc.firma !== "null"
+                  )
+                  .map((sc) => ({
+                    value: sc.id,
+                    label: sc.seguro?.nombre ?? "No asignado",
+                  }))}
+                value={clienteSeguroContrato.id}
+                onChange={(value) => {
+                  const seguroSel = clienteParaContrato.segurosCliente.find((sc) => sc.id === value);
+                  if (seguroSel) setClienteSeguroContrato(seguroSel);
+                }}
+                placeholder="Selecciona un seguro"
+              />
+            </Box>
+            {/* Solo renderiza el PDF si hay datos válidos */}
+            {clienteSeguroContrato && clienteSeguroContrato.seguro && (
+              <>
+                <BlobProvider
+                  document={
+                    <ContratoPDF seguro={clienteSeguroContrato} cliente={clienteParaContrato} />
+                  }
+                >
+                  {({ url }) =>
+                    url ? (
+                      <Box maxH="75vh" overflowY="auto" px={2}>
+                        <iframe
+                          src={url}
+                          width="100%"
+                          height="600px"
+                          style={{ border: "none" }}
+                          title="Contrato PDF"
+                        />
+                      </Box>
+                    ) : (
+                      <Flex justifyContent="center" alignItems="center" minH="300px">
+                        <Text fontSize="lg" fontWeight="medium" color="gray.600">
+                          Cargando contrato...
+                        </Text>
+                      </Flex>
+                    )
+                  }
+                </BlobProvider>
+              </>
+            )}
+          </GenericDialog>
+        )}
       </Box>
     </Box>
   );

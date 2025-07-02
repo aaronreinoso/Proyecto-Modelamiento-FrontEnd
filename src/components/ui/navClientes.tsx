@@ -7,6 +7,9 @@ import { useNavigate } from "react-router-dom";
 
 const NavClientes = () => {
   const roleName = localStorage.getItem("roleName");
+  const userEmail = localStorage.getItem("userName") || "Usuario";
+  const userNameOnly = userEmail.includes("@") ? userEmail.split("@")[0] : userEmail;
+
 
   const navigate = useNavigate();
 
@@ -27,7 +30,7 @@ const NavClientes = () => {
         <Flex alignItems="center" gap={2} wrap="wrap">
           <Heading size={{ base: "md", md: "xl" }} color="black">
             {/* mostrar el nombre del usuario */}
-            {`Hola, ${localStorage.getItem("userName") || "Usuario"}.`}
+            {`Hola, ${userNameOnly}.`}
           </Heading>
           <Image
             src={logo}
@@ -68,15 +71,22 @@ const NavClientes = () => {
             >
               Seguros
             </Button>
-
             <Button
-              onClick={() => navigate("/GestionHistorialPago")}
-              bg={window.location.pathname === "/GestionHistorialPago" ? Colors.primaryColor : "white"}
-              color={window.location.pathname === "/GestionHistorialPago" ? "white" : "black"}
+              onClick={() => navigate("/GestionHistorialReembolsos")}
+              bg={
+                window.location.pathname === "/GestionHistorialReembolsos"
+                  ? Colors.primaryColor
+                  : "white"
+              }
+              color={
+                window.location.pathname === "/GestionHistorialReembolsos"
+                  ? "white"
+                  : "black"
+              }
               borderRadius="md"
               _hover={{ bg: Colors.hoverColor }}
             >
-              Historial de Pago
+              Historial Reembolso
             </Button>
           </>
         )}

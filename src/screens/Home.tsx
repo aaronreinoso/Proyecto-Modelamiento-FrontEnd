@@ -1,6 +1,8 @@
 import { Box, Flex, Text, Grid, Button } from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
 import FeatureCard from "@/components/ui/FeatureCard";
+import TopActionButton from "@/components/ui/TopActionButton";
+import { ProfileIcon } from "@/components/ui/icons";
 
 const Home = () => {
   const navigate = useNavigate();
@@ -14,7 +16,7 @@ const Home = () => {
     <Box bg="gray.50" minH="100vh" p={6}>
       {/* Encabezado */}
       <Flex justify="space-between" align="center" mb={6}>
-        <Text fontSize="lg" fontWeight="bold">
+        <Text fontSize="lg" fontWeight="bold" color="gray.800">
           Página Principal
         </Text>
         <Flex align="center" gap={4}>
@@ -26,7 +28,7 @@ const Home = () => {
             <EnvelopeIcon />
           </TopActionButton>
           }
-
+          */}
           <TopActionButton
             ariaLabel="Perfil"
             fontSize="2xl"
@@ -34,7 +36,7 @@ const Home = () => {
           >
             <ProfileIcon />
           </TopActionButton>
-          */}
+
           <Button
             onClick={handleCerrarSesion}
             bg="black"
