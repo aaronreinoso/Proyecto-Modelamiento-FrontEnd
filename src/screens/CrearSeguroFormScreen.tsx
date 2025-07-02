@@ -76,7 +76,7 @@ const CrearSeguroFormScreen = () => {
   const isMobile = useBreakpointValue({ base: true, md: false });
 
   const getDynamicLabel = () => {
-    const tipo = tiposSeguroCompletos.find(t => t.id === formData.tipoSeguro);
+    const tipo = tiposSeguroCompletos.find((t) => t.id === formData.tipoSeguro);
     if (!tipo) return "";
     if (tipo.nombre.toLowerCase() === "vida") return "Suma Asegurada";
     if (tipo.nombre.toLowerCase() === "salud") return "Porcentaje Cobertura";
@@ -84,7 +84,7 @@ const CrearSeguroFormScreen = () => {
   };
 
   const getDynamicSymbol = () => {
-    const tipo = tiposSeguroCompletos.find(t => t.id === formData.tipoSeguro);
+    const tipo = tiposSeguroCompletos.find((t) => t.id === formData.tipoSeguro);
     if (!tipo) return "";
     if (tipo.nombre.toLowerCase() === "vida") return "$";
     if (tipo.nombre.toLowerCase() === "salud") return "%";
@@ -267,14 +267,24 @@ const CrearSeguroFormScreen = () => {
         setError("Debe seleccionar al menos un beneficio");
         return;
       }
-      const tipo = tiposSeguroCompletos.find(t => t.id === formData.tipoSeguro);
+      const tipo = tiposSeguroCompletos.find(
+        (t) => t.id === formData.tipoSeguro
+      );
 
-      if (tipo && tipo.nombre.toLowerCase() === "vida" && formData.valorCobertura <= 0) {
+      if (
+        tipo &&
+        tipo.nombre.toLowerCase() === "vida" &&
+        formData.valorCobertura <= 0
+      ) {
         setError("La suma asegurada debe ser mayor a cero");
         return;
       }
 
-      if (tipo && tipo.nombre.toLowerCase() === "salud" && (formData.valorCobertura <= 0 || formData.valorCobertura > 100)) {
+      if (
+        tipo &&
+        tipo.nombre.toLowerCase() === "salud" &&
+        (formData.valorCobertura <= 0 || formData.valorCobertura > 100)
+      ) {
         setError("El porcentaje de cobertura debe ser entre 1 y 100");
         return;
       }
@@ -437,13 +447,15 @@ const CrearSeguroFormScreen = () => {
                 <Field.Label>{getDynamicLabel()}</Field.Label>
                 <Flex align="center">
                   {getDynamicSymbol() === "$" && (
-                    <Box mr={2} fontWeight="bold">$</Box>
+                    <Box mr={2} fontWeight="bold">
+                      $
+                    </Box>
                   )}
                   <Input
                     type="number"
                     name="sumaAseguradaOPorcentaje"
                     value={formData.valorCobertura}
-                    onChange={e =>
+                    onChange={(e) =>
                       setFormData({
                         ...formData,
                         valorCobertura:
@@ -457,11 +469,12 @@ const CrearSeguroFormScreen = () => {
                     placeholder={getDynamicLabel()}
                   />
                   {getDynamicSymbol() === "%" && (
-                    <Box ml={2} fontWeight="bold">%</Box>
+                    <Box ml={2} fontWeight="bold">
+                      %
+                    </Box>
                   )}
                 </Flex>
               </Field.Root>
-
             </Stack>
           </Box>
 
@@ -535,43 +548,25 @@ const CrearSeguroFormScreen = () => {
           </Box>
         </Flex>
         <Flex mt={8} justify="center" gap={4}>
-
           <Button
-
             type="submit"
-
             bg="pink.400"
-
             color="white"
-
             _hover={{ bg: "pink.500" }}
-
             size="lg"
-
             loading={loading}
-
             loadingText={isEdit ? "Actualizando..." : "Creando..."}
-
           >
-
             {isEdit ? "Actualizar Seguro" : "Guardar Seguro"}
-
           </Button>
 
           <Button
-
             type="button"
-
             bg="gray.400"
-
             color="white"
-
             _hover={{ bg: "gray.500" }}
-
             size="lg"
-
             onClick={() => navigate("/gestion-seguros")}
-
           >
             Cancelar
           </Button>

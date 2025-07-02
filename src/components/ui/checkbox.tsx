@@ -51,6 +51,21 @@ const GenericCheckbox = ({
       <CheckboxHiddenInput name={name} onChange={handleChange} />
       <Flex align="center" gap={2}>
         <CheckboxControl>
+          <CheckboxControl
+            border="2px solid #fbb6ce"
+            borderRadius="md"
+            _checked={{
+              bg: "#fbb6ce",
+              borderColor: "#fbb6ce",
+              color: "white",
+            }}
+            _focus={{
+              boxShadow: "none",
+            }}
+          >
+            <CheckboxIndicator />
+          </CheckboxControl>
+
           <CheckboxIndicator />
         </CheckboxControl>
         <Box>

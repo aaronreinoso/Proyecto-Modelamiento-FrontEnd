@@ -299,11 +299,11 @@ const CrearClienteForm = () => {
 
             type="submit"
 
-            bg="#fbb6ce"
+            bg="#f687b3"
 
             color="white"
 
-            _hover={{ bg: "#f687b3" }}
+            _hover={{ bg: "#fbb6ce" }}
 
             size="lg"
 
@@ -319,11 +319,11 @@ const CrearClienteForm = () => {
 
             type="button"
 
-            bg="gray.400"
+            bg="gray.500"
 
             color="white"
 
-            _hover={{ bg: "gray.500" }}
+            _hover={{ bg: "gray.600" }}
 
             size="lg"
 
