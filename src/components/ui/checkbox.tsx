@@ -52,11 +52,11 @@ const GenericCheckbox = ({
       <Flex align="center" gap={2}>
         <CheckboxControl>
           <CheckboxControl
-            border="2px solid #fbb6ce"
+            border="2px solid black"
             borderRadius="md"
             _checked={{
-              bg: "#fbb6ce",
-              borderColor: "#fbb6ce",
+              bg: "black",
+              borderColor: "#black",
               color: "white",
             }}
             _focus={{
