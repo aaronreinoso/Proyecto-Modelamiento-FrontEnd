@@ -54,6 +54,7 @@ const ClienteSeguros = () => {
   const [seguroAfirmar, setSeguroAfirmar] = useState<SeguroCliente | null>(
     null
   );
+  const [isSendingReembolso, setIsSendingReembolso] = useState(false); // Nuevo estado
   const [firmaDataUrl] = useState<string | null>(null);
   const [clienteSeguroIdSeleccionado, setClienteSeguroIdSeleccionado] =
     useState<any>(null);
@@ -250,8 +251,11 @@ const ClienteSeguros = () => {
   const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 
   const handleReembolsoSubmit = async () => {
+    if (isSendingReembolso) return; // Evita doble envío
+    setIsSendingReembolso(true);
     if (!seguroReembolso || !motivo || !monto) {
       alert("Completa todos los campos obligatorios.");
+      setIsSendingReembolso(false);
       return;
     }
 
@@ -259,12 +263,14 @@ const ClienteSeguros = () => {
     for (const file of facturas) {
       if (file.type !== "application/pdf") {
         alert(`El archivo "${file.name}" no es un PDF.`);
+        setIsSendingReembolso(false);
         return;
       }
       if (file.size > MAX_FILE_SIZE) {
         alert(
           `El archivo "${file.name}" excede el tamaño máximo permitido de 10 MB.`
         );
+        setIsSendingReembolso(false);
         return;
       }
     }
@@ -298,6 +304,8 @@ const ClienteSeguros = () => {
     } catch (error) {
       alert("Error al solicitar reembolso");
       console.error(error);
+    } finally {
+      setIsSendingReembolso(false);
     }
   };
 
@@ -320,6 +328,17 @@ const ClienteSeguros = () => {
             color="white"
             _hover={{ bg: "#76bfe9" }}
             onClick={() => setIsPagoDialogOpen(true)}
+            disabled={
+              clienteSeguro.filter(
+                (seguro) =>
+                  seguro.firma &&
+                  seguro.firma !== null &&
+                  seguro.firma !== undefined &&
+                  seguro.firma !== "null" &&
+                  seguro.firma !== "" &&
+                  (seguro.pago === false || seguro.pago === "false")
+              ).length === 0
+            }
           >
             Pagar Seguro
           </Button>
@@ -400,7 +419,18 @@ const ClienteSeguros = () => {
                     border="1px solid #fbb6ce"
                     color="black"
                   >
-                    {item.pago ? "Pagado" : "Por Pagar"}
+                    {(() => {
+                      const estaFirmado =
+                        item.firma &&
+                        item.firma !== null &&
+                        item.firma !== undefined &&
+                        item.firma !== "null" &&
+                        item.firma !== "";
+                      if (!estaFirmado) return "Por Firmar";
+                      if (estaFirmado && (item.pago === true || item.pago === "true")) return "Pagado";
+                      if (estaFirmado && (item.pago === false || item.pago === "false")) return "Por Pagar";
+                      return "Por Firmar";
+                    })()}
                   </Table.Cell>
                   <Table.Cell
                     textAlign="center"
@@ -420,7 +450,20 @@ const ClienteSeguros = () => {
                     border="1px solid #fbb6ce"
                     color="black"
                   >
-                    {item.fechaProximoPago}
+                    {(() => {
+                      // Si no hay fecha o la fecha de inicio y fin son iguales, o si ya está pagado y no hay fecha próxima, mostrar mensaje
+                      if (
+                        !item.fechaProximoPago ||
+                        item.fechaProximoPago === "" ||
+                        (item.pago === true || item.pago === "true") && (
+                          !item.fechaProximoPago ||
+                          item.fechaProximoPago === item.fechaFinContrato
+                        )
+                      ) {
+                        return "Pagado todo el contrado";
+                      }
+                      return item.fechaProximoPago;
+                    })()}
                   </Table.Cell>
                   <Table.Cell
                     textAlign="center"
@@ -576,15 +619,16 @@ const ClienteSeguros = () => {
               color="white"
               _hover={{ bg: "gray.700" }}
               onClick={() => handleCloseReembolsoDialog()}
+              disabled={isSendingReembolso}
             >
               Cancelar
             </Button>
             <Button
               color="white"
               _hover={{ bg: Colors.hoverColor }}
-              onClick={() => {
-                handleReembolsoSubmit();
-              }}
+              onClick={handleReembolsoSubmit}
+              loading={isSendingReembolso}
+              disabled={isSendingReembolso}
             >
               Enviar
             </Button>
@@ -763,7 +807,8 @@ const ClienteSeguros = () => {
                     seguro.firma !== null &&
                     seguro.firma !== undefined &&
                     seguro.firma !== "null" &&
-                    seguro.firma !== ""
+                    seguro.firma !== "" &&
+                    (seguro.pago === false || seguro.pago === "false")
                 )
                 .map((seguro) => ({
                   label: seguro.seguro.nombre,
