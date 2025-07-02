@@ -401,7 +401,7 @@ const ListClientes = () => {
           <Box border="1px solid #ccc" borderRadius="md" overflow="hidden">
             <iframe
               src={archivo.url.replace(/^http:\/\//, "https://")}
-              width="100%"
+              width="100%" 
               height="500px"
               style={{ border: "none" }}
               title={`Visualizador ${archivo.nombreArchivo}`}
