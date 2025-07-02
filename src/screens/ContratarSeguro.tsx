@@ -225,12 +225,14 @@ const ContratarSeguro = () => {
               </Text>
             </Box>
             <Button
-              colorScheme="pink"
-              variant={
-                seguroSeleccionado?.id === seguro.id ? "solid" : "outline"
-              }
+              bg={seguroSeleccionado?.id === seguro.id ? "#fbb6ce" : "white"}
+              color={seguroSeleccionado?.id === seguro.id ? "white" : "black"}
+              border="1px solid #f687b3"
+              _hover={{
+                bg: "#fbb6ce",
+                color: "white",
+              }}
               onClick={() => setSeguroSeleccionado(seguro)}
-              color="black"
             >
               {seguroSeleccionado?.id === seguro.id
                 ? "Seleccionado"
@@ -397,9 +399,9 @@ const ContratarSeguro = () => {
           </AlertRoot>
         )}
         <Button
-          bg="#fbb6ce" // rosado pastel
-          color="black" // texto negro
-          _hover={{ bg: "#f687b3" }} // rosado más fuerte al pasar el mouse
+          bg="#f687b3" // rosado pastel
+          color="white" // texto blanco
+          _hover={{ bg: "#fbb6ce" }} // rosado más fuerte al pasar el mouse
           size="lg"
           width="200px"
           onClick={handleEnviar}
