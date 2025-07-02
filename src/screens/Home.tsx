@@ -1,7 +1,6 @@
 import { Box, Flex, Text, Grid, Button } from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
 import FeatureCard from "@/components/ui/FeatureCard";
-import Uploader from "@/components/ui/Uploader";
 
 const Home = () => {
   const navigate = useNavigate();
@@ -72,7 +71,6 @@ const Home = () => {
             textColor="pink.700"
             route="/gestion-clientes"
           />
-          <Uploader/>
         </Grid>
       </Grid>
     </Box>

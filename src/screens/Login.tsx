@@ -30,7 +30,6 @@ const Login = () => {
   const [error, setError] = useState<string | null>(null);
   const [roles, setRoles] = useState<{ id: string; nombreRol: string }[]>([]);
   const [twoRolesInfo, setTwoRolesInfo] = useState<any>();
-  const [selectedRole, setSelectedRole] = useState<string>("");
 
   const { open: isOpen, onOpen, onClose } = useDisclosure();
 

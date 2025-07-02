@@ -44,7 +44,7 @@ const ClienteSeguros = () => {
   const [seguroAfirmar, setSeguroAfirmar] = useState<SeguroCliente | null>(
     null
   );
-  const [firmaDataUrl, setFirmaDataUrl] = useState<string | null>(null);
+  const [firmaDataUrl] = useState<string | null>(null);
   const [clienteSeguroIdSeleccionado, setClienteSeguroIdSeleccionado] =
     useState<any>(null);
   const navigate = useNavigate();

@@ -1,7 +1,6 @@
 import { Box, Flex, Text, Grid, Button } from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
 import FeatureCard from "@/components/ui/FeatureCard";
-import Uploader from "@/components/ui/Uploader";
 import TopActionButton from "@/components/ui/TopActionButton";
 import { ProfileIcon } from "@/components/ui/icons";
 

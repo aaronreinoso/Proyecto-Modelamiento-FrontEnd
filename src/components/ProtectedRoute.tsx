@@ -7,7 +7,6 @@ interface ProtectedRouteProps {
 
 const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
   // Obtener datos simples del localStorage
-  const roleId = localStorage.getItem("roleId");
   const roleName = localStorage.getItem("roleName");
   const userId = localStorage.getItem("userId");
 

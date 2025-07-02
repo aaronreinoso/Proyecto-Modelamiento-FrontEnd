@@ -11,7 +11,6 @@ import {
   NativeSelect,
   Stack,
   Table,
-  Text,
 } from "@chakra-ui/react";
 import { useEffect, useState } from "react";
 
@@ -110,7 +109,7 @@ const ListUsuarios = () => {
           return;
         }
         // Lógica para editar usuario
-        const { status, data } = await ClientAxios.patch(
+        const { data } = await ClientAxios.patch(
           `/usuarios/${editingUserId}`,
           {
             correo: usuarioDataForm.correo || undefined,
@@ -142,7 +141,7 @@ const ListUsuarios = () => {
           setError("Correo, Contraseña y Rol son campos obligatorios");
           return;
         }
-        const { status, data } = await ClientAxios.post("/usuarios", {
+        const { data } = await ClientAxios.post("/usuarios", {
           correo: usuarioDataForm.correo,
           contrasenia: usuarioDataForm.contrasenia,
           idRol: usuarioDataForm.idRol,
