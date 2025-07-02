@@ -190,8 +190,9 @@ const ListSeguros = () => {
                       color="white"
                       _hover={{ bg: Colors.hoverColor }}
                       borderRadius="md"
-                      onClick={() => { navigate(`/crear-seguro/${item.id}`) }
-                      }
+                      onClick={() => {
+                        navigate(`/crear-seguro/${item.id}`);
+                      }}
                     >
                       Editar
                     </Button>
@@ -202,7 +203,9 @@ const ListSeguros = () => {
                       color="white"
                       _hover={{ bg: Colors.hoverColor }}
                       borderRadius="md"
-                      onClick={() => {handleEliminarSeguro(item.id)}}
+                      onClick={() => {
+                        handleEliminarSeguro(item.id);
+                      }}
                     >
                       Eliminar
                     </Button>
