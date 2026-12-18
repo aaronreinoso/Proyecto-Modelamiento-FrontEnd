@@ -1,54 +1,58 @@
-# React + TypeScript + Vite
+# Kitty Seguros — Web Platform (Frontend)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Modern web application for managing insurance policies, client onboarding, digital contract signing, claims/reimbursements, payment history, and PDF reporting.
 
-Currently, two official plugins are available:
+**Live Demo:** [proyecto-modelamiento-front-end.vercel.app](https://proyecto-modelamiento-front-end.vercel.app)  
+**Backend API:** [aaronreinoso/Proyecto-Modelamiento](https://github.com/aaronreinoso/Proyecto-Modelamiento)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Key Features
 
-## Expanding the ESLint configuration
+- **Role-Based Dashboards & Access Control:** Dedicated flows for administrators and clients (`DashboardCliente`, `AccesoDenegado`).
+- **Policy Contracting & Digital Signatures:** End-to-end policy enrollment (`ContratarSeguro`) with canvas-based digital signature capture (`react-signature-canvas`) and downloadable PDF contracts (`ContratoPDF`).
+- **Claims & Reimbursements:** Reimbursement request workflow with validated PDF document uploads to Cloudinary (`GestionReembolso`, `GestionHistorialReembolsos`).
+- **Payments & Reporting:** Payment tracking (`GestionHistorialPago`) and client/admin PDF report generation (`GenerarReportes`, `ReportePDF`) via `@react-pdf/renderer`.
+- **Catalog & User Management:** CRUD interfaces for insurance products, clients, and platform users.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Project Structure
 
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+```text
+src/
+├── components/   # Reusable UI components, tables, forms, and PDF uploader
+├── config/       # Axios HTTP client configuration
+├── screens/      # Feature screens (Auth, Dashboards, Policies, Claims, Payments, PDFs)
+├── theme/        # Chakra UI theme customization
+└── assets/       # Static visual assets
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Tech Stack
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+- **Framework:** React 19, TypeScript 5.8, Vite 6
+- **UI & Motion:** Chakra UI v3, Framer Motion, React Icons
+- **Routing & HTTP:** React Router v7, Axios
+- **Documents & Media:** `@react-pdf/renderer`, `react-signature-canvas`, Cloudinary
+- **Deployment:** Vercel
 
-export default tseslint.config({
-  plugins: {
-    // Add the react-x and react-dom plugins
-    'react-x': reactX,
-    'react-dom': reactDom,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended typescript rules
-    ...reactX.configs['recommended-typescript'].rules,
-    ...reactDom.configs.recommended.rules,
-  },
-})
+## Getting Started
+
+### Environment Variables
+
+Create a `.env` file in the root directory:
+
+```env
+VITE_API_URL=http://localhost:3000
+```
+
+### Run Locally
+
+```bash
+npm install
+npm run dev
+```
+
+### Build & Lint
+
+```bash
+npm run build    # TypeScript check + production Vite build
+npm run lint     # ESLint check
+npm run preview  # Preview production build locally
 ```
